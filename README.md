@@ -4,7 +4,7 @@ Clients rarely send a brief. They send "need a nice website, simple one, before 
 
 Built by Vaibhav Kurkute (team FreshFly) for CodeElitePune 2026, Round 2.
 
-**Live:** _link added after deploy_
+**Live:** https://briefready-roan.vercel.app
 
 ## How to use it
 
