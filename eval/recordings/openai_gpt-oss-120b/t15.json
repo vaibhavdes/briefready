@@ -1,0 +1,30 @@
+{
+ "0": [
+  {
+   "status": "confirmed",
+   "slot": "deliverable",
+   "category": "deliverable",
+   "text": "logo for startup",
+   "quote": "Need a logo",
+   "reason": ""
+  }
+ ],
+ "1": [
+  {
+   "status": "confirmed",
+   "slot": "budget",
+   "category": "budget",
+   "text": "budget 10k",
+   "quote": "Budget 10k",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "deadline",
+   "category": "date",
+   "text": "2 weeks deadline",
+   "quote": "in 2 weeks",
+   "reason": ""
+  }
+ ]
+}

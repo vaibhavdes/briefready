@@ -1,0 +1,52 @@
+{
+ "0": [
+  {
+   "status": "confirmed",
+   "slot": "deliverable",
+   "category": "deliverable",
+   "text": "class schedule page",
+   "quote": "class schedule",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "features",
+   "category": "feature",
+   "text": "online booking",
+   "quote": "online booking",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "deliverable",
+   "category": "deliverable",
+   "text": "contact page",
+   "quote": "contact page",
+   "reason": ""
+  },
+  {
+   "status": "excluded",
+   "slot": "deliverable",
+   "category": "constraint",
+   "text": "no blog",
+   "quote": "We don't want a blog",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": null,
+   "category": "constraint",
+   "text": "domain already bought",
+   "quote": "Domain is already bought",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "budget",
+   "category": "budget",
+   "text": "budget around ₹20k",
+   "quote": "Budget around ₹20k",
+   "reason": ""
+  }
+ ]
+}

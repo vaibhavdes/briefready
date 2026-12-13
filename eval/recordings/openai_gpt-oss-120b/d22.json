@@ -1,0 +1,25 @@
+{
+ "0": [
+  {
+   "status": "confirmed",
+   "slot": "deliverable",
+   "category": "deliverable",
+   "text": "5 page website",
+   "quote": "5 page website"
+  },
+  {
+   "status": "confirmed",
+   "slot": "deliverable",
+   "category": "deliverable",
+   "text": "logo",
+   "quote": "logo"
+  },
+  {
+   "status": "confirmed",
+   "slot": "deadline",
+   "category": "date",
+   "text": "by 20 Dec",
+   "quote": "20 Dec"
+  }
+ ]
+}

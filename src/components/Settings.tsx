@@ -50,7 +50,7 @@ export default function Settings({
     }
   }
 
-  const usingShared = draft.provider === "groq" && !draft.apiKey && sharedKey;
+  const usingShared = draft.provider !== "custom" && !draft.apiKey && sharedKey;
 
   return (
     <dialog
@@ -108,7 +108,7 @@ export default function Settings({
               type={showKey ? "text" : "password"}
               value={draft.apiKey}
               onChange={(e) => setDraft({ ...draft, apiKey: e.target.value.trim() })}
-              placeholder={draft.provider === "groq" && sharedKey ? "Optional: leave empty to use the shared key" : "Paste your key"}
+              placeholder={draft.provider !== "custom" && sharedKey ? "Optional: leave empty to use the shared key" : "Paste your key"}
               autoComplete="off"
               spellCheck={false}
               className="flex-1 min-w-0 rounded border border-line px-2 py-2 font-[inherit]"

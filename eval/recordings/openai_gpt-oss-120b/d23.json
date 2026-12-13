@@ -1,0 +1,68 @@
+{
+ "0": [
+  {
+   "status": "confirmed",
+   "slot": "goal",
+   "category": "deliverable",
+   "text": "website",
+   "quote": "website",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "features",
+   "category": "feature",
+   "text": "admission form",
+   "quote": "Admission form",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "features",
+   "category": "feature",
+   "text": "gallery",
+   "quote": "gallery",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "features",
+   "category": "feature",
+   "text": "notice board",
+   "quote": "notice board",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "features",
+   "category": "feature",
+   "text": "contact page",
+   "quote": "contact page",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "content",
+   "category": "responsibility",
+   "text": "client provides content",
+   "quote": "Content hum denge",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "deadline",
+   "category": "date",
+   "text": "2 weeks",
+   "quote": "2 hafte mein chahiye",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "budget",
+   "category": "budget",
+   "text": "up to 40k",
+   "quote": "40 hazaar tak",
+   "reason": ""
+  }
+ ]
+}

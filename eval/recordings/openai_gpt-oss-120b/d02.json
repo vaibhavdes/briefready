@@ -1,0 +1,60 @@
+{
+ "0": [
+  {
+   "status": "confirmed",
+   "slot": "deliverable",
+   "category": "deliverable",
+   "text": "Cafe website",
+   "quote": "Website chahiye",
+   "reason": ""
+  },
+  {
+   "status": "excluded",
+   "slot": "features",
+   "category": "constraint",
+   "text": "No blog",
+   "quote": "Blog nahi chahiye",
+   "reason": ""
+  },
+  {
+   "status": "excluded",
+   "slot": "features",
+   "category": "constraint",
+   "text": "No payment",
+   "quote": "payment ki zarurat nahi",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "features",
+   "category": "feature",
+   "text": "Menu page",
+   "quote": "Menu",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "features",
+   "category": "feature",
+   "text": "Gallery page",
+   "quote": "gallery",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "content",
+   "category": "responsibility",
+   "text": "Client provides photos",
+   "quote": "Photos hum bhej denge",
+   "reason": ""
+  },
+  {
+   "status": "optional",
+   "slot": "deadline",
+   "category": "date",
+   "text": "Next week deadline",
+   "quote": "Agle hafte tak",
+   "reason": "Deadline is not a firm commitment"
+  }
+ ]
+}

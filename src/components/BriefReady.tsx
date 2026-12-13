@@ -1,51 +1,82 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { NO_EDITS, type Edits } from "@/lib/brief";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { buildBrief, NO_EDITS, type Edits } from "@/lib/brief";
 import { PROJECT_TYPES } from "@/lib/checklists";
+import { changes as diff, finalise, pointKey, type Overrides } from "@/lib/engine/finalise";
+import type { RunResult } from "@/lib/engine/run";
+import type { Lang } from "@/lib/engine/types";
 import { EXAMPLES } from "@/lib/examples";
 import { DEFAULT_SETTINGS, PROVIDERS, type AiSettings } from "@/lib/providers";
-import { buildQuestions, slotStates } from "@/lib/review";
-import type { Analysis, Item, ProjectType, SlotId } from "@/lib/types";
+import type { ProjectType, SlotId } from "@/lib/types";
 import Brief from "./Brief";
-import Message from "./Message";
-import Questions, { selected, type QuestionEdits } from "./Questions";
+import Conversation from "./Conversation";
+import Questions, { NO_QE, selected, type QuestionEdits } from "./Questions";
 import DecisionBoard from "./Readiness";
 import Review from "./Review";
 import Settings from "./Settings";
 
 type Step = "review" | "brief" | "questions";
-type Saved = { input: string; analysis: Analysis | null; edits: Edits; qe: QuestionEdits };
+type Msg = { role: "request" | "reply"; text: string };
+type Change = ReturnType<typeof diff>;
+type Snapshot = { messages: Msg[]; result: RunResult; version: number; change: Change | null };
+type Saved = {
+  v: 3;
+  messages: Msg[];
+  result: RunResult | null;
+  overrides: Overrides;
+  dismissed: string[];
+  edits: Edits;
+  qe: QuestionEdits;
+  lang: Lang | null;
+  projectType: ProjectType | null;
+  version: number;
+  change: Change | null;
+  history: Snapshot[];
+};
 
-const NO_QE: QuestionEdits = { text: {}, on: {} };
-const SESSION_KEY = "briefready:last";
+const EMPTY: Saved = { v: 3, messages: [], result: null, overrides: {}, dismissed: [], edits: NO_EDITS, qe: NO_QE, lang: null, projectType: null, version: 1, change: null, history: [] };
+const SESSION_KEY = "briefready:v3";
 const SETTINGS_KEY = "briefready:ai";
+const MAX_TEXT = 6000;
 
-function load<T>(key: string, fallback: T): T {
+function load<T extends object>(key: string, fallback: T, check?: (x: T) => boolean): T {
   try {
     const raw = localStorage.getItem(key);
-    return raw ? { ...fallback, ...JSON.parse(raw) } : fallback;
+    if (!raw) return fallback;
+    const v = { ...fallback, ...JSON.parse(raw) };
+    return !check || check(v) ? v : fallback;
   } catch {
     return fallback;
   }
 }
 
+async function post(body: object, signal: AbortSignal): Promise<RunResult> {
+  const res = await fetch("/api/analyze", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || !data.review) throw new Error(data.error ?? "The review didn't finish. Try again.");
+  return data;
+}
+
 export default function BriefReady() {
-  const [saved] = useState(() => load<Saved>(SESSION_KEY, { input: "", analysis: null, edits: NO_EDITS, qe: NO_QE }));
-  const [input, setInput] = useState(saved.input);
+  // This component only runs in the browser (see ClientApp), so saved state can load on first render.
+  const [s, setS] = useState<Saved>(() =>
+    load<Saved>(SESSION_KEY, EMPTY, (x) => x.v === 3 && Array.isArray(x.messages) && (!x.result || Array.isArray(x.result.review?.points))),
+  );
+  const [open, setOpen] = useState(false); // false = home page
+  const [hasSaved, setHasSaved] = useState(() => Boolean(s.result));
+  const [input, setInput] = useState("");
+  const [reply, setReply] = useState("");
   const [chosenType, setChosenType] = useState<ProjectType | "auto">("auto");
-  const [analysis, setAnalysis] = useState<Analysis | null>(saved.analysis);
-  const [edits, setEdits] = useState<Edits>(saved.edits);
-  const [qe, setQe] = useState<QuestionEdits>(saved.qe);
   const [step, setStep] = useState<Step>("review");
   const [activeId, setActiveId] = useState<string | null>(null);
   const [slotFilter, setSlotFilter] = useState<SlotId | null>(null);
-  const [runId, setRunId] = useState("0");
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<"" | "review" | "reply">("");
   const [error, setError] = useState("");
-  const [settings, setSettings] = useState<AiSettings>(() => load(SETTINGS_KEY, DEFAULT_SETTINGS));
+  const [settings, setSettings] = useState<AiSettings>(() => load(SETTINGS_KEY, DEFAULT_SETTINGS, (x) => x.provider in PROVIDERS));
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [sharedKey, setSharedKey] = useState(false);
+  const abort = useRef<AbortController | null>(null);
 
   useEffect(() => {
     fetch("/api/analyze")
@@ -54,67 +85,120 @@ export default function BriefReady() {
       .catch(() => {});
   }, []);
 
-  useEffect(() => {
-    localStorage.setItem(SESSION_KEY, JSON.stringify({ input, analysis, edits, qe } satisfies Saved));
-  }, [input, analysis, edits, qe]);
-
-  function saveSettings(s: AiSettings) {
-    setSettings(s);
-    localStorage.setItem(SETTINGS_KEY, JSON.stringify(s));
+  function save(next: Saved) {
+    setS(next);
+    try {
+      localStorage.setItem(SESSION_KEY, JSON.stringify(next));
+      setHasSaved(Boolean(next.result));
+    } catch {
+      // Storage full or blocked: the review still works, it just won't survive a refresh.
+    }
   }
 
-  async function run(text = input) {
-    if (text.trim().length < 3) {
-      setError("Paste the client's message first.");
-      return;
-    }
-    setBusy(true);
+  const final = useMemo(
+    () => (s.result ? finalise(s.result.review, s.overrides, { projectType: s.projectType ?? undefined, lang: s.lang ?? undefined, dismissed: s.dismissed }) : null),
+    [s.result, s.overrides, s.projectType, s.lang, s.dismissed],
+  );
+
+  function failMessage(e: unknown) {
+    if (e instanceof DOMException && e.name === "AbortError") return "The review took too long and was stopped. Try again; with no answer from the AI it falls back to rules in a few seconds.";
+    if (e instanceof Error && e.message !== "Failed to fetch" && !/NetworkError|Load failed/.test(e.message)) return e.message;
+    return "Couldn't reach BriefReady. Check your connection and try again. Your text is still here.";
+  }
+
+  async function review(text = input) {
+    if (busy) return;
+    const t = text.trim();
+    if (t.length < 3) return setError("Paste the client's message first.");
+    if (t.length > MAX_TEXT) return setError(`That's ${t.length.toLocaleString()} characters. Paste up to ${MAX_TEXT.toLocaleString()}, the part about the work.`);
+    setBusy("review");
     setError("");
+    abort.current = new AbortController();
+    const timer = setTimeout(() => abort.current?.abort(), 60_000);
     try {
-      const res = await fetch("/api/analyze", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text, projectType: chosenType === "auto" ? null : chosenType, ai: settings }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? "The review didn't finish. Try again.");
-      setAnalysis(data);
-      setEdits(NO_EDITS);
-      setQe(NO_QE);
+      const messages: Msg[] = [{ role: "request", text: t }];
+      const result = await post({ messages, projectType: chosenType === "auto" ? null : chosenType, ai: settings }, abort.current.signal);
+      save({ ...EMPTY, messages, result, projectType: chosenType === "auto" ? null : chosenType });
+      setOpen(true);
       setStep("review");
       setActiveId(null);
       setSlotFilter(null);
-      setRunId(String(Date.now()));
+      setReply("");
       window.scrollTo({ top: 0 });
     } catch (e) {
-      setError(
-        e instanceof Error && e.message !== "Failed to fetch" ? e.message : "Couldn't reach the BriefReady server. Check your connection and try again.",
-      );
+      setError(failMessage(e));
     } finally {
-      setBusy(false);
+      clearTimeout(timer);
+      setBusy("");
     }
   }
 
-  // Board edits and project-type changes are re-checked here, without another AI call.
-  function update(items: Item[], projectType = analysis!.projectType) {
-    const slots = slotStates(projectType, items);
-    setAnalysis({ ...analysis!, items, projectType, slots, questions: buildQuestions(projectType, items, slots, analysis!.aiQuestions ?? []) });
-    setQe(NO_QE);
+  async function addReply() {
+    if (busy || !s.result || !final) return;
+    const t = reply.trim();
+    if (t.length < 1) return setError("Paste the client's reply first.");
+    if (t.length > MAX_TEXT) return setError(`That reply is ${t.length.toLocaleString()} characters. Paste up to ${MAX_TEXT.toLocaleString()}.`);
+    if (s.messages.some((m) => m.text.trim() === t)) return setError("That reply is already in the conversation.");
+    if (s.messages.length >= 12) return setError("This conversation has 12 messages, the most one review holds. Start a new review with the latest details.");
+    setBusy("reply");
+    setError("");
+    abort.current = new AbortController();
+    const timer = setTimeout(() => abort.current?.abort(), 60_000);
+    try {
+      const messages: Msg[] = [...s.messages, { role: "reply", text: t }];
+      const projectType = s.projectType ?? s.result.review.projectType;
+      const result = await post({ messages, projectType, ai: settings, drafts: s.result.drafts }, abort.current.signal);
+      const after = finalise(result.review, s.overrides, { projectType, lang: s.lang ?? undefined, dismissed: s.dismissed });
+      const snapshot: Snapshot = { messages: s.messages, result: s.result, version: s.version, change: s.change };
+      save({ ...s, messages, result, projectType, version: s.version + 1, change: diff(final, after), history: [...s.history, snapshot].slice(-5) });
+      setReply("");
+      setStep("review");
+      setActiveId(null);
+      setSlotFilter(null);
+    } catch (e) {
+      setError(failMessage(e));
+    } finally {
+      clearTimeout(timer);
+      setBusy("");
+    }
   }
 
-  function pickSlot(s: SlotId | null) {
-    setSlotFilter(s);
+  function undoReply() {
+    const prev = s.history.at(-1);
+    if (!prev) return;
+    save({ ...s, ...prev, history: s.history.slice(0, -1) });
+  }
+
+  function pickSlot(id: SlotId | null) {
+    setSlotFilter(id);
     setActiveId(null);
     setStep("review");
   }
 
-  const usingAi = Boolean(settings.apiKey) || (settings.provider === "groq" && sharedKey);
-  const aiLabel = usingAi ? `${PROVIDERS[settings.provider].label}, ${settings.model}` : "Rules only";
+  function saveSettings(x: AiSettings) {
+    setSettings(x);
+    try {
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(x));
+    } catch {}
+  }
+
+  function clearSaved() {
+    if (!window.confirm("Delete the saved review from this browser? This can't be undone.")) return;
+    localStorage.removeItem(SESSION_KEY);
+    setS(EMPTY);
+    setHasSaved(false);
+    setOpen(false);
+  }
+
+  const usingAi = Boolean(settings.apiKey) || (settings.provider !== "custom" && sharedKey);
+  const aiLabel = usingAi ? (settings.apiKey ? `${PROVIDERS[settings.provider].label}, ${settings.model}` : "Shared free AI") : "Rules only";
+  const brief = final ? buildBrief(final, s.edits) : null;
+  const toSend = final ? selected(final.questions, s.qe).filter((q) => q.included).length : 0;
 
   return (
     <div className="min-h-screen">
       <header className="mx-auto flex max-w-[1240px] items-center justify-between gap-4 px-5 pt-5">
-        <button type="button" onClick={() => setAnalysis(null)} className="flex items-center gap-2 rounded-md" aria-label="BriefReady home">
+        <button type="button" onClick={() => setOpen(false)} className="flex items-center gap-2 rounded-md" aria-label="BriefReady home">
           <Logo />
           <span className="text-lg font-semibold tracking-tight">BriefReady</span>
         </button>
@@ -130,21 +214,19 @@ export default function BriefReady() {
         </button>
       </header>
 
-      {!analysis ? (
+      {!open || !final || !s.result ? (
         <main className="mx-auto grid max-w-[1240px] gap-12 px-5 pb-20 pt-12 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:pt-20">
           <section>
-            <h1 className="max-w-[16ch] text-[2.4rem] font-semibold leading-[1.06] tracking-[-0.025em] sm:text-[3.2rem]">
-              Find out what the client actually asked for.
-            </h1>
+            <h1 className="max-w-[16ch] text-[2.4rem] font-semibold leading-[1.06] tracking-[-0.025em] sm:text-[3.2rem]">Find out what the client actually asked for.</h1>
             <p className="mt-4 max-w-[54ch] text-[17px] text-muted">
-              Paste their message. Every point gets sorted into settled, unclear or missing, with their own words as proof. Then you get a brief to edit and the questions to send back.
+              Paste their message, in English, Hinglish or Hindi. Every point is sorted into confirmed, unclear, missing or not wanted, with their own words as proof. You get a brief and the questions to send back. Paste their reply, and the brief updates.
             </p>
 
             <form
               className="mt-8"
               onSubmit={(e) => {
                 e.preventDefault();
-                run();
+                review();
               }}
             >
               <div className="rounded-2xl bg-white p-2 focus-within:ring-2 focus-within:ring-teal">
@@ -155,20 +237,16 @@ export default function BriefReady() {
                   id="request"
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
-                  onKeyDown={(e) => e.key === "Enter" && (e.metaKey || e.ctrlKey) && run()}
+                  onKeyDown={(e) => e.key === "Enter" && (e.metaKey || e.ctrlKey) && review()}
                   rows={6}
-                  maxLength={6000}
+                  aria-describedby="request-help"
                   placeholder="Paste the WhatsApp message, email or call notes here"
                   className="w-full resize-y rounded-xl bg-transparent px-3 py-2.5 font-serif text-[19px] leading-relaxed placeholder:text-muted/70 focus:outline-none"
                 />
                 <div className="flex flex-wrap items-center justify-between gap-2 border-t border-mist px-2 pt-2">
                   <label className="flex items-center gap-2 text-sm text-muted">
                     Project
-                    <select
-                      value={chosenType}
-                      onChange={(e) => setChosenType(e.target.value as ProjectType | "auto")}
-                      className="rounded-md border border-line bg-white px-2 py-1 text-ink"
-                    >
+                    <select value={chosenType} onChange={(e) => setChosenType(e.target.value as ProjectType | "auto")} className="rounded-md border border-line bg-white px-2 py-1 text-ink">
                       <option value="auto">Work it out from the message</option>
                       {PROJECT_TYPES.map((p) => (
                         <option key={p.id} value={p.id}>
@@ -177,21 +255,38 @@ export default function BriefReady() {
                       ))}
                     </select>
                   </label>
-                  <button type="submit" disabled={busy} className="rounded-xl bg-teal px-5 py-2.5 font-medium text-white hover:bg-teal-dark disabled:opacity-60">
-                    {busy ? "Reviewing…" : "Review message"}
+                  <span className={`text-xs ${input.length > MAX_TEXT ? "font-medium text-red-700" : "text-muted"}`} id="request-help">
+                    {input.length > 0 && `${input.length.toLocaleString()} / ${MAX_TEXT.toLocaleString()}`}
+                  </span>
+                  <button type="submit" disabled={Boolean(busy)} className="rounded-xl bg-teal px-5 py-2.5 font-medium text-white hover:bg-teal-dark disabled:opacity-60">
+                    {busy === "review" ? "Reviewing…" : "Review message"}
                   </button>
                 </div>
               </div>
-              {error && (
+              {error && !open && (
                 <p role="alert" className="mt-3 text-sm text-red-700">
                   {error}
                 </p>
               )}
             </form>
 
+            {hasSaved && s.result && (
+              <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-1 rounded-xl bg-white/70 px-4 py-3 text-sm">
+                <span>
+                  Your last review is saved in this browser
+                  {s.messages.length > 1 && ` (with ${s.messages.length - 1} repl${s.messages.length > 2 ? "ies" : "y"})`}.
+                </span>
+                <button type="button" onClick={() => setOpen(true)} className="font-medium text-teal-dark underline underline-offset-2">
+                  Continue it
+                </button>
+                <button type="button" onClick={clearSaved} className="text-muted underline underline-offset-2 hover:text-ink">
+                  Delete it
+                </button>
+              </div>
+            )}
+
             <p className="mt-6 max-w-[62ch] text-sm text-muted">
-              Nothing is stored on a server; your last review stays in this browser. Phone numbers and emails are hidden before the message goes to the AI. With no AI set up, a
-              rules-only review still runs.
+              Nothing is stored on a server. Phone numbers, emails and signature names are hidden before anything goes to the AI. With no AI available, the rules-only review still runs.
             </p>
           </section>
 
@@ -203,10 +298,10 @@ export default function BriefReady() {
                 <li key={ex.label}>
                   <button
                     type="button"
-                    disabled={busy}
+                    disabled={Boolean(busy)}
                     onClick={() => {
                       setInput(ex.text);
-                      run(ex.text);
+                      review(ex.text);
                     }}
                     className="w-full rounded-2xl rounded-tl-[4px] bg-white px-4 py-3 text-left hover:ring-2 hover:ring-teal disabled:opacity-60"
                   >
@@ -220,19 +315,19 @@ export default function BriefReady() {
         </main>
       ) : (
         <main className="mx-auto max-w-[1240px] px-5 pb-20 pt-8 lg:grid lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)] lg:gap-10">
-          <aside className="space-y-7 lg:sticky lg:top-6 lg:self-start">
+          <aside className="space-y-7 lg:sticky lg:top-6 lg:max-h-[calc(100vh-3rem)] lg:self-start lg:overflow-auto lg:pb-4">
             <div>
               <div className="mb-2 flex items-baseline justify-between gap-3">
-                <h2 className="font-semibold">The client&apos;s message</h2>
-                <button type="button" onClick={() => setAnalysis(null)} className="text-sm text-muted underline underline-offset-2 hover:text-ink">
-                  Review another
+                <h2 className="font-semibold">The conversation</h2>
+                <button type="button" onClick={() => setOpen(false)} className="text-sm text-muted underline underline-offset-2 hover:text-ink">
+                  New review
                 </button>
               </div>
-              <div className="max-h-[38vh] overflow-auto rounded-2xl rounded-tl-[4px] bg-white px-4 py-3">
-                <Message
-                  text={analysis.text}
-                  items={analysis.items}
-                  vague={analysis.vague}
+              <div className="max-h-[42vh] overflow-auto pr-1">
+                <Conversation
+                  messages={final.messages}
+                  points={final.points}
+                  setAside={final.setAside}
                   activeId={activeId}
                   onPick={(id) => {
                     setActiveId(id);
@@ -243,18 +338,56 @@ export default function BriefReady() {
               </div>
               <p className="mt-1.5 text-xs text-muted">
                 Click a highlight to see why it was marked.
-                {analysis.masked > 0 && ` ${analysis.masked} contact detail${analysis.masked > 1 ? "s were" : " was"} hidden.`}
+                {final.masked > 0 && ` ${final.masked} contact detail${final.masked > 1 ? "s were" : " was"} hidden.`}
               </p>
+
+              <form
+                className="mt-4 rounded-2xl bg-white p-2 focus-within:ring-2 focus-within:ring-teal"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  addReply();
+                }}
+              >
+                <label htmlFor="reply" className="block px-2 pt-1 text-sm font-medium">
+                  The client replied? Paste it here
+                </label>
+                <textarea
+                  id="reply"
+                  value={reply}
+                  onChange={(e) => setReply(e.target.value)}
+                  onKeyDown={(e) => e.key === "Enter" && (e.metaKey || e.ctrlKey) && addReply()}
+                  rows={3}
+                  placeholder="Their answers, in any form. Answers from the answer link work best."
+                  className="w-full resize-y rounded-xl bg-transparent px-2 py-1.5 font-serif text-[17px] placeholder:text-muted/70 focus:outline-none"
+                />
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-mist px-1 pt-2">
+                  {s.history.length > 0 ? (
+                    <button type="button" onClick={undoReply} disabled={Boolean(busy)} className="text-sm text-muted underline underline-offset-2 hover:text-ink">
+                      Undo last reply
+                    </button>
+                  ) : (
+                    <span />
+                  )}
+                  <button type="submit" disabled={Boolean(busy)} className="rounded-lg bg-teal px-4 py-2 text-sm font-medium text-white hover:bg-teal-dark disabled:opacity-60">
+                    {busy === "reply" ? "Updating…" : "Update the brief"}
+                  </button>
+                </div>
+              </form>
+              {error && (
+                <p role="alert" className="mt-2 text-sm text-red-700">
+                  {error}
+                </p>
+              )}
             </div>
 
-            <DecisionBoard type={analysis.projectType} slots={analysis.slots} selected={slotFilter} onSelect={pickSlot} runId={runId} />
+            <DecisionBoard type={final.projectType} slots={final.slots} selected={slotFilter} onSelect={pickSlot} runId={`${s.version}`} />
 
             <div className="space-y-2 text-sm">
               <label className="flex flex-wrap items-center gap-2 text-muted">
                 Checked against the list for a
                 <select
-                  value={analysis.projectType}
-                  onChange={(e) => update(analysis.items, e.target.value as ProjectType)}
+                  value={final.projectType}
+                  onChange={(e) => save({ ...s, projectType: e.target.value as ProjectType })}
                   className="rounded-md border border-line bg-white px-1.5 py-0.5 text-ink"
                 >
                   {PROJECT_TYPES.map((p) => (
@@ -265,13 +398,13 @@ export default function BriefReady() {
                 </select>
               </label>
               <p className="text-xs text-muted">
-                {analysis.mode === "ai"
-                  ? `Read by ${analysis.model}. Every quote was then checked word for word against the message.`
-                  : "Rules-only review: word lists and checklists, no AI."}
+                {s.result.mode === "ai"
+                  ? `Read by ${s.result.model} and the rules. Every quote was checked word for word against the message.`
+                  : "Rules-only review: word lists, checks and checklists, no AI."}
               </p>
-              {analysis.notice && (
+              {s.result.notice && (
                 <div role="status" className="rounded-lg bg-amber-soft px-3 py-2 text-amber-ink">
-                  {analysis.notice}{" "}
+                  {s.result.notice}{" "}
                   <button type="button" onClick={() => setSettingsOpen(true)} className="font-medium underline underline-offset-2">
                     Open AI settings
                   </button>
@@ -281,12 +414,14 @@ export default function BriefReady() {
           </aside>
 
           <section className="mt-10 lg:mt-0">
+            {s.change && s.messages.length > 1 && <Changes change={s.change} version={s.version} onClose={() => save({ ...s, change: null })} />}
+
             <nav aria-label="Steps" className="grid grid-cols-3 gap-1 rounded-xl bg-white p-1">
               {(
                 [
-                  ["review", "Review", `${analysis.items.length} points`],
-                  ["brief", "Brief", "edit and copy"],
-                  ["questions", "Questions", `${selected(analysis.questions, qe).filter((q) => q.included).length} to send`],
+                  ["review", "Review", `${final.points.filter((p) => !p.replacedBy).length} points`],
+                  ["brief", "Brief", `version ${s.version}`],
+                  ["questions", "Questions", `${toSend} to send`],
                 ] as const
               ).map(([id, label, sub], n) => (
                 <button
@@ -296,10 +431,7 @@ export default function BriefReady() {
                   onClick={() => setStep(id)}
                   className={`flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-left sm:px-3 ${step === id ? "bg-ink text-white" : "hover:bg-mist"}`}
                 >
-                  <span
-                    aria-hidden
-                    className={`hidden h-6 w-6 shrink-0 place-items-center rounded-full text-xs font-semibold sm:grid ${step === id ? "bg-white text-ink" : "bg-mist text-muted"}`}
-                  >
+                  <span aria-hidden className={`hidden h-6 w-6 shrink-0 place-items-center rounded-full text-xs font-semibold sm:grid ${step === id ? "bg-white text-ink" : "bg-mist text-muted"}`}>
                     {n + 1}
                   </span>
                   <span className="min-w-0">
@@ -314,30 +446,77 @@ export default function BriefReady() {
               {step === "review" && (
                 <>
                   <Review
-                    analysis={analysis}
+                    review={final}
                     activeId={activeId}
                     slotFilter={slotFilter}
                     onClearFilter={() => setSlotFilter(null)}
                     onPick={setActiveId}
-                    onStatus={(id, status) => update(analysis.items.map((i) => (i.id === id ? { ...i, status } : i)))}
-                    onRemove={(id) => update(analysis.items.filter((i) => i.id !== id))}
+                    onSet={(p, status) => save({ ...s, overrides: { ...s.overrides, [pointKey(p)]: status } })}
+                    onDismissConflict={(k) => save({ ...s, dismissed: [...s.dismissed, k] })}
                   />
-                  <Next onClick={() => setStep("brief")} label="Next: the brief" note="Built only from the confirmed points." />
+                  {!final.notARequest && <Next onClick={() => setStep("brief")} label="Next: the brief" note="Built only from the confirmed points." />}
                 </>
               )}
               {step === "brief" && (
                 <>
-                  <Brief analysis={analysis} edits={edits} setEdits={setEdits} />
+                  <Brief review={final} version={s.version} edits={s.edits} setEdits={(edits) => save({ ...s, edits })} />
                   <Next onClick={() => setStep("questions")} label="Next: questions for the client" note="For everything still unclear or missing." />
                 </>
               )}
-              {step === "questions" && <Questions questions={analysis.questions} qe={qe} setQe={setQe} />}
+              {step === "questions" && (
+                <Questions
+                  questions={final.questions}
+                  qe={s.qe}
+                  setQe={(qe) => save({ ...s, qe })}
+                  lang={s.lang ?? final.lang}
+                  detected={final.lang}
+                  setLang={(lang) => save({ ...s, lang })}
+                  title={brief?.title ?? "Project brief"}
+                />
+              )}
             </div>
           </section>
         </main>
       )}
 
       {settingsOpen && <Settings onClose={() => setSettingsOpen(false)} settings={settings} onSave={saveSettings} sharedKey={sharedKey} />}
+    </div>
+  );
+}
+
+function Changes({ change, version, onClose }: { change: Change; version: number; onClose: () => void }) {
+  const nothing = !change.settled.length && !change.changed.length && !change.reopened.length && !change.dropped.length;
+  return (
+    <div role="status" className="mb-5 rounded-xl border-l-4 border-teal bg-white px-4 py-3">
+      <div className="flex items-baseline justify-between gap-3">
+        <p className="font-semibold">{nothing ? "The reply didn't settle anything new" : `What the reply changed (now version ${version})`}</p>
+        <button type="button" onClick={onClose} className="text-sm text-muted underline underline-offset-2 hover:text-ink">
+          Hide
+        </button>
+      </div>
+      {nothing && <p className="text-sm text-muted">None of the open questions were answered in a way that can be confirmed. The questions are still there to send again.</p>}
+      <ul className="mt-1 space-y-0.5 text-sm">
+        {change.settled.map((c) => (
+          <li key={`s${c.slot}`}>
+            <span className="font-medium text-teal-dark">Settled</span> {c.label}: <span className="font-serif italic">&ldquo;{c.value}&rdquo;</span>
+          </li>
+        ))}
+        {change.changed.map((c) => (
+          <li key={`c${c.slot}`}>
+            <span className="font-medium">Changed</span> {c.label}: <s className="text-muted">{c.from}</s> → <span className="font-serif italic">&ldquo;{c.to}&rdquo;</span>
+          </li>
+        ))}
+        {change.dropped.map((p) => (
+          <li key={`d${p.id}`}>
+            <span className="font-medium">Not wanted</span> <span className="font-serif italic">&ldquo;{p.quote}&rdquo;</span>
+          </li>
+        ))}
+        {change.reopened.map((c) => (
+          <li key={`r${c.slot}`}>
+            <span className="font-medium text-amber-ink">Open again</span> {c.label}
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

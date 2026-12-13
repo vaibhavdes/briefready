@@ -1,0 +1,70 @@
+{
+ "0": [
+  {
+   "status": "confirmed",
+   "slot": "goal",
+   "category": "deliverable",
+   "text": "website for bakery",
+   "quote": "Need a website for my bakery",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "style",
+   "category": "style",
+   "text": "modern look",
+   "quote": "modern look",
+   "reason": ""
+  },
+  {
+   "status": "unclear",
+   "slot": "deadline",
+   "category": "date",
+   "text": "quickly",
+   "quote": "quickly",
+   "reason": "vague timeframe"
+  },
+  {
+   "status": "unclear",
+   "slot": "budget",
+   "category": "budget",
+   "text": "budget flexible",
+   "quote": "Budget flexible",
+   "reason": "no specific amount"
+  }
+ ],
+ "1": [
+  {
+   "status": "confirmed",
+   "slot": "deliverable",
+   "category": "deliverable",
+   "text": "5 pages",
+   "quote": "5 pages",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "budget",
+   "category": "budget",
+   "text": "Budget 25k",
+   "quote": "Budget 25k",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "deadline",
+   "category": "date",
+   "text": "Live by 15 January",
+   "quote": "15 January",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "content",
+   "category": "responsibility",
+   "text": "Client will send photos",
+   "quote": "We'll send the photos",
+   "reason": ""
+  }
+ ]
+}

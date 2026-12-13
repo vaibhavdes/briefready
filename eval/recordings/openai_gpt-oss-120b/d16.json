@@ -1,0 +1,76 @@
+{
+ "0": [
+  {
+   "status": "confirmed",
+   "slot": "features",
+   "category": "feature",
+   "text": "Home page",
+   "quote": "home",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "features",
+   "category": "feature",
+   "text": "About page",
+   "quote": "about",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "features",
+   "category": "feature",
+   "text": "Services page",
+   "quote": "services",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "features",
+   "category": "feature",
+   "text": "Blog section",
+   "quote": "blog",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "features",
+   "category": "feature",
+   "text": "Online booking system",
+   "quote": "online booking",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "features",
+   "category": "feature",
+   "text": "Payments integration",
+   "quote": "payments",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "features",
+   "category": "feature",
+   "text": "Customer login",
+   "quote": "customer login",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "features",
+   "category": "feature",
+   "text": "Admin panel",
+   "quote": "admin panel",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "features",
+   "category": "feature",
+   "text": "Multi-language support",
+   "quote": "multi-language support",
+   "reason": ""
+  }
+ ]
+}

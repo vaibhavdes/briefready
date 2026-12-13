@@ -1,0 +1,36 @@
+{
+ "0": [
+  {
+   "status": "confirmed",
+   "slot": "deliverable",
+   "category": "deliverable",
+   "text": "landing page",
+   "quote": "landing page",
+   "reason": ""
+  },
+  {
+   "status": "optional",
+   "slot": "features",
+   "category": "feature",
+   "text": "dashboard later",
+   "quote": "dashboard later",
+   "reason": ""
+  },
+  {
+   "status": "unclear",
+   "slot": "features",
+   "category": "feature",
+   "text": "blog",
+   "quote": "blog",
+   "reason": "client is unsure whether to include a blog"
+  },
+  {
+   "status": "confirmed",
+   "slot": "budget",
+   "category": "budget",
+   "text": "budget $2000",
+   "quote": "$2,000",
+   "reason": ""
+  }
+ ]
+}

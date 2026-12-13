@@ -3,44 +3,71 @@
 import { useEffect, useRef } from "react";
 import { plain } from "@/lib/brief";
 import { checklist } from "@/lib/checklists";
-import type { Analysis, Item, SlotId } from "@/lib/types";
+import { conflictKey, type Final } from "@/lib/engine/finalise";
+import type { Point, Status } from "@/lib/engine/types";
+import type { SlotId } from "@/lib/types";
 import { Swatch } from "./Readiness";
 
-const CATEGORY: Record<Item["category"], string> = {
+const KIND: Record<Point["category"], string> = {
   deliverable: "Deliverable",
   feature: "Feature",
-  constraint: "Constraint",
+  constraint: "Setup",
   date: "Date",
   responsibility: "Who does what",
   budget: "Budget",
   style: "Style",
   conflict: "Contradiction",
-  other: "Wording",
+  other: "Detail",
 };
 
+function tag(p: Point) {
+  if (p.status === "optional") return "Wish";
+  if (p.note === "client asked") return "Client asked";
+  if (p.text.startsWith("Left to you")) return "Left to you";
+  if (p.text.startsWith("Not decided")) return "Client unsure";
+  return KIND[p.category];
+}
+
 export default function Review({
-  analysis,
+  review,
   activeId,
   slotFilter,
   onClearFilter,
   onPick,
-  onStatus,
-  onRemove,
+  onSet,
+  onDismissConflict,
 }: {
-  analysis: Analysis;
+  review: Final;
   activeId: string | null;
   slotFilter: SlotId | null;
   onClearFilter: () => void;
   onPick: (id: string) => void;
-  onStatus: (id: string, status: Item["status"]) => void;
-  onRemove: (id: string) => void;
+  onSet: (p: Point, s: Status | "removed") => void;
+  onDismissConflict: (key: string) => void;
 }) {
-  const defs = checklist(analysis.projectType);
-  const inFilter = (i: Item) => !slotFilter || i.slot === slotFilter;
-  const confirmed = analysis.items.filter((i) => i.status === "confirmed" && inFilter(i));
-  const unclear = analysis.items.filter((i) => i.status === "unclear" && inFilter(i));
-  const missing = defs.filter((d) => analysis.slots[d.id] === "missing" && (!slotFilter || d.id === slotFilter));
+  const defs = checklist(review.projectType);
+  const inFilter = (p: Point) => !slotFilter || p.slot === slotFilter;
+  const active = review.points.filter((p) => !p.replacedBy && inFilter(p));
+  const confirmed = active.filter((p) => p.status === "confirmed");
+  const unclear = active.filter((p) => p.status === "unclear" || p.status === "optional");
+  const excluded = active.filter((p) => p.status === "excluded");
+  const replaced = review.points.filter((p) => p.replacedBy && inFilter(p));
+  const conflicts = review.conflicts.filter((c) => !slotFilter || c.slot === slotFilter);
+  const missing = defs.filter((d) => review.slots[d.id] === "missing" && (!slotFilter || d.id === slotFilter));
   const filterDef = slotFilter ? defs.find((d) => d.id === slotFilter) : null;
+  const byId = new Map(review.points.map((p) => [p.id, p]));
+  const label = (m: number) => (m === 0 ? "request" : `reply ${m}`);
+
+  if (review.notARequest) {
+    return (
+      <div className="rounded-2xl bg-white px-5 py-6">
+        <h3 className="text-lg font-semibold">This doesn&apos;t read like a project request</h3>
+        <p className="mt-1 text-muted">
+          There is nothing about what to make, by when, or for how much. Paste the client&apos;s message about the work itself: a WhatsApp chat, an email or your call notes.
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-8">
@@ -55,32 +82,55 @@ export default function Review({
         </div>
       )}
 
+      {conflicts.length > 0 && (
+        <section aria-labelledby="h-conflicts">
+          <h3 id="h-conflicts" className="flex items-center gap-2 text-lg font-semibold">
+            <span aria-hidden className="grid h-5 w-5 place-items-center rounded-full bg-ink text-xs text-white">!</span>
+            Doesn&apos;t add up <span className="font-normal text-muted">{conflicts.length}</span>
+          </h3>
+          <p className="mb-3 text-sm text-muted">Two things the client said that can&apos;t both be true. Settle these before you quote.</p>
+          {conflicts.map((c) => (
+            <div key={conflictKey(c)} className="mb-2 rounded-md border-l-4 border-ink bg-white px-3.5 py-2.5">
+              <p className="font-medium">{c.text}</p>
+              <p className="font-serif text-[16px] italic">
+                <span className="mark-unc">&ldquo;{c.a.quote}&rdquo;</span> <span className="not-italic text-muted">and</span>{" "}
+                <span className="mark-unc">&ldquo;{c.b.quote}&rdquo;</span>
+              </p>
+              <div className="mt-1.5 text-xs">
+                <Action onClick={() => onDismissConflict(conflictKey(c))}>It&apos;s fine, ignore this</Action>
+              </div>
+            </div>
+          ))}
+        </section>
+      )}
+
       {(!slotFilter || confirmed.length > 0) && (
         <Group state="confirmed" title="Confirmed" count={confirmed.length} hint="Said clearly. The quote shows exactly where.">
           {confirmed.length === 0 && <Empty>Nothing is specific enough to confirm yet.</Empty>}
-          {confirmed.map((i) => (
-            <Row key={i.id} item={i} active={activeId === i.id} onPick={onPick}>
-              <Action onClick={() => onStatus(i.id, "unclear")}>Mark as unclear</Action>
-              <Action onClick={() => onRemove(i.id)}>Remove</Action>
+          {confirmed.map((p) => (
+            <Row key={p.id} p={p} tag={tag(p)} from={review.messages.length > 1 ? label(p.m) : null} active={activeId === p.id} onPick={onPick}>
+              <Action onClick={() => onSet(p, "unclear")}>Mark as unclear</Action>
+              <Action onClick={() => onSet(p, "removed")}>Remove</Action>
             </Row>
           ))}
         </Group>
       )}
 
       {(!slotFilter || unclear.length > 0) && (
-        <Group state="unclear" title="Unclear" count={unclear.length} hint="Mentioned, but vague, soft, or open to more than one reading.">
-          {unclear.length === 0 && <Empty>No vague wording found.</Empty>}
-          {unclear.map((i) => (
-            <Row key={i.id} item={i} active={activeId === i.id} onPick={onPick}>
-              <Action onClick={() => onStatus(i.id, "confirmed")}>It&apos;s clear enough</Action>
-              <Action onClick={() => onRemove(i.id)}>Remove</Action>
+        <Group state="unclear" title="Unclear" count={unclear.length} hint="Mentioned, but vague, only a wish, or the client isn't sure.">
+          {unclear.length === 0 && <Empty>Nothing vague or half-decided found.</Empty>}
+          {unclear.map((p) => (
+            <Row key={p.id} p={p} tag={tag(p)} from={review.messages.length > 1 ? label(p.m) : null} active={activeId === p.id} onPick={onPick}>
+              <Action onClick={() => onSet(p, "confirmed")}>It&apos;s clear enough</Action>
+              {p.status === "optional" && <Action onClick={() => onSet(p, "excluded")}>Leave it out</Action>}
+              <Action onClick={() => onSet(p, "removed")}>Remove</Action>
             </Row>
           ))}
         </Group>
       )}
 
       {(!slotFilter || missing.length > 0) && (
-        <Group state="missing" title="Missing" count={missing.length} hint="Decisions a project like this needs that the message never touches.">
+        <Group state="missing" title="Missing" count={missing.length} hint="Decisions a project like this needs that nobody has mentioned yet.">
           {missing.length === 0 && <Empty>Every key decision is at least mentioned.</Empty>}
           <ul className="grid gap-x-6 sm:grid-cols-2">
             {missing.map((d) => (
@@ -93,36 +143,68 @@ export default function Review({
         </Group>
       )}
 
-      {!slotFilter && analysis.unverified.length > 0 && (
-        <section className="rounded-md border border-line bg-white/60 p-4">
-          <h3 className="font-semibold">Left out: quotes that weren&apos;t in the message</h3>
-          <p className="text-sm text-muted">The AI suggested these, but the exact words it quoted don&apos;t appear in the message, so they can&apos;t count as anything.</p>
+      {excluded.length > 0 && (
+        <section aria-labelledby="h-out">
+          <h3 id="h-out" className="text-lg font-semibold">
+            Not wanted <span className="font-normal text-muted">{excluded.length}</span>
+          </h3>
+          <p className="mb-3 text-sm text-muted">The client said no to these. They go into &ldquo;Not included&rdquo; in the brief, which protects you from scope creep later.</p>
+          {excluded.map((p) => (
+            <Row key={p.id} p={p} tag="Out of scope" from={review.messages.length > 1 ? label(p.m) : null} active={activeId === p.id} onPick={onPick}>
+              <Action onClick={() => onSet(p, "confirmed")}>Actually wanted</Action>
+              <Action onClick={() => onSet(p, "removed")}>Remove</Action>
+            </Row>
+          ))}
+        </section>
+      )}
+
+      {!slotFilter && replaced.length > 0 && (
+        <details className="rounded-md bg-white/60 px-4 py-3">
+          <summary className="cursor-pointer font-semibold">Replaced by something said later ({replaced.length})</summary>
+          <ul className="mt-2 space-y-1.5 text-sm">
+            {replaced.map((p) => {
+              const by = byId.get(p.replacedBy!);
+              return (
+                <li key={p.id}>
+                  <s className="text-muted">&ldquo;{p.quote}&rdquo;</s> <span className="text-muted">({label(p.m)})</span> became{" "}
+                  <span className="font-serif italic">&ldquo;{by?.quote}&rdquo;</span> <span className="text-muted">({label(by?.m ?? 0)})</span>
+                </li>
+              );
+            })}
+          </ul>
+        </details>
+      )}
+
+      {!slotFilter && review.setAside.length > 0 && (
+        <details className="rounded-md bg-white/60 px-4 py-3">
+          <summary className="cursor-pointer font-semibold">Not read as the client&apos;s words ({review.setAside.length})</summary>
+          <p className="mt-1 text-sm text-muted">Your own lines in a pasted chat, and lines that try to instruct the AI. Nothing in them counts.</p>
+          <ul className="mt-2 space-y-1 font-serif text-[15px] italic text-muted">
+            {review.setAside.map((a, i) => (
+              <li key={i}>&ldquo;{a.quote}&rdquo;</li>
+            ))}
+          </ul>
+        </details>
+      )}
+
+      {!slotFilter && review.unverified.length > 0 && (
+        <details className="rounded-md bg-white/60 px-4 py-3">
+          <summary className="cursor-pointer font-semibold">AI suggestions left out ({review.unverified.length})</summary>
+          <p className="mt-1 text-sm text-muted">The AI quoted words that aren&apos;t in the message, so these can&apos;t count as anything.</p>
           <ul className="mt-2 space-y-1 text-sm">
-            {analysis.unverified.map((u, n) => (
+            {review.unverified.map((u, n) => (
               <li key={n}>
-                <s className="text-muted">{u.text}</s> <span className="font-serif italic">quoted as &ldquo;{u.quote || "nothing"}&rdquo;</span>
+                <s className="text-muted">{u.text}</s> <span className="font-serif italic">quoted as &ldquo;{u.quote}&rdquo;</span>
               </li>
             ))}
           </ul>
-        </section>
+        </details>
       )}
     </div>
   );
 }
 
-function Group({
-  state,
-  title,
-  count,
-  hint,
-  children,
-}: {
-  state: "confirmed" | "unclear" | "missing";
-  title: string;
-  count: number;
-  hint: string;
-  children: React.ReactNode;
-}) {
+function Group({ state, title, count, hint, children }: { state: "confirmed" | "unclear" | "missing"; title: string; count: number; hint: string; children: React.ReactNode }) {
   return (
     <section>
       <h3 className="flex items-center gap-2 text-lg font-semibold">
@@ -136,27 +218,30 @@ function Group({
   );
 }
 
-function Row({ item, active, onPick, children }: { item: Item; active: boolean; onPick: (id: string) => void; children: React.ReactNode }) {
+function Row({ p, tag, from, active, onPick, children }: { p: Point; tag: string; from: string | null; active: boolean; onPick: (id: string) => void; children: React.ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (active) ref.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
   }, [active]);
-  const ok = item.status === "confirmed";
+  const cls = p.status === "confirmed" ? "mark-ok" : p.status === "excluded" ? "mark-out" : p.status === "optional" ? "mark-wish" : "mark-unc";
   return (
     <div
       ref={ref}
-      onClick={() => onPick(item.id)}
+      onClick={() => onPick(p.id)}
       className={`mb-2 cursor-pointer rounded-md border bg-white px-3.5 py-2.5 ${active ? "border-ink" : "border-transparent hover:border-line"}`}
     >
       <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-        <span className="font-medium">{plain(item)}</span>
-        <span className="text-xs text-muted">{CATEGORY[item.category]}</span>
+        <span className="font-medium">{plain(p)}</span>
+        <span className="text-xs text-muted">
+          {tag}
+          {from && ` · ${from}`}
+        </span>
       </div>
       <p className="font-serif text-[16px] italic">
-        <span className={ok ? "mark-ok" : "mark-unc"}>&ldquo;{item.quote}&rdquo;</span>
+        <span className={cls}>&ldquo;{p.quote}&rdquo;</span>
       </p>
-      {item.reason && !ok && <p className="mt-1 text-sm text-amber-ink">{item.reason}</p>}
-      <div className="mt-1.5 flex gap-4 text-xs">{children}</div>
+      {p.reason && p.status !== "confirmed" && <p className="mt-1 text-sm text-amber-ink">{p.reason}</p>}
+      <div className="mt-1.5 flex flex-wrap gap-4 text-xs">{children}</div>
     </div>
   );
 }

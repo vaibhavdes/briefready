@@ -1,0 +1,28 @@
+{
+ "0": [
+  {
+   "status": "confirmed",
+   "slot": "deliverable",
+   "category": "deliverable",
+   "text": "15 posts and 4 reels per month",
+   "quote": "15 posts and 4 reels per month",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "deadline",
+   "category": "date",
+   "text": "Start 1 Feb",
+   "quote": "Starting 1 Feb",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "budget",
+   "category": "budget",
+   "text": "12k per month",
+   "quote": "12k per month max",
+   "reason": ""
+  }
+ ]
+}

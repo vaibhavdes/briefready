@@ -1,0 +1,28 @@
+{
+ "0": [
+  {
+   "status": "confirmed",
+   "slot": "deliverable",
+   "category": "deliverable",
+   "text": "6 pages",
+   "quote": "6 pages",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "features",
+   "category": "feature",
+   "text": "portfolio section",
+   "quote": "portfolio section",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "content",
+   "category": "responsibility",
+   "text": "content written by you",
+   "quote": "content will be written by you",
+   "reason": ""
+  }
+ ]
+}

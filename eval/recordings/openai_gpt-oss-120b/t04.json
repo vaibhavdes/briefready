@@ -1,0 +1,28 @@
+{
+ "0": [
+  {
+   "status": "confirmed",
+   "slot": "deliverable",
+   "category": "deliverable",
+   "text": "Logo needed",
+   "quote": "Logo chahiye",
+   "reason": ""
+  },
+  {
+   "status": "excluded",
+   "slot": "deliverable",
+   "category": "deliverable",
+   "text": "Visiting cards",
+   "quote": "visiting cards",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "budget",
+   "category": "budget",
+   "text": "Budget 5k",
+   "quote": "Budget 5k",
+   "reason": ""
+  }
+ ]
+}

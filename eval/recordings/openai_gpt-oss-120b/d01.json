@@ -1,0 +1,36 @@
+{
+ "0": [
+  {
+   "status": "confirmed",
+   "slot": "deliverable",
+   "category": "deliverable",
+   "text": "3 page website",
+   "quote": "3 page website",
+   "reason": ""
+  },
+  {
+   "status": "excluded",
+   "slot": "features",
+   "category": "constraint",
+   "text": "no blog",
+   "quote": "NOT need a blog",
+   "reason": ""
+  },
+  {
+   "status": "excluded",
+   "slot": "features",
+   "category": "constraint",
+   "text": "no online payments",
+   "quote": "no online payments",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "platform",
+   "category": "constraint",
+   "text": "hosting already provided",
+   "quote": "Hosting we already have",
+   "reason": ""
+  }
+ ]
+}

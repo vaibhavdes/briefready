@@ -1,0 +1,36 @@
+{
+ "0": [
+  {
+   "status": "confirmed",
+   "slot": "deliverable",
+   "category": "deliverable",
+   "text": "Home, Courses, Faculty, Contact pages",
+   "quote": "Home, Courses, Faculty and Contact pages",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "features",
+   "category": "constraint",
+   "text": "No online student registration",
+   "quote": "Students should not be able to register online",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "deliverable",
+   "category": "deliverable",
+   "text": "Design a logo",
+   "quote": "please design one",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "deadline",
+   "category": "date",
+   "text": "Launch before June",
+   "quote": "Launch before the new batch starts in June",
+   "reason": ""
+  }
+ ]
+}

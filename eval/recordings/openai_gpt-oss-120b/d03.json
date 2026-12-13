@@ -1,0 +1,44 @@
+{
+ "0": [
+  {
+   "status": "confirmed",
+   "slot": "goal",
+   "category": "deliverable",
+   "text": "need website",
+   "quote": "वेबसाइट चाहिए",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "scope",
+   "category": "feature",
+   "text": "4 pages",
+   "quote": "4 पेज",
+   "reason": ""
+  },
+  {
+   "status": "excluded",
+   "slot": "features",
+   "category": "feature",
+   "text": "no online ordering",
+   "quote": "ऑनलाइन ऑर्डर नहीं चाहिए",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "budget",
+   "category": "budget",
+   "text": "budget 15000 rupees",
+   "quote": "बजट 15000 रुपये",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "deadline",
+   "category": "date",
+   "text": "before Diwali",
+   "quote": "दिवाली से पहले",
+   "reason": ""
+  }
+ ]
+}

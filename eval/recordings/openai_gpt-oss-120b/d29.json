@@ -1,0 +1,46 @@
+{
+ "0": [
+  {
+   "status": "confirmed",
+   "slot": "deliverable",
+   "category": "deliverable",
+   "text": "5 page website",
+   "quote": "5 page website",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "budget",
+   "category": "budget",
+   "text": "budget 30k",
+   "quote": "budget 30k",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "deadline",
+   "category": "date",
+   "text": "by 10 Feb",
+   "quote": "by 10 Feb",
+   "reason": ""
+  }
+ ],
+ "1": [
+  {
+   "status": "confirmed",
+   "slot": "scope",
+   "category": "deliverable",
+   "text": "8 pages",
+   "quote": "8 pages",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "budget",
+   "category": "budget",
+   "text": "30k budget",
+   "quote": "Same budget",
+   "reason": ""
+  }
+ ]
+}

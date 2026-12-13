@@ -1,0 +1,28 @@
+{
+ "0": [
+  {
+   "status": "confirmed",
+   "slot": "features",
+   "category": "feature",
+   "text": "online appointment booking",
+   "quote": "online appointment booking",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "features",
+   "category": "feature",
+   "text": "WhatsApp chat button",
+   "quote": "WhatsApp chat button",
+   "reason": ""
+  },
+  {
+   "status": "optional",
+   "slot": "features",
+   "category": "feature",
+   "text": "blog",
+   "quote": "Blog if possible",
+   "reason": "client expressed it as optional"
+  }
+ ]
+}

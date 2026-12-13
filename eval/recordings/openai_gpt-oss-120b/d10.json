@@ -1,0 +1,44 @@
+{
+ "0": [
+  {
+   "status": "confirmed",
+   "slot": "deliverable",
+   "category": "deliverable",
+   "text": "Instagram reels",
+   "quote": "reels",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "deliverable",
+   "category": "deliverable",
+   "text": "Instagram posts",
+   "quote": "posts",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "scope",
+   "category": "constraint",
+   "text": "12 per month",
+   "quote": "mahine ke 12",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": null,
+   "category": "responsibility",
+   "text": "Photos will be provided",
+   "quote": "Photos hum bhejenge",
+   "reason": ""
+  },
+  {
+   "status": "unclear",
+   "slot": "budget",
+   "category": "budget",
+   "text": "Rate request",
+   "quote": "Rate batao",
+   "reason": "Exact budget amount not specified"
+  }
+ ]
+}

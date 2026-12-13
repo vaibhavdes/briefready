@@ -1,0 +1,46 @@
+{
+ "0": [
+  {
+   "status": "confirmed",
+   "slot": "deliverable",
+   "category": "deliverable",
+   "text": "Website for coaching class",
+   "quote": "Website chahiye coaching class ke liye",
+   "reason": ""
+  },
+  {
+   "status": "unclear",
+   "slot": "budget",
+   "category": "constraint",
+   "text": "Low budget",
+   "quote": "Budget kam hai",
+   "reason": "Budget amount not specified"
+  }
+ ],
+ "1": [
+  {
+   "status": "unclear",
+   "slot": "scope",
+   "category": "feature",
+   "text": "Pages to be decided by freelancer",
+   "quote": "Pages aap dekh lo",
+   "reason": "Number and type of pages not specified"
+  },
+  {
+   "status": "confirmed",
+   "slot": "budget",
+   "category": "budget",
+   "text": "Budget 15000",
+   "quote": "Budget 15 hazaar",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "content",
+   "category": "responsibility",
+   "text": "Client provides content",
+   "quote": "Content hum denge",
+   "reason": ""
+  }
+ ]
+}

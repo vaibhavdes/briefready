@@ -1,0 +1,36 @@
+{
+ "0": [
+  {
+   "status": "confirmed",
+   "slot": "budget",
+   "category": "budget",
+   "text": "Budget $1500 or ₹1.2 lakh",
+   "quote": "Budget is $1500 or ₹1.2 lakh",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "deliverable",
+   "category": "deliverable",
+   "text": "Shopify store",
+   "quote": "Need a Shopify store",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "scope",
+   "category": "feature",
+   "text": "30 products",
+   "quote": "30 products",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "deadline",
+   "category": "date",
+   "text": "by end of month",
+   "quote": "by end of month",
+   "reason": ""
+  }
+ ]
+}

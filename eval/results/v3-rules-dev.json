@@ -4,7 +4,7 @@
   "ai": "off",
   "split": "dev",
   "model": null,
-  "at": "2026-12-13T20:36:01.921Z",
+  "at": "2026-12-13T20:48:14.918Z",
   "summary": {
     "cases": 30,
     "checks": 438,
@@ -172,7 +172,7 @@
     "unclearPrecision": 95.5,
     "invented": 0,
     "msAverage": 3,
-    "msSlowest": 28,
+    "msSlowest": 26,
     "labelErrors": []
   },
   "cases": [
@@ -258,7 +258,7 @@
       "unclearTp": 0,
       "unclearAll": 0,
       "labelErrors": [],
-      "ms": 28
+      "ms": 25
     },
     {
       "id": "d02",
@@ -1564,7 +1564,7 @@
       "unclearTp": 0,
       "unclearAll": 0,
       "labelErrors": [],
-      "ms": 1
+      "ms": 0
     },
     {
       "id": "d16",
@@ -1763,7 +1763,7 @@
       "unclearTp": 0,
       "unclearAll": 0,
       "labelErrors": [],
-      "ms": 1
+      "ms": 0
     },
     {
       "id": "d18",
@@ -2795,7 +2795,7 @@
       "unclearTp": 0,
       "unclearAll": 0,
       "labelErrors": [],
-      "ms": 2
+      "ms": 1
     }
   ]
 }

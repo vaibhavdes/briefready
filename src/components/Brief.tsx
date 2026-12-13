@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { briefToMarkdown, briefToText, buildBrief, TBC, type Edits, type Source } from "@/lib/brief";
-import type { Analysis } from "@/lib/types";
+import type { Final } from "@/lib/engine/finalise";
 import { useCopy } from "./useCopy";
 
 const TAG: Record<Source, { text: string; cls: string }> = {
@@ -11,8 +11,8 @@ const TAG: Record<Source, { text: string; cls: string }> = {
   tbc: { text: TBC, cls: "state-missing" },
 };
 
-export default function Brief({ analysis, edits, setEdits }: { analysis: Analysis; edits: Edits; setEdits: (e: Edits) => void }) {
-  const brief = buildBrief(analysis, edits);
+export default function Brief({ review, version, edits, setEdits }: { review: Final; version: number; edits: Edits; setEdits: (e: Edits) => void }) {
+  const brief = buildBrief(review, edits);
   const { copied, copy } = useCopy();
   const [newRow, setNewRow] = useState("");
 
@@ -21,7 +21,7 @@ export default function Brief({ analysis, edits, setEdits }: { analysis: Analysi
   return (
     <div>
       <p className="text-sm text-muted mb-5">
-        Built only from confirmed points. Click any field to change it; your changes are tagged so they never pass for something the client said.
+        Version {version}. Built only from confirmed points; what the client said no to goes under &ldquo;Not included&rdquo;. Click any field to change it. Your changes are tagged so they never pass for something the client said.
       </p>
 
       <input
@@ -109,12 +109,12 @@ export default function Brief({ analysis, edits, setEdits }: { analysis: Analysi
       <div className="mt-8 flex flex-wrap gap-2">
         <button
           type="button"
-          onClick={() => copy("md", briefToMarkdown(brief, analysis.text))}
+          onClick={() => copy("md", briefToMarkdown(brief, review, version))}
           className="rounded bg-teal px-4 py-2 text-white hover:bg-teal-dark"
         >
           {copied === "md" ? "Copied" : "Copy as Markdown"}
         </button>
-        <button type="button" onClick={() => copy("txt", briefToText(brief))} className="rounded border border-line bg-white px-4 py-2 hover:border-ink">
+        <button type="button" onClick={() => copy("txt", briefToText(brief, version))} className="rounded border border-line bg-white px-4 py-2 hover:border-ink">
           {copied === "txt" ? "Copied" : "Copy as plain text"}
         </button>
         {(Object.keys(edits.fields).length > 0 || edits.removed.length > 0 || edits.added.length > 0 || Object.keys(edits.renamed).length > 0) && (

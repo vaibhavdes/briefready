@@ -1,0 +1,28 @@
+{
+ "0": [
+  {
+   "status": "unclear",
+   "slot": "features",
+   "category": "feature",
+   "text": "Amazon-like app",
+   "quote": "Amazon jaisa app",
+   "reason": "Vague comparison to Amazon"
+  },
+  {
+   "status": "confirmed",
+   "slot": "scope",
+   "category": "constraint",
+   "text": "only 50 products",
+   "quote": "sirf 50 products",
+   "reason": "-"
+  },
+  {
+   "status": "confirmed",
+   "slot": "deadline",
+   "category": "date",
+   "text": "by Diwali",
+   "quote": "Diwali tak",
+   "reason": "-"
+  }
+ ]
+}

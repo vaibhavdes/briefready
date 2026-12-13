@@ -1,0 +1,28 @@
+{
+ "0": [
+  {
+   "status": "confirmed",
+   "slot": "deliverable",
+   "category": "deliverable",
+   "text": "portfolio website",
+   "quote": "portfolio website",
+   "reason": ""
+  },
+  {
+   "status": "unclear",
+   "slot": "deadline",
+   "category": "constraint",
+   "text": "quick delivery",
+   "quote": "jaldi",
+   "reason": "no specific deadline given"
+  },
+  {
+   "status": "unclear",
+   "slot": "budget",
+   "category": "budget",
+   "text": "low budget",
+   "quote": "kam budget",
+   "reason": "budget amount not specified"
+  }
+ ]
+}

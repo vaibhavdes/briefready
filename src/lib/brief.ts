@@ -1,10 +1,11 @@
 import { checklist } from "./checklists";
-import type { Analysis, Item, Question, SlotId } from "./types";
+import type { Final } from "./engine/finalise";
+import type { Lang, Point, ThreadQuestion } from "./engine/types";
 
 export type Source = "client" | "you" | "tbc";
 
 export type BriefField = {
-  key: SlotId | "outOfScope";
+  key: string;
   label: string;
   value: string;
   source: Source;
@@ -15,7 +16,7 @@ export type BriefField = {
 export type Row = { id: string; text: string; quote?: string; source: Source };
 
 export type Edits = {
-  fields: Partial<Record<BriefField["key"] | "title", string>>;
+  fields: Record<string, string>;
   removed: string[];
   renamed: Record<string, string>;
   added: Row[];
@@ -24,72 +25,74 @@ export type Edits = {
 export const NO_EDITS: Edits = { fields: {}, removed: [], renamed: {}, added: [] };
 export const TBC = "To be confirmed";
 
-// Rule-matched items are labelled "Feature: menu"; the brief only needs "menu".
-export function plain(item: Item) {
-  return item.source === "rules" ? item.text.replace(/^[A-Z][\w ]{1,12}: /, "") : item.text;
-}
-
-export function buildBrief(a: Analysis, edits: Edits) {
-  const confirmed = a.items.filter((i) => i.status === "confirmed");
-  const titleItem = confirmed.find((i) => i.slot === "deliverable");
-  const autoTitle = titleItem ? `Project brief: ${plain(titleItem)}` : "Project brief";
-
-  const fields: BriefField[] = checklist(a.projectType).map((def) => {
-    const mine = a.items.filter((i) => i.slot === def.id);
-    const yes = mine.filter((i) => i.status === "confirmed");
-    const pending = mine.filter((i) => i.status === "unclear").map((i) => i.quote);
-    const generated = yes.length ? unique(yes.map(plain)).join(", ") : TBC;
-    const edited = edits.fields[def.id];
-    return {
-      key: def.id,
-      label: def.label,
-      value: edited ?? generated,
-      source: edited !== undefined && edited !== generated ? "you" : yes.length ? "client" : "tbc",
-      quotes: yes.map((i) => i.quote),
-      pending,
-    };
-  });
-
-  const oos = edits.fields.outOfScope;
-  fields.push({
-    key: "outOfScope",
-    label: "Not included",
-    value: oos ?? TBC,
-    source: oos !== undefined && oos !== TBC ? "you" : "tbc",
-    quotes: [],
-    pending: [],
-  });
-
-  const rows: Row[] = [
-    ...confirmed
-      .filter((i) => i.category === "deliverable" || i.category === "feature")
-      .filter((i) => !edits.removed.includes(i.id))
-      .map((i) => ({
-        id: i.id,
-        text: edits.renamed[i.id] ?? plain(i),
-        quote: i.quote,
-        source: (edits.renamed[i.id] && edits.renamed[i.id] !== plain(i) ? "you" : "client") as Source,
-      })),
-    ...edits.added.filter((r) => !edits.removed.includes(r.id)).map((r) => ({ ...r, text: edits.renamed[r.id] ?? r.text })),
-  ];
-
-  return { title: edits.fields.title ?? autoTitle, fields, rows };
+/** "Feature: menu" → "menu"; "Not wanted: blog" → "blog". */
+export function plain(p: Pick<Point, "text">) {
+  return p.text.replace(/^[A-Z][\w ]{1,22}: /, "");
 }
 
 function unique(xs: string[]) {
   const seen = new Set<string>();
   return xs.filter((x) => {
-    const k = x.toLowerCase();
-    if (seen.has(k)) return false;
+    const k = x.toLowerCase().trim();
+    if (!k || seen.has(k)) return false;
     seen.add(k);
     return true;
   });
 }
 
-const TAG: Record<Source, string> = { client: "Client said", you: "Added by me", tbc: "Needs client's answer" };
+export function buildBrief(r: Final, edits: Edits) {
+  const active = r.points.filter((p) => !p.replacedBy);
+  const confirmed = active.filter((p) => p.status === "confirmed");
+  const titlePoint = confirmed.find((p) => p.slot === "deliverable");
+  const autoTitle = titlePoint ? `Project brief: ${plain(titlePoint)}` : "Project brief";
 
-export function briefToMarkdown(b: ReturnType<typeof buildBrief>, original: string) {
-  const lines = [`# ${b.title}`, "", `_Draft. Anything marked "${TBC}" still needs the client's answer._`, ""];
+  const field = (key: string, label: string, generated: string, quotes: string[], pending: string[]): BriefField => {
+    const edited = edits.fields[key];
+    return {
+      key,
+      label,
+      value: edited ?? generated,
+      source: edited !== undefined && edited !== generated ? "you" : generated !== TBC ? "client" : "tbc",
+      quotes,
+      pending,
+    };
+  };
+
+  const fields: BriefField[] = checklist(r.projectType).map((def) => {
+    const mine = active.filter((p) => p.slot === def.id);
+    const yes = mine.filter((p) => p.status === "confirmed");
+    const pending = mine.filter((p) => p.status === "unclear").map((p) => p.quote);
+    return field(def.id, def.label, yes.length ? unique(yes.map(plain)).join(", ") : TBC, yes.map((p) => p.quote), pending);
+  });
+
+  const out = active.filter((p) => p.status === "excluded");
+  fields.push(field("outOfScope", "Not included", out.length ? unique(out.map(plain)).join(", ") : TBC, out.map((p) => p.quote), []));
+  const later = active.filter((p) => p.status === "optional");
+  if (later.length || edits.fields.later !== undefined) {
+    fields.push(field("later", "Maybe later (not in this price)", later.length ? unique(later.map(plain)).join(", ") : TBC, later.map((p) => p.quote), []));
+  }
+
+  const rows: Row[] = [
+    ...confirmed
+      .filter((p) => p.category === "deliverable" || p.category === "feature")
+      .filter((p) => !edits.removed.includes(rowId(p)))
+      .filter((p, i, all) => all.findIndex((x) => plain(x).toLowerCase() === plain(p).toLowerCase()) === i)
+      .map((p) => {
+        const id = rowId(p);
+        return { id, text: edits.renamed[id] ?? plain(p), quote: p.quote, source: (edits.renamed[id] && edits.renamed[id] !== plain(p) ? "you" : "client") as Source };
+      }),
+    ...edits.added.filter((x) => !edits.removed.includes(x.id)).map((x) => ({ ...x, text: edits.renamed[x.id] ?? x.text })),
+  ];
+
+  return { title: edits.fields.title ?? autoTitle, fields, rows };
+}
+
+const rowId = (p: Point) => `${p.m}:${p.start}`;
+
+const TAG: Record<Source, string> = { client: "Client said", you: "Added by me", tbc: "Needs the client's answer" };
+
+export function briefToMarkdown(b: ReturnType<typeof buildBrief>, r: Final, version: number) {
+  const lines = [`# ${b.title}`, "", `_Version ${version}. Anything marked "${TBC}" still needs the client's answer._`, ""];
   for (const f of b.fields) {
     lines.push(`**${f.label}:** ${f.value}`);
     if (f.source === "client" && f.quotes.length) lines.push(`  _${TAG.client}: ${f.quotes.map((q) => `"${q}"`).join(", ")}_`);
@@ -98,13 +101,16 @@ export function briefToMarkdown(b: ReturnType<typeof buildBrief>, original: stri
   }
   lines.push("", "## Deliverables checklist", "");
   if (b.rows.length === 0) lines.push(`- [ ] ${TBC}`);
-  for (const r of b.rows) lines.push(`- [ ] ${r.text}${r.source === "you" ? " _(added by me)_" : ""}`);
-  lines.push("", "## Original request", "", ...original.split("\n").map((l) => `> ${l}`));
+  for (const x of b.rows) lines.push(`- [ ] ${x.text}${x.source === "you" ? " _(added by me)_" : ""}`);
+  lines.push("", "## The conversation", "");
+  r.messages.forEach((m, i) => {
+    lines.push(`**${i === 0 ? "Request" : `Reply ${i}`}**`, "", ...m.text.split("\n").map((l) => `> ${l}`), "");
+  });
   return lines.join("\n");
 }
 
-export function briefToText(b: ReturnType<typeof buildBrief>) {
-  const lines = [b.title.toUpperCase(), ""];
+export function briefToText(b: ReturnType<typeof buildBrief>, version: number) {
+  const lines = [`${b.title.toUpperCase()} (version ${version})`, ""];
   for (const f of b.fields) {
     const note =
       f.source === "client" && f.quotes.length
@@ -116,23 +122,48 @@ export function briefToText(b: ReturnType<typeof buildBrief>) {
   }
   lines.push("", "Deliverables:");
   if (b.rows.length === 0) lines.push(`- ${TBC}`);
-  for (const r of b.rows) lines.push(`- ${r.text}`);
+  for (const x of b.rows) lines.push(`- ${x.text}`);
   return lines.join("\n");
 }
 
-function numbered(qs: Question[], style: "whatsapp" | "email") {
+const WRAP: Record<Lang, { chat: [string, string]; email: [string, string]; link: string }> = {
+  en: {
+    chat: ["Hi! Before I send you a quote, a few quick questions so we're on the same page:", "Short answers are perfectly fine. Thanks!"],
+    email: [
+      "Subject: A few questions before we start\n\nHi,\n\nThanks for reaching out. Before I put together a quote, I'd like to check a few details so we're both expecting the same thing:",
+      "A line or two for each is enough. Once I have these, I'll send over the scope and price.\n\nBest regards",
+    ],
+    link: "Easier on the phone: tap to answer, then send the answers back here:",
+  },
+  hinglish: {
+    chat: ["Hi! Quote bhejne se pehle kuch chhote sawaal, taaki hum dono ek page pe rahein:", "Chhote jawab bhi chalenge. Thanks!"],
+    email: [
+      "Subject: Kaam shuru karne se pehle kuch sawaal\n\nNamaste,\n\nMessage ke liye thanks. Quote banane se pehle kuch cheezein confirm karni hain:",
+      "Har ek ka ek-do line ka jawab kaafi hai. Uske baad main scope aur price bhej dunga.\n\nDhanyavaad",
+    ],
+    link: "Phone pe aasaan: link kholiye, jawab chuniye, aur yahan wapas bhej dijiye:",
+  },
+  hi: {
+    chat: ["नमस्ते! कोटेशन भेजने से पहले कुछ छोटे सवाल, ताकि हम दोनों एक जैसी बात समझें:", "छोटे जवाब भी चलेंगे। धन्यवाद!"],
+    email: [
+      "विषय: काम शुरू करने से पहले कुछ सवाल\n\nनमस्ते,\n\nसंदेश के लिए धन्यवाद। कोटेशन बनाने से पहले कुछ बातें पक्की करनी हैं:",
+      "हर सवाल का एक-दो लाइन का जवाब काफ़ी है। उसके बाद मैं काम और कीमत भेज दूँगा।\n\nधन्यवाद",
+    ],
+    link: "फ़ोन पर आसान: लिंक खोलिए, जवाब चुनिए, और यहाँ वापस भेज दीजिए:",
+  },
+};
+
+function numbered(qs: Pick<ThreadQuestion, "text" | "options">[], style: "chat" | "email") {
   return qs
     .map((q, i) => {
-      const opts = q.options.length ? (style === "whatsapp" ? `\n   (${q.options.join(" / ")})` : `\n   Options: ${q.options.join(", ")}`) : "";
+      const opts = q.options.length ? (style === "chat" ? `\n   (${q.options.join(" / ")})` : `\n   Options: ${q.options.join(", ")}`) : "";
       return `${i + 1}. ${q.text}${opts}`;
     })
     .join("\n");
 }
 
-export function questionsForWhatsApp(qs: Question[]) {
-  return `Hi! Before I send you a quote, a few quick questions so we're on the same page:\n\n${numbered(qs, "whatsapp")}\n\nShort answers are perfectly fine. Thanks!`;
-}
-
-export function questionsForEmail(qs: Question[]) {
-  return `Subject: A few questions before we start\n\nHi,\n\nThanks for reaching out. Before I put together a quote, I'd like to check a few details so we're both expecting the same thing:\n\n${numbered(qs, "email")}\n\nA line or two for each is enough. Once I have these, I'll send over the scope and price.\n\nBest regards`;
+export function questionsMessage(qs: Pick<ThreadQuestion, "text" | "options">[], lang: Lang, style: "chat" | "email", link?: string) {
+  const w = WRAP[lang];
+  const [head, tail] = w[style];
+  return `${head}\n\n${numbered(qs, style)}${link ? `\n\n${w.link}\n${link}` : ""}\n\n${tail}`;
 }

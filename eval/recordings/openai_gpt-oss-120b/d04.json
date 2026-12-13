@@ -1,0 +1,44 @@
+{
+ "0": [
+  {
+   "status": "confirmed",
+   "slot": "goal",
+   "category": "deliverable",
+   "text": "website for gym",
+   "quote": "Need a website for my gym",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "features",
+   "category": "feature",
+   "text": "six pages listed",
+   "quote": "6 pages: home, trainers, plans, gallery, blog, contact",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "budget",
+   "category": "budget",
+   "text": "budget 15k",
+   "quote": "Budget 15k",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "scope",
+   "category": "constraint",
+   "text": "one page only",
+   "quote": "let's keep it to one page",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "budget",
+   "category": "constraint",
+   "text": "max 10k",
+   "quote": "Max 10k",
+   "reason": ""
+  }
+ ]
+}

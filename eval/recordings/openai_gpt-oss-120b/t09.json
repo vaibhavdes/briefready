@@ -1,0 +1,60 @@
+{
+ "0": [
+  {
+   "status": "confirmed",
+   "slot": "deliverable",
+   "category": "deliverable",
+   "text": "Android app",
+   "quote": "Android app",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "audience",
+   "category": "other",
+   "text": "200 delivery riders",
+   "quote": "200 delivery riders",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "features",
+   "category": "feature",
+   "text": "Login with phone OTP",
+   "quote": "Login with phone OTP",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "scope",
+   "category": "responsibility",
+   "text": "Client provides API",
+   "quote": "We provide the API",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "budget",
+   "category": "budget",
+   "text": "Budget ₹1.5 lakh",
+   "quote": "Budget ₹1.5 lakh",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "deadline",
+   "category": "date",
+   "text": "Test build by 15 March",
+   "quote": "test build by 15 March",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "deadline",
+   "category": "date",
+   "text": "Play Store release by 31 March",
+   "quote": "Play Store release by 31 March",
+   "reason": ""
+  }
+ ]
+}

@@ -1,0 +1,52 @@
+{
+ "0": [
+  {
+   "status": "confirmed",
+   "slot": "deliverable",
+   "category": "deliverable",
+   "text": "online store",
+   "quote": "online store",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "scope",
+   "category": "feature",
+   "text": "500 products",
+   "quote": "500 products",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "features",
+   "category": "feature",
+   "text": "payment gateway",
+   "quote": "payment gateway",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "features",
+   "category": "feature",
+   "text": "delivery tracking",
+   "quote": "delivery tracking",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "deliverable",
+   "category": "deliverable",
+   "text": "mobile app",
+   "quote": "mobile app",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "budget",
+   "category": "budget",
+   "text": "budget 5k",
+   "quote": "Budget is 5k",
+   "reason": ""
+  }
+ ]
+}

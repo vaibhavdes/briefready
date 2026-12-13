@@ -1,0 +1,44 @@
+{
+ "0": [
+  {
+   "status": "unclear",
+   "slot": "style",
+   "category": "style",
+   "text": "good design",
+   "quote": "accha sa design",
+   "reason": "design quality is vague"
+  },
+  {
+   "status": "confirmed",
+   "slot": "deliverable",
+   "category": "deliverable",
+   "text": "5-6 pages",
+   "quote": "5-6 pages",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "budget",
+   "category": "budget",
+   "text": "up to 20k",
+   "quote": "budget 20k tak",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "deadline",
+   "category": "date",
+   "text": "before Diwali",
+   "quote": "Diwali se pehle",
+   "reason": ""
+  },
+  {
+   "status": "optional",
+   "slot": "features",
+   "category": "feature",
+   "text": "online payment",
+   "quote": "Online payment",
+   "reason": "client says if possible"
+  }
+ ]
+}

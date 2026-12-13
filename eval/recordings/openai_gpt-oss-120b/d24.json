@@ -1,0 +1,36 @@
+{
+ "0": [
+  {
+   "status": "confirmed",
+   "slot": "features",
+   "category": "constraint",
+   "text": "no ads",
+   "quote": "no ads",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "features",
+   "category": "constraint",
+   "text": "not flashy",
+   "quote": "nothing too flashy",
+   "reason": ""
+  },
+  {
+   "status": "unclear",
+   "slot": "style",
+   "category": "style",
+   "text": "colour preference",
+   "quote": "Not sure about colours yet",
+   "reason": "client has not decided on colours"
+  },
+  {
+   "status": "confirmed",
+   "slot": "deadline",
+   "category": "date",
+   "text": "March deadline",
+   "quote": "sometime in March",
+   "reason": ""
+  }
+ ]
+}

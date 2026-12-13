@@ -1,0 +1,28 @@
+{
+ "0": [
+  {
+   "status": "confirmed",
+   "slot": "features",
+   "category": "feature",
+   "text": "members area",
+   "quote": "need a members area",
+   "reason": ""
+  },
+  {
+   "status": "unclear",
+   "slot": "features",
+   "category": "feature",
+   "text": "forum",
+   "quote": "probably with a forum",
+   "reason": "client uncertain about forum"
+  },
+  {
+   "status": "unclear",
+   "slot": "features",
+   "category": "feature",
+   "text": "newsletter",
+   "quote": "I am unsure about the newsletter",
+   "reason": "client unsure about newsletter"
+  }
+ ]
+}

@@ -1,0 +1,36 @@
+{
+ "0": [
+  {
+   "status": "confirmed",
+   "slot": "scope",
+   "category": "deliverable",
+   "text": "5 pages",
+   "quote": "same 5 pages",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "style",
+   "category": "style",
+   "text": "more professional look",
+   "quote": "more professional",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "features",
+   "category": "feature",
+   "text": "secure document upload",
+   "quote": "upload documents securely",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "deadline",
+   "category": "date",
+   "text": "launch by 31 January",
+   "quote": "31 January",
+   "reason": ""
+  }
+ ]
+}

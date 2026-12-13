@@ -1164,7 +1164,7 @@
    },
    {
     "role": "reply",
-    "text": "My answers (BriefReady)\n1) Which phones should it work on? — Both\n2) When do you need it ready? — By end of February\n3) What budget do you have in mind? — 1 to 1.5 lakh"
+    "text": "My answers (BriefReady)\n1. Which phones should it work on?\nAnswer: Both\n2. When do you need it ready?\nAnswer: By end of February\n3. Do you have a budget range in mind?\nAnswer: 1 to 1.5 lakh"
    }
   ],
   "expect": {

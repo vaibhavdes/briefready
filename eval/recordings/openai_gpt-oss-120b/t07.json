@@ -1,0 +1,20 @@
+{
+ "0": [
+  {
+   "status": "unclear",
+   "slot": "deliverable",
+   "category": "deliverable",
+   "text": "blog",
+   "quote": "Do we need a blog? Not sure.",
+   "reason": "Client is unsure whether they want a blog."
+  },
+  {
+   "status": "unclear",
+   "slot": "budget",
+   "category": "budget",
+   "text": "5-page site cost",
+   "quote": "what would a 5-page site cost",
+   "reason": "No cost amount provided."
+  }
+ ]
+}

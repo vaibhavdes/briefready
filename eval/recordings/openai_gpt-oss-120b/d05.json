@@ -1,0 +1,52 @@
+{
+ "0": [
+  {
+   "status": "confirmed",
+   "slot": "deliverable",
+   "category": "deliverable",
+   "text": "one page site",
+   "quote": "simple one page site",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "features",
+   "category": "feature",
+   "text": "login",
+   "quote": "login",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "features",
+   "category": "feature",
+   "text": "payments",
+   "quote": "payments",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "features",
+   "category": "feature",
+   "text": "admin dashboard",
+   "quote": "admin dashboard",
+   "reason": ""
+  },
+  {
+   "status": "unclear",
+   "slot": "style",
+   "category": "style",
+   "text": "cheap but premium look",
+   "quote": "Cheap but premium look",
+   "reason": "contradictory description of cost and quality"
+  },
+  {
+   "status": "confirmed",
+   "slot": "deadline",
+   "category": "date",
+   "text": "deadline tomorrow",
+   "quote": "Done by tomorrow",
+   "reason": ""
+  }
+ ]
+}

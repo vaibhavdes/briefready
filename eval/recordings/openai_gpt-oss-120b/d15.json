@@ -1,0 +1,44 @@
+{
+ "0": [
+  {
+   "status": "confirmed",
+   "slot": "platform",
+   "category": "constraint",
+   "text": "Android and iOS",
+   "quote": "Android and iOS",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "features",
+   "category": "feature",
+   "text": "payments",
+   "quote": "payments",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "features",
+   "category": "feature",
+   "text": "live order tracking",
+   "quote": "live order tracking",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "features",
+   "category": "feature",
+   "text": "restaurant dashboard",
+   "quote": "restaurant dashboard",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "deadline",
+   "category": "date",
+   "text": "one month",
+   "quote": "one month",
+   "reason": ""
+  }
+ ]
+}

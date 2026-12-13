@@ -13,8 +13,8 @@
   --color-amber-ink: #6b4500;
   --color-indigo: #3b5bdb;
   --color-indigo-soft: #e3e8fd;
-  --font-serif: var(--font-newsreader), Georgia, serif;
-  --font-sans: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-newsreader), var(--font-deva), Georgia, serif;
+  --font-sans: var(--font-instrument), var(--font-deva-sans), ui-sans-serif, system-ui, sans-serif;
 }
 
 html {
@@ -52,7 +52,10 @@ body {
 
 /* Highlighter marks on the client's words */
 .mark-ok,
-.mark-unc {
+.mark-unc,
+.mark-wish,
+.mark-out,
+.mark-old {
   color: inherit;
   border-radius: 3px;
   padding: 0 1px;
@@ -68,6 +71,31 @@ body {
   text-decoration: underline wavy var(--color-amber);
   text-decoration-thickness: 1px;
   text-underline-offset: 4px;
+}
+.mark-wish {
+  background: transparent;
+  text-decoration: underline dashed var(--color-amber);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+}
+/* Not wanted: the client said no. Struck through in their own words. */
+.mark-out {
+  background: linear-gradient(transparent 14%, #e6e9ee 14%, #e6e9ee 90%, transparent 90%);
+  text-decoration: line-through;
+  text-decoration-color: var(--color-ink);
+}
+/* Replaced by something said later. */
+.mark-old {
+  background: transparent;
+  color: var(--color-muted);
+  text-decoration: line-through;
+}
+.mark-aside {
+  color: var(--color-muted);
+  font-style: italic;
+}
+mark {
+  color: inherit;
 }
 .mark-active {
   outline: 2px solid var(--color-ink);

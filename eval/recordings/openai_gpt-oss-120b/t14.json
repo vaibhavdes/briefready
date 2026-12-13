@@ -1,0 +1,62 @@
+{
+ "0": [
+  {
+   "status": "confirmed",
+   "slot": "deliverable",
+   "category": "deliverable",
+   "text": "website for restaurant",
+   "quote": "website",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "features",
+   "category": "feature",
+   "text": "online ordering",
+   "quote": "online ordering",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "budget",
+   "category": "budget",
+   "text": "budget around 40k",
+   "quote": "around 40k",
+   "reason": ""
+  }
+ ],
+ "1": [
+  {
+   "status": "confirmed",
+   "slot": "scope",
+   "category": "deliverable",
+   "text": "8 pages",
+   "quote": "8 pages",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "audience",
+   "category": "constraint",
+   "text": "Delivery only in Pune",
+   "quote": "Delivery only in Pune",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "deadline",
+   "category": "date",
+   "text": "Launch by 26 January",
+   "quote": "Launch by 26 January",
+   "reason": ""
+  },
+  {
+   "status": "excluded",
+   "slot": "features",
+   "category": "feature",
+   "text": "Skip online ordering",
+   "quote": "Online ordering we will skip for now",
+   "reason": ""
+  }
+ ]
+}

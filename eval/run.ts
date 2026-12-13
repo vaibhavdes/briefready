@@ -13,7 +13,7 @@ import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { scoreCase, summarise, type Case, type EvalOutput } from "./score";
-import { ENGINES } from "./engines";
+import { ENGINES, missingRecordings } from "./engines";
 
 const here = __dirname;
 const args = Object.fromEntries(
@@ -57,7 +57,11 @@ for (const c of cases) {
 }
 
 const summary = summarise(scores);
-const name = `${engine}-${ai === "replay" || ai === "live" ? args.model ?? "ai" : "rules"}-${split}`;
+if (ai === "replay" && missingRecordings.length) {
+  console.error(`\nNo recorded AI answers for ${missingRecordings.length} of ${cases.length} cases (${missingRecordings.join(", ")}). Those ran rules only. Record them with --ai=live.`);
+  if (missingRecordings.length === cases.length) process.exit(1);
+}
+const name = `${engine}-${ai === "off" && engine !== "plain" ? "rules" : (args.model ?? "openai/gpt-oss-120b").replace(/[^\w.-]+/g, "_")}-${split}`;
 mkdirSync(join(here, "results"), { recursive: true });
 writeFileSync(
   join(here, "results", `${name}.json`),

@@ -1,0 +1,20 @@
+{
+ "0": [
+  {
+   "status": "confirmed",
+   "slot": "scope",
+   "category": "deliverable",
+   "text": "5 page website",
+   "quote": "Need a 5 page website",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "budget",
+   "category": "budget",
+   "text": "₹25,000 budget",
+   "quote": "Budget ₹25,000",
+   "reason": ""
+  }
+ ]
+}

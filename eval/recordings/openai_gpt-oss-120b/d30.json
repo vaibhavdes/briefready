@@ -1,0 +1,38 @@
+{
+ "0": [
+  {
+   "status": "confirmed",
+   "slot": "features",
+   "category": "feature",
+   "text": "Gym members can book classes",
+   "quote": "book classes",
+   "reason": ""
+  }
+ ],
+ "1": [
+  {
+   "status": "confirmed",
+   "slot": "platform",
+   "category": "constraint",
+   "text": "both phones",
+   "quote": "Both",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "deadline",
+   "category": "date",
+   "text": "end of February",
+   "quote": "By end of February",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "budget",
+   "category": "budget",
+   "text": "1 to 1.5 lakh",
+   "quote": "1 to 1.5 lakh",
+   "reason": ""
+  }
+ ]
+}

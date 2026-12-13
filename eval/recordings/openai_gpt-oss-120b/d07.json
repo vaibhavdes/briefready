@@ -1,0 +1,25 @@
+{
+ "0": [
+  {
+   "status": "confirmed",
+   "slot": "deliverable",
+   "category": "deliverable",
+   "text": "logo for salon",
+   "quote": "need a logo for my salon"
+  },
+  {
+   "status": "confirmed",
+   "slot": "budget",
+   "category": "budget",
+   "text": "budget around 5k",
+   "quote": "around 5k"
+  },
+  {
+   "status": "confirmed",
+   "slot": "deadline",
+   "category": "date",
+   "text": "deadline Friday",
+   "quote": "need by Friday"
+  }
+ ]
+}

@@ -97,7 +97,7 @@ const RULES: Rule[] = [
     label: (q) => `Date: ${q}`,
   },
   {
-    re: /\b(?:payments?|live order tracking|order tracking|delivery tracking|live tracking|enquir(?:y|ies) (?:by|on|via) (?:phone|whatsapp|email|call)|contact page|contact form|upload documents(?: securely)?|document upload|file upload|class schedule|admission form|notice board|cod|cash on delivery|upi|otp|phone otp|countdown timer|appointment booking|online appointment booking|online cake order|portfolio section|members area|forum|newsletter|chat button|whatsapp chat)\b/gi,
+    re: /\b(?:online payments?|payment gateway|upi payments?|payments?|live order tracking|order tracking|delivery tracking|live tracking|enquir(?:y|ies) (?:by|on|via) (?:phone|whatsapp|email|call)|contact page|contact form|upload documents(?: securely)?|document upload|file upload|class schedule|admission form|notice board|cod|cash on delivery|upi|otp|phone otp|countdown timer|appointment booking|online appointment booking|online cake order|portfolio section|members area|forum|newsletter|chat button|whatsapp chat)\b/gi,
     slot: "features",
     category: "feature",
     label: (q) => `Feature: ${q}`,
@@ -152,7 +152,7 @@ function contentFacts(text: string, add: (f: Fact) => void) {
 
 const NOT_DATES = /^(?:now|for now|right now|today itself|same|second|sec)$/i;
 
-export function findFacts(text: string, now = new Date()): Fact[] {
+export function findFacts(text: string): Fact[] {
   const out: Fact[] = [];
   const add = (f: Fact) => {
     if (f.end <= f.start) return;

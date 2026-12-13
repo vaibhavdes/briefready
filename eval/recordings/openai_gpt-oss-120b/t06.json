@@ -1,0 +1,36 @@
+{
+ "0": [
+  {
+   "status": "confirmed",
+   "slot": "style",
+   "category": "style",
+   "text": "cheap but premium look",
+   "quote": "Sasta chahiye but premium lagna chahiye",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "deliverable",
+   "category": "deliverable",
+   "text": "10 pages",
+   "quote": "10 pages",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "features",
+   "category": "feature",
+   "text": "ecommerce",
+   "quote": "ecommerce bhi",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "budget",
+   "category": "budget",
+   "text": "budget 8k",
+   "quote": "Budget 8k",
+   "reason": ""
+  }
+ ]
+}

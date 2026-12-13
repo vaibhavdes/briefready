@@ -1,0 +1,28 @@
+{
+ "0": [
+  {
+   "status": "confirmed",
+   "slot": "deliverable",
+   "category": "deliverable",
+   "text": "landing page",
+   "quote": "landing page",
+   "reason": ""
+  },
+  {
+   "status": "optional",
+   "slot": "features",
+   "category": "feature",
+   "text": "countdown timer",
+   "quote": "Countdown timer if possible",
+   "reason": "client said \"if possible\""
+  },
+  {
+   "status": "optional",
+   "slot": "features",
+   "category": "feature",
+   "text": "short video",
+   "quote": "short video later",
+   "reason": "client said \"maybe later\""
+  }
+ ]
+}

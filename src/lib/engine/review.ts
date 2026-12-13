@@ -12,6 +12,8 @@ import { daysUntil, findFacts, pageCount, rupees } from "./facts";
 import * as L from "./lexicon";
 import { compile, findPhrases, words, type Hit } from "./match";
 import { clauseAround, detectLang, injections, mask, otherSpeakers, sentences } from "./segment";
+import { slotStates } from "./finalise";
+import { askTexts } from "./questions";
 import type { Conflict, DraftPoint, Message, Point, SetAside, ThreadReview } from "./types";
 
 export type ReviewInput = {
@@ -33,6 +35,9 @@ const SMALL = L.SMALL;
 const HEAVY = compile(L.HEAVY.map(([t]) => t));
 const HEAVY_W = new Map(L.HEAVY.map(([t, w]) => [compile([t])[0].keys.join(" "), w]));
 const REQUEST_WORDS = /\b(need|needs|want|wants|chahiye|build|make|design|create|banana|banwana|banani|develop|redo|redesign|website|app|logo|store|shop)\b|चाहिए|वेबसाइट|ऐप/i;
+
+const GOAL_WORDS = /\b(?:to|so that|so we|taaki|in order|more|increase|grow|sell|selling|leads?|enquir\w*|bookings?|attract|reach|awareness|showcase|trust|bech\w*|badhana|zyada)\b|बढ़|ज़्यादा|ताकि/i;
+const SAME = /^(?:same|wahi|vahi|as before|as discussed|unchanged|no change)\b|\bsame (?:budget|date|deadline|pages?)\b|\b(?:budget|date) (?:same|wahi)\b/i;
 
 const QUESTION_START = /^\s*(should|do|does|is|are|shall|would it|kya|will it|can we|could we|do you think)\b/i;
 
@@ -86,8 +91,10 @@ export function reviewThread(input: ReviewInput): ThreadReview {
   for (const [m, msg] of messages.entries()) {
     const text = msg.text;
     const aside: SetAside[] = [...injections(text), ...otherSpeakers(text)].map((a) => ({ ...a, m }));
-    const answered = answerLines(text, projectType);
+    const answered = m > 0 ? answerLines(text, projectType, points) : [];
     for (const a of answered) aside.push({ m, start: a.q.start, end: a.q.end, quote: text.slice(a.q.start, a.q.end), why: "not-client" });
+    const header = text.match(/^\s*my answers.*$/im);
+    if (answered.length && header) aside.push({ m, start: header.index!, end: header.index! + header[0].length, quote: header[0], why: "not-client" });
     setAside.push(...aside);
     const isAside = (s: Span) => aside.some((a) => overlap(a, s));
     const here = () => points.filter((p) => p.m === m);
@@ -103,12 +110,30 @@ export function reviewThread(input: ReviewInput): ThreadReview {
 
     // 1. Facts from rules, and the answers from an answer link.
     for (const a of answered) {
-      add({ status: "confirmed", slot: a.slot, category: "other", text: `${slotDef(projectType, a.slot).label}: ${text.slice(a.a.start, a.a.end)}`, quote: text.slice(a.a.start, a.a.end), ...a.a, source: "rules" });
+      const ans = text.slice(a.a.start, a.a.end);
+      const label = a.slot ? slotDef(projectType, a.slot).label : "Answer";
+      if (a.verdict && a.ref) {
+        const p = add({
+          status: a.verdict === "yes" ? "confirmed" : "excluded",
+          slot: a.ref.slot,
+          category: a.ref.category,
+          text: a.verdict === "yes" ? `Agreed: ${a.ref.quote}` : `Not now: ${a.ref.quote}`,
+          quote: ans,
+          ...a.a,
+          reason: a.verdict === "no" ? "The client said to leave this for later." : undefined,
+          source: "rules",
+          term: a.ref.quote,
+        });
+        a.ref.replacedBy = p.id;
+        continue;
+      }
+      const p = add({ status: "confirmed", slot: a.slot, category: "other", text: `${label}: ${ans}`, quote: ans, ...a.a, source: "rules" });
+      if (a.ref && a.ref.slot !== a.slot) a.ref.replacedBy = p.id;
     }
-    for (const f of findFacts(text, now)) {
+    for (const f of findFacts(text)) {
       if (isAside(f)) continue;
       if (f.slot && !slotIds.has(f.slot)) continue;
-      if (answered.some((a) => overlap(a.a, f) && a.slot === f.slot)) continue;
+      if (answered.some((a) => overlap(a.a, f) && (a.slot === f.slot || a.verdict))) continue;
       add({ status: "confirmed", slot: f.slot, category: f.category, text: f.text, quote: f.quote, start: f.start, end: f.end, source: "rules" });
       // For a store, payment and delivery are the setup question.
       if (projectType === "store" && f.slot === "features" && /payment|upi|\bcod\b|cash on delivery|delivery/i.test(f.quote)) {
@@ -126,9 +151,16 @@ export function reviewThread(input: ReviewInput): ThreadReview {
       }
       if (isAside(pos)) continue;
       const slot = d.slot && slotIds.has(d.slot) ? d.slot : null;
+      const q = text.slice(pos.start, pos.end);
+      // "for my gym" says who the client is, not what the work should achieve.
+      if (slot === "goal" && !GOAL_WORDS.test(q)) continue;
+      // A question about price is not a budget.
+      if (findPhrases(words(q), L.PRICE_ASK).length) continue;
       if (here().some((p) => overlap(p, pos) && (p.slot === slot || slot === null))) continue;
+      // The AI restating a fact under another heading ("website" as the goal) adds nothing.
+      if (here().some((p) => p.start <= pos.start && p.end >= pos.end)) continue;
       add({
-        status: d.status === "unclear" ? "unclear" : "confirmed",
+        status: d.status === "unclear" || d.status === "excluded" || d.status === "optional" ? d.status : "confirmed",
         slot,
         category: d.category,
         text: d.text,
@@ -154,6 +186,8 @@ export function reviewThread(input: ReviewInput): ThreadReview {
       const key = compile([c.term])[0].keys.join(" ");
       const after = NEG_AFTER.has(key);
       const cl = clause(c);
+      // Points whose quote already holds the "no" (the AI quoted "payment ki zarurat nahi").
+      const holding = active().filter((p) => p.status === "confirmed" && p.slot !== "budget" && p.start <= c.start && p.end >= c.end);
       let targets: Point[];
       if (after) {
         targets = active().filter((p) => p.status === "confirmed" && p.slot !== "budget" && p.start >= cl.start && p.end <= c.start && c.start - p.end <= 25);
@@ -161,6 +195,9 @@ export function reviewThread(input: ReviewInput): ThreadReview {
         const stop = Math.min(cl.end, ...negs.slice(ci + 1).map((x) => x.start));
         targets = active().filter((p) => p.status === "confirmed" && p.slot !== "budget" && p.slot !== "deliverable" && p.start >= c.end && p.end <= stop + 1);
       }
+      targets = [...holding, ...targets.filter((p) => !holding.includes(p))];
+      // Someone (the AI) already marked this "no": the thing itself still has to change.
+      const already = active().some((p) => p.status === "excluded" && p.start <= c.start && p.end >= c.end);
       if (targets.length) {
         for (const p of targets) {
           const s = Math.min(p.start, c.start);
@@ -172,12 +209,19 @@ export function reviewThread(input: ReviewInput): ThreadReview {
           p.end = e;
           p.reason = "The client said they don't want this.";
         }
-      } else {
+      } else if (!already) {
         const s = after ? cl.start : c.start;
         const e = after ? c.end : cl.end;
         const thing = after ? text.slice(cl.start, c.start).trim() : text.slice(c.end, cl.end).trim();
         if (thing.length < 3 || /^(?:problem|issue|worries|rush|later)$/i.test(thing)) continue;
         add({ status: "excluded", slot: "features", category: "feature", text: `Not wanted: ${thing}`, quote: text.slice(s, e), start: s, end: e, reason: "The client said they don't want this.", source: "rules", term: thing });
+      }
+    }
+
+    // An AI point inside a "no" the rules found is about the same "no".
+    for (const x of here().filter((p) => p.status === "excluded")) {
+      for (const a of here().filter((p) => p.source === "ai" && p.status !== "excluded" && p.start >= x.start && p.end <= x.end)) {
+        points.splice(points.indexOf(a), 1);
       }
     }
 
@@ -276,7 +320,11 @@ export function reviewThread(input: ReviewInput): ThreadReview {
         p.status = "unclear";
         p.reason = `"${h.term}": ${h.why}`;
       }
-      if (here().some((p) => p.status === "unclear" && overlap(p, h))) continue;
+      const same = here().find((p) => p.status === "unclear" && overlap(p, h));
+      if (same) {
+        if (!same.slot && h.slot && slotIds.has(h.slot)) same.slot = h.slot;
+        continue;
+      }
       add({ status: "unclear", slot: h.slot && slotIds.has(h.slot) ? h.slot : null, category: h.slot === "deadline" ? "date" : h.slot === "budget" ? "budget" : h.slot === "style" ? "style" : "other", text: vagueLabel(h), quote: h.term, start: h.start, end: h.end, reason: h.why, source: "rules" });
     }
     vague.push(...vagueHere);
@@ -315,9 +363,10 @@ export function reviewThread(input: ReviewInput): ThreadReview {
   // later "no" replaces an earlier "yes" for the same thing.
   const activeAll = () => points.filter((p) => !p.replacedBy);
   for (const p of points) {
-    if (p.m === 0 || p.replacedBy || !p.slot) continue;
+    if (p.m === 0 || p.replacedBy || !p.slot || SAME.test(p.quote.trim())) continue;
     if (SINGLE.has(p.slot) && p.status !== "optional" && p.status !== "excluded") {
-      for (const e of activeAll()) if (e.m < p.m && e.slot === p.slot) replace(e, p);
+      // A vague later answer doesn't undo a clear earlier one.
+      for (const e of activeAll()) if (e.m < p.m && e.slot === p.slot && (p.status === "confirmed" || e.status !== "confirmed")) replace(e, p);
     }
   }
   for (const p of points.filter((x) => x.status === "excluded" && !x.replacedBy)) {
@@ -395,17 +444,8 @@ export function reviewThread(input: ReviewInput): ThreadReview {
   }
 
   // 11. Where each decision stands.
-  const slots: ThreadReview["slots"] = {};
+  const slots = slotStates(projectType, points, conflicts);
   const final = activeAll();
-  for (const { id: s } of checklist(projectType)) {
-    const forSlot = final.filter((p) => p.slot === s);
-    slots[s] =
-      forSlot.length === 0
-        ? "missing"
-        : forSlot.some((p) => p.status === "unclear" || p.status === "optional") || conflicts.some((c) => c.slot === s)
-          ? "unclear"
-          : "confirmed";
-  }
 
   const notARequest =
     !final.some((p) => p.status !== "unclear") && !vague.length && !REQUEST_WORDS.test(texts.join(" "));
@@ -470,25 +510,61 @@ function mergeAdjacent<T extends { m: number; start: number; end: number }>(hs: 
   return out;
 }
 
-/** "1) Which phones should it work on? — Both", as written by our answer link. */
-function answerLines(text: string, type: ProjectType): { slot: SlotId; q: Span; a: Span }[] {
-  const out: { slot: SlotId; q: Span; a: Span }[] = [];
-  const defs = checklist(type);
+/**
+ * Answers copied from our answer page:
+ *   1. Which phones should it work on?
+ *   Answer: Both
+ * Each answer is tied to a decision through the words its question quotes,
+ * or through the question's own wording.
+ */
+const ANSWER = /^\s*(?:answer|jawab|javab|उत्तर)\s*[:：-]\s*(.+?)\s*$/i;
+const QLINE = /^\s*\d+[.)]\s+(.+?)\s*$/;
+const LATER = /^(?:later|a later phase|leave it out|leave it out for now|baad mein|chhod do|abhi chhod do|बाद में|छोड़ दें|अभी छोड़ दें|no|nahi|नहीं)$/i;
+const YES = /^(?:part of this job|include it|abhi chahiye|include karo|अभी चाहिए|शामिल करें|yes|haan|हाँ)$/i;
+
+type Answer = { slot: SlotId | null; q: Span; a: Span; ref?: Point; verdict?: "yes" | "no" };
+
+function answerLines(text: string, type: ProjectType, earlier: Point[]): Answer[] {
+  const out: Answer[] = [];
+  const lines = text.split("\n");
+  const starts: number[] = [];
   let pos = 0;
-  for (const line of text.split("\n")) {
-    const m = line.match(/^(\s*\d+[).]\s*)(.+?\?)(\s*[—–-]+\s*)(.+?)\s*$/);
-    if (m) {
-      const qText = m[2].trim();
-      const def =
-        defs.find((d) => d.ask.text.toLowerCase() === qText.toLowerCase() || d.clarify.text.toLowerCase().includes(qText.toLowerCase().slice(0, 25))) ??
-        defs.find((d) => d.id === slotFromWords(qText));
-      if (def) {
-        const qs = pos + m[1].length;
-        const as = qs + m[2].length + m[3].length;
-        out.push({ slot: def.id, q: { start: pos, end: qs + m[2].length }, a: { start: as, end: as + m[4].length } });
-      }
-    }
-    pos += line.length + 1;
+  for (const l of lines) {
+    starts.push(pos);
+    pos += l.length + 1;
+  }
+  for (let i = 0; i < lines.length; i++) {
+    const qm = lines[i].match(QLINE);
+    if (!qm) continue;
+    let j = i + 1;
+    while (j < lines.length && !lines[j].trim()) j++;
+    const am = lines[j]?.match(ANSWER);
+    if (!am) continue;
+    const qText = qm[1];
+    const quoted = [...qText.matchAll(/["“]([^"”]{2,80})["”]/g)].map((x) => x[1]);
+    const ref = earlier.filter((p) => !p.replacedBy).find((p) => quoted.some((q) => q.toLowerCase() === p.quote.toLowerCase()));
+    const slot = ref?.slot ?? slotForQuestion(qText, type);
+    const aStart = starts[j] + lines[j].indexOf(am[1]);
+    const ans = am[1].trim();
+    out.push({
+      slot,
+      q: { start: starts[i], end: starts[i] + lines[i].length },
+      a: { start: aStart, end: aStart + am[1].length },
+      ref,
+      verdict: ref && LATER.test(ans) ? "no" : ref && YES.test(ans) ? "yes" : undefined,
+    });
+    i = j;
   }
   return out;
+}
+
+function slotForQuestion(q: string, type: ProjectType): SlotId | null {
+  const t = q.trim().toLowerCase();
+  for (const lang of ["en", "hinglish", "hi"] as const) {
+    for (const d of checklist(type)) {
+      const asks = lang === "en" ? [d.ask.text] : askTexts(lang, type, d.id);
+      if (asks.some((a) => a.toLowerCase() === t)) return d.id;
+    }
+  }
+  return slotFromWords(q);
 }

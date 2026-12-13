@@ -1,0 +1,44 @@
+{
+ "0": [
+  {
+   "status": "confirmed",
+   "slot": "goal",
+   "category": "feature",
+   "text": "app like Zomato",
+   "quote": "like Zomato",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "platform",
+   "category": "constraint",
+   "text": "Android first, iOS later",
+   "quote": "Android first, iOS maybe later",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "budget",
+   "category": "budget",
+   "text": "Budget 2 lakh",
+   "quote": "Budget 2 lakh",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "deadline",
+   "category": "date",
+   "text": "Launch in 3 months",
+   "quote": "launch in 3 months",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "scope",
+   "category": "other",
+   "text": "town's restaurants",
+   "quote": "our town's restaurants",
+   "reason": ""
+  }
+ ]
+}

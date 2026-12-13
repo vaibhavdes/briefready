@@ -1,0 +1,44 @@
+{
+ "0": [
+  {
+   "status": "confirmed",
+   "slot": "deliverable",
+   "category": "deliverable",
+   "text": "online clothing store",
+   "quote": "Online store chahiye kapdon ka",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "scope",
+   "category": "other",
+   "text": "about 100 products",
+   "quote": "around 100 products",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "features",
+   "category": "feature",
+   "text": "COD and UPI payments",
+   "quote": "COD aur UPI dono chahiye",
+   "reason": ""
+  },
+  {
+   "status": "optional",
+   "slot": "platform",
+   "category": "constraint",
+   "text": "prefer Shopify",
+   "quote": "Shopify pe ho to better",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "budget",
+   "category": "budget",
+   "text": "budget 50k-60k",
+   "quote": "Budget 50k-60k",
+   "reason": ""
+  }
+ ]
+}

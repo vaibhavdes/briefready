@@ -1,0 +1,68 @@
+{
+ "0": [
+  {
+   "status": "confirmed",
+   "slot": "deliverable",
+   "category": "deliverable",
+   "text": "4-page website",
+   "quote": "4-page website",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "goal",
+   "category": "other",
+   "text": "more table bookings",
+   "quote": "get more table bookings",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "content",
+   "category": "constraint",
+   "text": "photos and text by 5 Jan",
+   "quote": "by 5 Jan",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "platform",
+   "category": "constraint",
+   "text": "use domain cafebrew.in",
+   "quote": "cafebrew.in",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "budget",
+   "category": "budget",
+   "text": "budget ₹30,000",
+   "quote": "₹30,000",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "deadline",
+   "category": "date",
+   "text": "live by 20 January",
+   "quote": "20 January",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "revisions",
+   "category": "constraint",
+   "text": "two rounds revisions",
+   "quote": "Two rounds of revisions",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "acceptance",
+   "category": "other",
+   "text": "live on domain, mobile",
+   "quote": "live on our domain and working on phones",
+   "reason": ""
+  }
+ ]
+}
