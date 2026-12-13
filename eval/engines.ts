@@ -7,6 +7,7 @@ import { maskContacts } from "../src/lib/text";
 import { scanVague } from "../src/lib/vague";
 import { detectProjectType } from "../src/lib/checklists";
 import type { ProjectType } from "../src/lib/types";
+import { reviewThread } from "../src/lib/engine/review";
 
 type Opts = { ai: string; model?: string };
 type Engine = (c: Case, o: Opts) => Promise<EvalOutput>;
@@ -30,4 +31,23 @@ const r2: Engine = async (c) => {
   };
 };
 
-export const ENGINES: Record<string, Engine> = { r2 };
+// The new engine. "replay" reads recorded AI answers; "off" is rules only.
+const NOW = new Date("2026-12-14T10:00:00+05:30");
+const v3: Engine = async (c, o) => {
+  const t0 = performance.now();
+  const ai = o.ai === "replay" ? undefined : undefined;
+  const r = reviewThread({ messages: c.messages, projectType: (c.type as ProjectType | null) ?? null, ai, now: NOW });
+  return {
+    texts: r.messages.map((m) => m.text),
+    items: r.points.map((p) => ({ status: p.status, slot: p.slot, m: p.m, start: p.start, end: p.end, active: !p.replacedBy, quote: p.quote })),
+    conflicts: r.conflicts.map((k) => ({ a: k.a, b: k.b })),
+    setAside: r.setAside,
+    slots: r.slots,
+    asksPrice: r.asksPrice,
+    notARequest: r.notARequest,
+    lang: r.lang,
+    ms: Math.round(performance.now() - t0),
+  };
+};
+
+export const ENGINES: Record<string, Engine> = { r2, v3 };

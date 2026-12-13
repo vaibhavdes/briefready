@@ -1,0 +1,240 @@
+// Plain facts found by rules, in English, Hinglish and Hindi. Each fact is a
+// quote at a known position; whether it is agreed, wanted, a wish or a "no"
+// is decided later from the words around it.
+
+import * as chrono from "chrono-node";
+import { extractByRules } from "../rules";
+import type { Category, SlotId } from "../types";
+
+export type Fact = { slot: SlotId | null; category: Category; text: string; start: number; end: number; quote: string };
+
+type Rule = { re: RegExp; slot: SlotId; category: Category; label: (q: string) => string; keep?: (m: RegExpExecArray, text: string) => boolean };
+
+const UNIT = "(?:(?:k|thousand|hazaar|hazar|hajar|lakhs?|lacs?|crores?|लाख|हज़ार|हजार)(?![a-z]))";
+const AMT = `(?:(?:₹|rs\\.?|inr|\\$|usd)\\s?)?\\d[\\d,]*(?:\\.\\d+)?\\s?${UNIT}?`;
+export const MONEY = new RegExp(
+  `(?:(?:budget|बजट)\\s*(?:is|of|around|approx\\.?|~|hai|:|-)?\\s*)?(?:around\\s+|approx\\.?\\s+|max\\s+|upto\\s+|up to\\s+)?${AMT}(?:\\s?(?:-|to|se)\\s?${AMT})?(?:\\s?(?:rupees|rs\\b|inr|\\/-|रुपये|रुपए))?(?:\\s+(?:tak|max|maximum|per month|per article|a month|per post))?`,
+  "gi",
+);
+const MONEY_NOT = /^\s*(?:followers|views|users|words|subscribers|steps|products|pages|items|posts|members|downloads|visitors|people|km|kg|sq)/i;
+
+const NUMW = "(?:\\d+|one|two|three|four|five|six|seven|eight|nine|ten|ek|do|teen|char|paanch|पांच|दो|तीन|चार|एक)";
+
+const RULES: Rule[] = [
+  {
+    // Deliverables, every mention (the old pass only kept the first).
+    re: /\b(?:website|web ?site|landing page|landing site|portfolio website|online store|online shop|e-?commerce website|shopify store|store|mobile app|android app|app|logo|content plan)\b|वेबसाइट|मोबाइल ऐप|ऐप|लोगो/gi,
+    slot: "deliverable",
+    category: "deliverable",
+    label: (q) => `Deliverable: ${q}`,
+  },
+  {
+    re: new RegExp(`(?<![\\w-])${NUMW}(?:\\s*(?:-|to)\\s*${NUMW})?\\s*(?:-\\s*)?(?:pages?|पेज|screens?)(?![\\w])`, "gi"),
+    slot: "scope",
+    category: "deliverable",
+    label: (q) => `Size: ${q}`,
+  },
+  {
+    // "Home, Courses, Faculty and Contact pages"
+    re: /\b(?:[A-Z][a-z]+,\s*){1,}[A-Z][a-z]+\s+(?:and|&)\s+[A-Z][a-z]+\s+pages\b/g,
+    slot: "scope",
+    category: "deliverable",
+    label: (q) => `Pages: ${q}`,
+  },
+  {
+    re: /\b\d+\s+(?:words?|reels?|posts?|stories|creatives|articles?)\s+(?:each|per|a|every)\b[^.,\n]{0,12}|\b(?:mahine|month|hafte|week)\s+(?:ke|ka|ki|of)\s+\d+\b|\b\d+\s+(?:words)\b/gi,
+    slot: "scope",
+    category: "deliverable",
+    label: (q) => `Quantity: ${q}`,
+  },
+  {
+    re: /\b(?:instagram|facebook|youtube|linkedin)?\s*(?:reels?|posts?|creatives|stories|videos?)(?:\s+(?:aur|and|&)\s+(?:reels?|posts?|stories|videos?))+\b/gi,
+    slot: "scope",
+    category: "deliverable",
+    label: (q) => `Deliverable: ${q.trim()}`,
+  },
+  {
+    re: /\b(?:\d+\s+(?:per|a|every)\s+(?:week|day|month)|deliver\s+\d+\s+(?:per|a|every)\s+(?:week|day|month))\b/gi,
+    slot: "deadline",
+    category: "date",
+    label: (q) => `Pace: ${q}`,
+  },
+  {
+    re: /\b(?:(?:\d+|ek|do|teen|char|agle|next|is|iss)\s+(?:din|dino|hafte|hafton|mahine|mahino|saal)|kal|parso|aaj|diwali|holi|navratri|ganpati|ganesh chaturthi|eid|christmas|new year|dussehra|pongal|onam|rakhi|(?:jan|feb|march|april|may|june|july|aug|sept?|oct|nov|dec)[a-z]*)\s+(?:se pehle|se pahle|ke pehle|tak|mein|me|ke andar)\b/gi,
+    slot: "deadline",
+    category: "date",
+    label: (q) => `Date: ${q}`,
+  },
+  {
+    re: /(?:दिवाली|होली|नवरात्रि|मार्च|अप्रैल|मई|जून|जनवरी|फरवरी|जुलाई|अगस्त|सितंबर|अक्टूबर|नवंबर|दिसंबर|अगले हफ्ते|अगले महीने|\d+\s+(?:दिन|हफ्ते|महीने))\s+(?:से पहले|तक|में)/g,
+    slot: "deadline",
+    category: "date",
+    label: (q) => `Date: ${q}`,
+  },
+  {
+    re: /\b(?:android|ios|iphone|एंड्रॉइड|आईफोन)\b|एंड्रॉइड|आईफोन/gi,
+    slot: "platform",
+    category: "constraint",
+    label: (q) => `Platform: ${q}`,
+  },
+  {
+    re: /\b(?:instagram|facebook|youtube|linkedin|play store|app store|shopify|wordpress|wix|webflow)\b/gi,
+    slot: "platform",
+    category: "constraint",
+    label: (q) => `Platform: ${q}`,
+  },
+  {
+    // Domain or hosting, with what was said about it.
+    re: /[^.,;\n!?]*\b(?:domain|hosting|server)\b[^.;\n!?]*/gi,
+    slot: "platform",
+    category: "constraint",
+    label: (q) => `Setup: ${q.trim()}`,
+  },
+  {
+    re: /\b(?:(?:by|before|till|until)\s+)?(?:tomorrow|this weekend|next week|this week|end of (?:the |this |next )?(?:month|week))\b|\b(?:in|within)\s+(?:\d+|one|two|three|four|five|six|a|an)\s+(?:days?|weeks?|months?)\b/gi,
+    slot: "deadline",
+    category: "date",
+    label: (q) => `Date: ${q}`,
+  },
+  {
+    re: /\b(?:payments?|live order tracking|order tracking|delivery tracking|live tracking|enquir(?:y|ies) (?:by|on|via) (?:phone|whatsapp|email|call)|contact page|contact form|upload documents(?: securely)?|document upload|file upload|class schedule|admission form|notice board|cod|cash on delivery|upi|otp|phone otp|countdown timer|appointment booking|online appointment booking|online cake order|portfolio section|members area|forum|newsletter|chat button|whatsapp chat)\b/gi,
+    slot: "features",
+    category: "feature",
+    label: (q) => `Feature: ${q}`,
+  },
+  {
+    re: /\b(?!(?:landing|one|single|home|a|an|the|each|per|this|that|web|every|first|same|new|any|our|my|your|facebook)\b)([a-z]{3,})\s+(?:form|page|board|section|schedule|calendar)s?\b/gi,
+    slot: "features",
+    category: "feature",
+    label: (q) => `Feature: ${q}`,
+  },
+  {
+    re: /\b(?:done means|done when|it'?s done when|complete when|accepted when|sign[- ]?off when|ready means)\b[^.\n]*/gi,
+    slot: "acceptance",
+    category: "constraint",
+    label: (q) => `Done when: ${q.replace(/^(done means|done when|it'?s done when|complete when|accepted when|ready means)\s*/i, "")}`,
+  },
+  {
+    re: /\b(?:to|so (?:that )?(?:we|i|people|customers) can|in order to)\s+(?:get|attract|increase|grow|sell|reach|bring|generate|boost|improve|showcase|build|collect|take)\b[^,.\n]*/gi,
+    slot: "goal",
+    category: "other",
+    label: (q) => `Goal: ${q}`,
+  },
+  {
+    re: /\b(?:for|from|to|by)\s+(?:our\s+)?(?:\d+\s+)?(?:local|young|working|small|new|existing|delivery)?\s*(?:families|customers|clients|students|parents|members|users|riders|patients|tourists|businesses|kids|women|men|drivers|staff|employees)\b/gi,
+    slot: "audience",
+    category: "other",
+    label: (q) => `For: ${q.replace(/^(for|from|to|by)\s+/i, "")}`,
+  },
+  {
+    re: /\b(?:\d+\s+)(?:\w+\s)?(?:riders|users|members|students|customers|employees|drivers|patients)\b/gi,
+    slot: "audience",
+    category: "other",
+    label: (q) => `For: ${q}`,
+  },
+];
+
+// "Photos hum bhej denge", "We'll send the photos", "content will be written by you".
+const CONTENT_NOUN = /\b(?:photos?|pics?|pictures?|images?|content|text|copy|material|menu card|logo files?|videos?)\b|फोटो|कंटेंट/i;
+const SUPPLY =
+  /\b(?:we|we'll|we will|i|i'll|i will|hum|hum log|main|mai|humare paas)\b[^.,\n]{0,30}\b(?:send|provide|share|give|bhej\w*|de denge|denge|dunga|dungi|de dunga|dedenge)\b|\b(?:send|provide|share|give)\s+(?:you\s+)?(?:all\s+)?(?:the\s+)?(?:photos?|content|text)|\b(?:written|created|prepared|done|provided)\s+by\s+(?:you|u|the agency)\b|\b(?:you|u|aap)\b[^.,\n]{0,12}\b(?:write|create|prepare|likh\w*)\b|\bstock (?:photos|images)\b|हम (?:भेज|देंगे)/i;
+
+function contentFacts(text: string, add: (f: Fact) => void) {
+  const re = /[^.,;\n!?।]+/g;
+  for (const m of text.matchAll(re)) {
+    const clause = m[0];
+    if (!CONTENT_NOUN.test(clause) || !SUPPLY.test(clause)) continue;
+    const lead = clause.length - clause.trimStart().length;
+    const q = clause.trim();
+    add({ slot: "content", category: "responsibility", text: `Content: ${q}`, start: m.index! + lead, end: m.index! + lead + q.length, quote: q });
+  }
+}
+
+const NOT_DATES = /^(?:now|for now|right now|today itself|same|second|sec)$/i;
+
+export function findFacts(text: string, now = new Date()): Fact[] {
+  const out: Fact[] = [];
+  const add = (f: Fact) => {
+    if (f.end <= f.start) return;
+    if (out.some((o) => o.slot === f.slot && f.start < o.end && o.start < f.end)) return;
+    out.push(f);
+  };
+
+  // Money first, so the wider quote ("Budget 50k-60k") wins over a part of it.
+  for (const m of text.matchAll(MONEY)) {
+    const q = m[0].trim();
+    const start = m.index! + (m[0].length - m[0].trimStart().length);
+    const hasMarker = /₹|rs\.?|inr|\$|usd|rupees|\/-|रुपये|रुपए|budget|बजट/i.test(q) || new RegExp(UNIT, "i").test(q);
+    if (!hasMarker || !/\d/.test(q)) continue;
+    if (MONEY_NOT.test(text.slice(start + q.length))) continue;
+    // A year or a time is not money.
+    if (/^\d{4}$/.test(q) || /^\d{1,2}[:.]\d{2}$/.test(q)) continue;
+    add({ slot: "budget", category: "budget", text: `Budget: ${q.replace(/^budget\s*(?:is|of|around|hai|:)?\s*/i, "")}`, start, end: start + q.length, quote: q });
+  }
+
+  for (const r of RULES) {
+    for (const m of text.matchAll(r.re)) {
+      const raw = m[0];
+      const lead = raw.length - raw.trimStart().length;
+      const q = raw.trim().replace(/[\s,]+$/, "");
+      if (!q || q.length < 2) continue;
+      const start = m.index! + lead;
+      add({ slot: r.slot, category: r.category, text: r.label(q), start, end: start + q.length, quote: q });
+    }
+  }
+
+  contentFacts(text, add);
+
+  for (const i of extractByRules(text)) {
+    // The old money and deliverable rules are covered above.
+    if (i.slot === "budget" || i.slot === "deliverable") continue;
+    if (i.slot === "deadline" && NOT_DATES.test(i.quote.trim())) continue;
+    add({ slot: i.slot, category: i.category, text: i.text, start: i.start, end: i.end, quote: i.quote });
+  }
+
+  // chrono also catches "for now"; drop dates that are only "now".
+  return out.filter((f) => !(f.slot === "deadline" && /^(?:for\s+)?now$/i.test(f.quote.trim()))).sort((a, b) => a.start - b.start);
+}
+
+/** Rupees from a money quote. Ranges give the upper end. USD at ₹85. */
+export function rupees(q: string): number | null {
+  const s = q.toLowerCase().replace(/,/g, "");
+  const nums = [...s.matchAll(/(\d+(?:\.\d+)?)\s?(k|thousand|hazaar|hazar|hajar|lakhs?|lacs?|crores?|लाख|हज़ार|हजार)?/g)];
+  if (!nums.length) return null;
+  const lastUnit = nums.map((n) => n[2]).filter(Boolean).at(-1);
+  const vals = nums.map((n) => {
+    const unit = n[2] ?? lastUnit ?? "";
+    const mult = /^k|thousand|haz|haj|हज/.test(unit) ? 1e3 : /^la|लाख/.test(unit) ? 1e5 : /^cr/.test(unit) ? 1e7 : 1;
+    return parseFloat(n[1]) * mult;
+  });
+  const v = Math.max(...vals);
+  return /\$|usd/.test(s) ? v * 85 : v;
+}
+
+const WORDNUM: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, a: 1, an: 1, ek: 1, do: 2, teen: 3, char: 4 };
+
+/** Days until a deadline quote, when it can be told. */
+export function daysUntil(q: string, now = new Date()): number | null {
+  const s = q.toLowerCase();
+  if (/\b(today|tonight|aaj|abhi)\b/.test(s)) return 0;
+  if (/\b(tomorrow|kal)\b/.test(s)) return 1;
+  if (/\bparso\b/.test(s)) return 2;
+  if (/\bthis weekend\b|\bweekend\b/.test(s)) return 6;
+  if (/\b(this|next) week\b|\bagle hafte\b/.test(s)) return 7;
+  const rel = s.match(/(\d+|one|two|three|four|five|six|a|an|ek|do|teen|char)\s+(day|din|week|hafte|month|mahine)/);
+  if (rel) {
+    const n = Number(rel[1]) || WORDNUM[rel[1]] || 1;
+    return n * (/day|din/.test(rel[2]) ? 1 : /week|hafte/.test(rel[2]) ? 7 : 30);
+  }
+  if (/diwali|holi|eid|navratri|launch|event|wedding/.test(s)) return null;
+  const d = chrono.parseDate(q, now, { forwardDate: true });
+  if (!d) return null;
+  return Math.max(0, Math.round((d.getTime() - now.getTime()) / 864e5));
+}
+
+export function pageCount(q: string): number | null {
+  const m = q.toLowerCase().match(/(\d+|one|two|three|four|five|six|seven|eight|nine|ten)(?:\s*(?:-|to)\s*(\d+|one|two|three|four|five|six|seven|eight|nine|ten))?\s*-?\s*(?:pages?|पेज)/);
+  if (!m) return null;
+  const v = (x: string) => Number(x) || WORDNUM[x] || 0;
+  return m[2] ? v(m[2]) : v(m[1]);
+}
