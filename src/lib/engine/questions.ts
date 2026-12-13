@@ -108,9 +108,30 @@ const CLARIFY: Record<Lang, Record<"vague" | "optional" | "asked" | "unsure" | "
 };
 
 const CONFLICT: Record<Lang, (c: Conflict) => T> = {
-  en: (c) => ({ text: `${c.text} Which should I go with?`, options: [c.a.quote, c.b.quote].map(short) }),
-  hinglish: (c) => ({ text: `Aapne "${short(c.a.quote)}" aur "${short(c.b.quote)}" dono likha. Inme se kya zyada zaroori hai?`, options: [c.a.quote, c.b.quote].map(short) }),
-  hi: (c) => ({ text: `आपने "${short(c.a.quote)}" और "${short(c.b.quote)}" दोनों लिखा। इनमें से क्या ज़्यादा ज़रूरी है?`, options: [c.a.quote, c.b.quote].map(short) }),
+  en: (c) =>
+    c.kind === "time"
+      ? { text: `${c.text} Can the date move, or should some features come later?`, options: ["Move the date", "Some features later"] }
+      : c.kind === "budget"
+        ? { text: `${c.text} Can the budget go up, or should we cut the scope?`, options: ["Budget can go up", "Cut the scope"] }
+        : c.kind === "count"
+          ? { text: `${c.text} What should it be?`, options: [] }
+          : { text: `${c.text} Which matters more?`, options: [c.a.quote, c.b.quote].map(short) },
+  hinglish: (c) =>
+    c.kind === "time"
+      ? { text: `"${short(c.a.quote)}" mein ${short(c.b.quote)} jaisa kaam banana mushkil hai. Date aage ho sakti hai, ya kuch features baad mein?`, options: ["Date aage kar sakte hain", "Kuch features baad mein"] }
+      : c.kind === "budget"
+        ? { text: `"${short(c.a.quote)}" mein ${short(c.b.quote)} jaisa kaam aana mushkil hai. Budget badh sakta hai, ya kaam kam karein?`, options: ["Budget badh sakta hai", "Kaam kam karo"] }
+        : c.kind === "count"
+          ? { text: `Aapne "${short(c.a.quote)}" likha, par list mein zyada pages hain. Final kitne pages?`, options: [] }
+          : { text: `Aapne "${short(c.a.quote)}" aur "${short(c.b.quote)}" dono likha. Inme se kya zyada zaroori hai?`, options: [c.a.quote, c.b.quote].map(short) },
+  hi: (c) =>
+    c.kind === "time"
+      ? { text: `"${short(c.a.quote)}" में ${short(c.b.quote)} जैसा काम बनाना मुश्किल है। तारीख आगे हो सकती है, या कुछ फ़ीचर बाद में?`, options: ["तारीख आगे कर सकते हैं", "कुछ फ़ीचर बाद में"] }
+      : c.kind === "budget"
+        ? { text: `"${short(c.a.quote)}" में ${short(c.b.quote)} जैसा काम आना मुश्किल है। बजट बढ़ सकता है, या काम कम करें?`, options: ["बजट बढ़ सकता है", "काम कम करें"] }
+        : c.kind === "count"
+          ? { text: `आपने "${short(c.a.quote)}" लिखा, पर सूची में ज़्यादा पेज हैं। आख़िर में कितने पेज?`, options: [] }
+          : { text: `आपने "${short(c.a.quote)}" और "${short(c.b.quote)}" दोनों लिखा। इनमें से क्या ज़्यादा ज़रूरी है?`, options: [c.a.quote, c.b.quote].map(short) },
 };
 
 const PRICE_FIRST: Record<Lang, string> = {

@@ -4,7 +4,7 @@
   "ai": "off",
   "split": "dev",
   "model": null,
-  "at": "2026-12-13T20:48:14.918Z",
+  "at": "2026-12-13T20:53:48.864Z",
   "summary": {
     "cases": 30,
     "checks": 438,
@@ -172,7 +172,7 @@
     "unclearPrecision": 95.5,
     "invented": 0,
     "msAverage": 3,
-    "msSlowest": 26,
+    "msSlowest": 25,
     "labelErrors": []
   },
   "cases": [
@@ -363,7 +363,7 @@
       "unclearTp": 1,
       "unclearAll": 1,
       "labelErrors": [],
-      "ms": 26
+      "ms": 25
     },
     {
       "id": "d03",

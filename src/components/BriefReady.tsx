@@ -5,6 +5,7 @@ import { buildBrief, NO_EDITS, type Edits } from "@/lib/brief";
 import { PROJECT_TYPES } from "@/lib/checklists";
 import { changes as diff, finalise, pointKey, type Overrides } from "@/lib/engine/finalise";
 import type { RunResult } from "@/lib/engine/run";
+import { reviewThread } from "@/lib/engine/review";
 import type { Lang } from "@/lib/engine/types";
 import { EXAMPLES } from "@/lib/examples";
 import { DEFAULT_SETTINGS, PROVIDERS, type AiSettings } from "@/lib/providers";
@@ -19,7 +20,7 @@ import Settings from "./Settings";
 type Step = "review" | "brief" | "questions";
 type Msg = { role: "request" | "reply"; text: string };
 type Change = ReturnType<typeof diff>;
-type Snapshot = { messages: Msg[]; result: RunResult; version: number; change: Change | null };
+type Snapshot = { messages: Msg[]; result: RunResult; version: number; change: Change | null; sentType: ProjectType | null };
 type Saved = {
   v: 3;
   messages: Msg[];
@@ -33,9 +34,11 @@ type Saved = {
   version: number;
   change: Change | null;
   history: Snapshot[];
+  /** The project type sent with the last review, so a reload reproduces it. */
+  sentType: ProjectType | null;
 };
 
-const EMPTY: Saved = { v: 3, messages: [], result: null, overrides: {}, dismissed: [], edits: NO_EDITS, qe: NO_QE, lang: null, projectType: null, version: 1, change: null, history: [] };
+const EMPTY: Saved = { v: 3, messages: [], result: null, overrides: {}, dismissed: [], edits: NO_EDITS, qe: NO_QE, lang: null, projectType: null, version: 1, change: null, history: [], sentType: null };
 const SESSION_KEY = "briefready:v3";
 const SETTINGS_KEY = "briefready:ai";
 const MAX_TEXT = 6000;
@@ -60,9 +63,18 @@ async function post(body: object, signal: AbortSignal): Promise<RunResult> {
 
 export default function BriefReady() {
   // This component only runs in the browser (see ClientApp), so saved state can load on first render.
-  const [s, setS] = useState<Saved>(() =>
-    load<Saved>(SESSION_KEY, EMPTY, (x) => x.v === 3 && Array.isArray(x.messages) && (!x.result || Array.isArray(x.result.review?.points))),
-  );
+  // A saved review is worked out again with this version of the engine, from the
+  // saved messages and AI points, so an old save never shows old mistakes.
+  const [s, setS] = useState<Saved>(() => {
+    const x = load<Saved>(SESSION_KEY, EMPTY, (v) => v.v === 3 && Array.isArray(v.messages) && (!v.result || Array.isArray(v.result.review?.points)));
+    if (!x.result || !x.messages.length) return x;
+    try {
+      const review = reviewThread({ messages: x.messages, projectType: x.sentType ?? null, ai: x.result.drafts ?? {} });
+      return { ...x, result: { ...x.result, review } };
+    } catch {
+      return EMPTY;
+    }
+  });
   const [open, setOpen] = useState(false); // false = home page
   const [hasSaved, setHasSaved] = useState(() => Boolean(s.result));
   const [input, setInput] = useState("");
@@ -77,6 +89,8 @@ export default function BriefReady() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [sharedKey, setSharedKey] = useState(false);
   const abort = useRef<AbortController | null>(null);
+  // Guards against a double click: state updates only after the next render, a ref at once.
+  const inFlight = useRef(false);
 
   useEffect(() => {
     fetch("/api/analyze")
@@ -107,10 +121,11 @@ export default function BriefReady() {
   }
 
   async function review(text = input) {
-    if (busy) return;
+    if (inFlight.current) return;
     const t = text.trim();
     if (t.length < 3) return setError("Paste the client's message first.");
     if (t.length > MAX_TEXT) return setError(`That's ${t.length.toLocaleString()} characters. Paste up to ${MAX_TEXT.toLocaleString()}, the part about the work.`);
+    inFlight.current = true;
     setBusy("review");
     setError("");
     abort.current = new AbortController();
@@ -118,7 +133,8 @@ export default function BriefReady() {
     try {
       const messages: Msg[] = [{ role: "request", text: t }];
       const result = await post({ messages, projectType: chosenType === "auto" ? null : chosenType, ai: settings }, abort.current.signal);
-      save({ ...EMPTY, messages, result, projectType: chosenType === "auto" ? null : chosenType });
+      const sentType = chosenType === "auto" ? null : chosenType;
+      save({ ...EMPTY, messages, result, projectType: sentType, sentType });
       setOpen(true);
       setStep("review");
       setActiveId(null);
@@ -129,17 +145,19 @@ export default function BriefReady() {
       setError(failMessage(e));
     } finally {
       clearTimeout(timer);
+      inFlight.current = false;
       setBusy("");
     }
   }
 
   async function addReply() {
-    if (busy || !s.result || !final) return;
+    if (inFlight.current || !s.result || !final) return;
     const t = reply.trim();
     if (t.length < 1) return setError("Paste the client's reply first.");
     if (t.length > MAX_TEXT) return setError(`That reply is ${t.length.toLocaleString()} characters. Paste up to ${MAX_TEXT.toLocaleString()}.`);
     if (s.messages.some((m) => m.text.trim() === t)) return setError("That reply is already in the conversation.");
     if (s.messages.length >= 12) return setError("This conversation has 12 messages, the most one review holds. Start a new review with the latest details.");
+    inFlight.current = true;
     setBusy("reply");
     setError("");
     abort.current = new AbortController();
@@ -149,8 +167,8 @@ export default function BriefReady() {
       const projectType = s.projectType ?? s.result.review.projectType;
       const result = await post({ messages, projectType, ai: settings, drafts: s.result.drafts }, abort.current.signal);
       const after = finalise(result.review, s.overrides, { projectType, lang: s.lang ?? undefined, dismissed: s.dismissed });
-      const snapshot: Snapshot = { messages: s.messages, result: s.result, version: s.version, change: s.change };
-      save({ ...s, messages, result, projectType, version: s.version + 1, change: diff(final, after), history: [...s.history, snapshot].slice(-5) });
+      const snapshot: Snapshot = { messages: s.messages, result: s.result, version: s.version, change: s.change, sentType: s.sentType };
+      save({ ...s, messages, result, projectType, sentType: projectType, version: s.version + 1, change: diff(final, after), history: [...s.history, snapshot].slice(-5) });
       setReply("");
       setStep("review");
       setActiveId(null);
@@ -159,6 +177,7 @@ export default function BriefReady() {
       setError(failMessage(e));
     } finally {
       clearTimeout(timer);
+      inFlight.current = false;
       setBusy("");
     }
   }
@@ -286,7 +305,10 @@ export default function BriefReady() {
             )}
 
             <p className="mt-6 max-w-[62ch] text-sm text-muted">
-              Nothing is stored on a server. Phone numbers, emails and signature names are hidden before anything goes to the AI. With no AI available, the rules-only review still runs.
+              Nothing is stored on a server. Phone numbers, emails and signature names are hidden before anything goes to the AI. With no AI available, the rules-only review still runs.{" "}
+              <a href="/accuracy" className="underline underline-offset-2 hover:text-ink">
+                How accurate is it?
+              </a>
             </p>
           </section>
 

@@ -23,7 +23,7 @@ const NUMW = "(?:\\d+|one|two|three|four|five|six|seven|eight|nine|ten|ek|do|tee
 const RULES: Rule[] = [
   {
     // Deliverables, every mention (the old pass only kept the first).
-    re: /\b(?:website|web ?site|landing page|landing site|portfolio website|online store|online shop|e-?commerce website|shopify store|store|mobile app|android app|app|logo|content plan)\b|वेबसाइट|मोबाइल ऐप|ऐप|लोगो/gi,
+    re: /\b(?:website|web ?site|landing page|landing site|portfolio website|online store|online shop|e-?commerce(?: website| site| store)?|shopify store|store|mobile app|android app|app|logo|content plan)\b|वेबसाइट|मोबाइल ऐप|ऐप|लोगो/gi,
     slot: "deliverable",
     category: "deliverable",
     label: (q) => `Deliverable: ${q}`,
@@ -216,7 +216,8 @@ const WORDNUM: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, fiv
 /** Days until a deadline quote, when it can be told. */
 export function daysUntil(q: string, now = new Date()): number | null {
   const s = q.toLowerCase();
-  if (/\b(today|tonight|aaj|abhi)\b/.test(s)) return 0;
+  if (!/\d|today|tonight|tomorrow|week|month|day|weekend|aaj|kal|parso|hafte|mahine|din|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|monday|tuesday|wednesday|thursday|friday|saturday|sunday/.test(s)) return null;
+  if (/\b(today|tonight|aaj)\b/.test(s)) return 0;
   if (/\b(tomorrow|kal)\b/.test(s)) return 1;
   if (/\bparso\b/.test(s)) return 2;
   if (/\bthis weekend\b|\bweekend\b/.test(s)) return 6;

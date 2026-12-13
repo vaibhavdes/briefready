@@ -21,7 +21,7 @@ export function detectLang(texts: string[]): Lang {
 }
 
 const SIGN_OFF = /^\s*(thanks( (and|&) regards)?|thank you|regards|best( regards| wishes)?|warm regards|kind regards|cheers|sincerely|yours (truly|sincerely|faithfully)|dhanyavaad|dhanyawad|shukriya|thanks & regards|धन्यवाद)[\s,.!-]*$/i;
-const GREETING = /^(\s*(?:hi|hello|hey|dear|namaste)\s+)([A-Z][a-z]+(?:\s+[A-Z][a-z]+)?)(\s*[,!])/;
+const GREETING = /^(\s*(?:[Hh]i|[Hh]ello|[Hh]ey|[Dd]ear|[Nn]amaste)\s+)(?!(?:Sir|Madam|Ma'am|Team|All|There|Everyone|Ji|Bhai)\b)([A-Z][a-z]+(?:\s+[A-Z][a-z]+)?)(\s*(?:ji)?\s*[,!])/;
 
 /** Hides emails, phone numbers and the names in an email signature or greeting. */
 export function mask(text: string): { text: string; count: number } {

@@ -310,7 +310,12 @@ export function reviewThread(input: ReviewInput): ThreadReview {
     for (const r of text.matchAll(L.REFERENCE_HI)) {
       pushVague({ term: r[0], kind: "reference", start: r.index!, end: r.index! + r[0].length, slot: "features", why: "Big products do hundreds of things. Which parts does the client actually mean?" });
     }
-    for (const h of scanVague(text)) if (h.kind !== "optional") pushVague(h);
+    for (const h of scanVague(text)) {
+      if (h.kind === "optional") continue;
+      // "I'll reply soon" is about the chat, not the project.
+      if (h.kind === "time" && /\b(?:reply|respond|revert|get back|talk|call|speak|update you|confirm|let you know|message)\w*(?:\s+\w+){0,2}\s*$/i.test(text.slice(Math.max(0, h.start - 30), h.start))) continue;
+      pushVague(h);
+    }
     vagueHere.sort((a, b) => a.start - b.start);
     for (const h of vagueHere) {
       const near = active().filter(
@@ -368,6 +373,12 @@ export function reviewThread(input: ReviewInput): ThreadReview {
       // A vague later answer doesn't undo a clear earlier one.
       for (const e of activeAll()) if (e.m < p.m && e.slot === p.slot && (p.status === "confirmed" || e.status !== "confirmed")) replace(e, p);
     }
+  }
+  // A vague word in a later message doesn't reopen a decision that is already clear.
+  for (const p of [...points]) {
+    if (p.m === 0 || p.replacedBy || p.status !== "unclear" || p.source !== "rules" || p.note || !p.slot) continue;
+    if (p.text.startsWith("Left to you") || p.text.startsWith("Not decided")) continue;
+    if (activeAll().some((e) => e.m < p.m && e.slot === p.slot && e.status === "confirmed")) points.splice(points.indexOf(p), 1);
   }
   for (const p of points.filter((x) => x.status === "excluded" && !x.replacedBy)) {
     const t = terms.get(p.id) ?? "";

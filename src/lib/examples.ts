@@ -12,8 +12,12 @@ export const EXAMPLES: { label: string; text: string }[] = [
     text: "Hello, we run a tiffin service in Pune and want an app like Zomato for it. Customers should be able to order daily meals, pay online and track delivery. Android first, iOS maybe later. Need it in 1 month, budget is flexible.",
   },
   {
-    label: "Yoga studio branding",
-    text: "Looking for a logo and brand identity for my yoga studio. Something clean and premium. We'll also need visiting cards and Instagram templates. 3 revisions max. Please share the final files by 20 December.",
+    label: "Hinglish, on WhatsApp",
+    text: "Bhai mujhe ek website chahiye apne gym ke liye, accha sa design, 5-6 pages, budget 20k tak, Diwali se pehle chahiye. Blog nahi chahiye. Online payment bhi ho to accha.",
+  },
+  {
+    label: "हिन्दी में",
+    text: "नमस्ते, मुझे अपनी बेकरी के लिए वेबसाइट चाहिए। 4 पेज, ऑनलाइन ऑर्डर नहीं चाहिए। बजट 15000 रुपये, दिवाली से पहले। फ़ोटो हम भेज देंगे।",
   },
   {
     label: "CA firm, longer email",

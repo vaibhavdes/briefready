@@ -11,7 +11,10 @@
     "eval": "node --import tsx eval/run.ts",
     "eval:live": "node --import tsx eval/run.ts --ai=live",
     "eval:test": "node --import tsx eval/run.ts --split=test",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "eval:stress": "node --import tsx eval/stress.ts",
+    "eval:check": "node --import tsx eval/check.ts",
+    "eval:all": "node --import tsx eval/all.ts"
   },
   "dependencies": {
     "chrono-node": "^2.10.3",

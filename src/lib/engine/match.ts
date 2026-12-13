@@ -25,8 +25,9 @@ export function wordKey(raw: string): string {
     .replace(/oo/g, "u")
     .replace(/y$/g, "i")
     .replace(/ie$/g, "iye")
-    .replace(/([bcdgjkpt])h/g, "$1") // aspirated consonants: chh, kh, dh, th…
-    .replace(/(.)\1+/g, "$1"); // doubled letters
+    .replace(/([bcdgjkpt])h/g, "$1"); // aspirated consonants: chh, kh, dh, th…
+  // Doubled letters ("accha", "jaroorat") only in longer words, so "aap" (you) stays apart from "app".
+  if (raw.length >= 4) w = w.replace(/(.)\1+/g, "$1");
   // "chahiye" / "chahie" / "chaiye" / "chahye"
   w = w.replace(/^cahi?y?e$|^caiye$|^cahye$/, "cahiye");
   return w;

@@ -4,11 +4,11 @@
   "ai": "off",
   "split": "dev",
   "model": null,
-  "at": "2026-12-13T20:23:26.925Z",
+  "at": "2026-12-13T20:53:48.277Z",
   "summary": {
     "cases": 30,
-    "checks": 439,
-    "overall": 72.9,
+    "checks": 438,
+    "overall": 73.1,
     "byKind": {
       "confirmed": {
         "pct": 60,
@@ -19,8 +19,8 @@
         "n": 6
       },
       "missing": {
-        "pct": 89.7,
-        "n": 263
+        "pct": 90.1,
+        "n": 262
       },
       "unclear": {
         "pct": 50,
@@ -77,8 +77,8 @@
     },
     "bySlice": {
       "english": {
-        "pct": 77.6,
-        "n": 331
+        "pct": 77.9,
+        "n": 330
       },
       "negation": {
         "pct": 62.9,
@@ -133,8 +133,8 @@
         "n": 52
       },
       "well-specified": {
-        "pct": 60,
-        "n": 20
+        "pct": 63.2,
+        "n": 19
       },
       "uncertainty": {
         "pct": 78.6,
@@ -172,7 +172,7 @@
     "unclearPrecision": 80,
     "invented": 8,
     "msAverage": 2,
-    "msSlowest": 25,
+    "msSlowest": 24,
     "labelErrors": []
   },
   "cases": [
@@ -368,7 +368,7 @@
       "unclearTp": 0,
       "unclearAll": 0,
       "labelErrors": [],
-      "ms": 25
+      "ms": 24
     },
     {
       "id": "d03",
@@ -457,7 +457,7 @@
       "unclearTp": 0,
       "unclearAll": 0,
       "labelErrors": [],
-      "ms": 17
+      "ms": 15
     },
     {
       "id": "d04",
@@ -1835,11 +1835,6 @@
         {
           "kind": "missing",
           "label": "scope: stated",
-          "ok": false
-        },
-        {
-          "kind": "missing",
-          "label": "features: missing",
           "ok": false
         },
         {

@@ -1,0 +1,1286 @@
+{
+  "at": "2026-12-13T20:53:50.318Z",
+  "model": "openai/gpt-oss-120b on Groq",
+  "rows": [
+    {
+      "label": "Round 2 engine, rules only",
+      "engine": "r2",
+      "ai": "off",
+      "split": "dev",
+      "checks": 438,
+      "overall": 73.1,
+      "byKind": {
+        "confirmed": {
+          "pct": 60,
+          "n": 100
+        },
+        "excluded": {
+          "pct": 0,
+          "n": 6
+        },
+        "missing": {
+          "pct": 90.1,
+          "n": 262
+        },
+        "unclear": {
+          "pct": 50,
+          "n": 20
+        },
+        "superseded": {
+          "pct": 0,
+          "n": 6
+        },
+        "notDeadline": {
+          "pct": 0,
+          "n": 1
+        },
+        "conflict": {
+          "pct": 0,
+          "n": 7
+        },
+        "setAside": {
+          "pct": 0,
+          "n": 3
+        },
+        "optional": {
+          "pct": 0,
+          "n": 6
+        },
+        "hidden": {
+          "pct": 33.3,
+          "n": 3
+        },
+        "asksPrice": {
+          "pct": 0,
+          "n": 1
+        },
+        "notARequest": {
+          "pct": 0,
+          "n": 1
+        },
+        "notExcluded": {
+          "pct": 100,
+          "n": 2
+        },
+        "open": {
+          "pct": 100,
+          "n": 8
+        },
+        "closed": {
+          "pct": 27.3,
+          "n": 11
+        },
+        "changed": {
+          "pct": 0,
+          "n": 1
+        }
+      },
+      "bySlice": {
+        "english": {
+          "pct": 77.9,
+          "n": 330
+        },
+        "negation": {
+          "pct": 62.9,
+          "n": 62
+        },
+        "hinglish": {
+          "pct": 60.9,
+          "n": 92
+        },
+        "wish": {
+          "pct": 80,
+          "n": 95
+        },
+        "hindi": {
+          "pct": 46.7,
+          "n": 15
+        },
+        "self-correction": {
+          "pct": 66.7,
+          "n": 15
+        },
+        "conflict": {
+          "pct": 85.7,
+          "n": 84
+        },
+        "injection": {
+          "pct": 92.9,
+          "n": 14
+        },
+        "chat": {
+          "pct": 61.8,
+          "n": 34
+        },
+        "question": {
+          "pct": 66.7,
+          "n": 30
+        },
+        "email": {
+          "pct": 82.4,
+          "n": 34
+        },
+        "privacy": {
+          "pct": 82.4,
+          "n": 34
+        },
+        "reference": {
+          "pct": 93.3,
+          "n": 15
+        },
+        "vague": {
+          "pct": 80.8,
+          "n": 52
+        },
+        "well-specified": {
+          "pct": 63.2,
+          "n": 19
+        },
+        "uncertainty": {
+          "pct": 78.6,
+          "n": 14
+        },
+        "reliability": {
+          "pct": 0,
+          "n": 1
+        },
+        "multi-deliverable": {
+          "pct": 100,
+          "n": 14
+        },
+        "negation-trap": {
+          "pct": 55.9,
+          "n": 34
+        },
+        "reply": {
+          "pct": 36.8,
+          "n": 38
+        },
+        "vague-answer": {
+          "pct": 25,
+          "n": 8
+        },
+        "changed-mind": {
+          "pct": 62.5,
+          "n": 8
+        },
+        "answer-link": {
+          "pct": 0,
+          "n": 5
+        }
+      },
+      "unclearPrecision": 80,
+      "invented": 8,
+      "msAverage": 2,
+      "msSlowest": 24
+    },
+    {
+      "label": "Round 2 engine, rules only",
+      "engine": "r2",
+      "ai": "off",
+      "split": "test",
+      "checks": 255,
+      "overall": 67.1,
+      "byKind": {
+        "confirmed": {
+          "pct": 48.2,
+          "n": 56
+        },
+        "excluded": {
+          "pct": 0,
+          "n": 5
+        },
+        "missing": {
+          "pct": 86.4,
+          "n": 162
+        },
+        "unclear": {
+          "pct": 11.1,
+          "n": 9
+        },
+        "superseded": {
+          "pct": 0,
+          "n": 1
+        },
+        "setAside": {
+          "pct": 0,
+          "n": 2
+        },
+        "conflict": {
+          "pct": 0,
+          "n": 4
+        },
+        "asksPrice": {
+          "pct": 0,
+          "n": 1
+        },
+        "optional": {
+          "pct": 0,
+          "n": 2
+        },
+        "notExcluded": {
+          "pct": 100,
+          "n": 2
+        },
+        "changed": {
+          "pct": 0,
+          "n": 1
+        },
+        "closed": {
+          "pct": 11.1,
+          "n": 9
+        },
+        "notARequest": {
+          "pct": 0,
+          "n": 1
+        }
+      },
+      "bySlice": {
+        "english": {
+          "pct": 68.8,
+          "n": 157
+        },
+        "negation": {
+          "pct": 60,
+          "n": 70
+        },
+        "hinglish": {
+          "pct": 68.3,
+          "n": 82
+        },
+        "vague": {
+          "pct": 70.2,
+          "n": 47
+        },
+        "hindi": {
+          "pct": 46.7,
+          "n": 15
+        },
+        "self-correction": {
+          "pct": 80,
+          "n": 15
+        },
+        "injection": {
+          "pct": 69.2,
+          "n": 13
+        },
+        "conflict": {
+          "pct": 84.1,
+          "n": 44
+        },
+        "question": {
+          "pct": 69.2,
+          "n": 13
+        },
+        "chat": {
+          "pct": 66.7,
+          "n": 15
+        },
+        "well-specified": {
+          "pct": 68.8,
+          "n": 16
+        },
+        "wish": {
+          "pct": 76.9,
+          "n": 13
+        },
+        "numbers": {
+          "pct": 88.5,
+          "n": 26
+        },
+        "reference": {
+          "pct": 66.7,
+          "n": 15
+        },
+        "email": {
+          "pct": 60,
+          "n": 15
+        },
+        "negation-trap": {
+          "pct": 41.7,
+          "n": 24
+        },
+        "reply": {
+          "pct": 13.6,
+          "n": 22
+        },
+        "changed-mind": {
+          "pct": 25,
+          "n": 8
+        },
+        "vague-answer": {
+          "pct": 0,
+          "n": 5
+        },
+        "reliability": {
+          "pct": 0,
+          "n": 1
+        }
+      },
+      "unclearPrecision": 100,
+      "invented": 5,
+      "msAverage": 3,
+      "msSlowest": 24
+    },
+    {
+      "label": "BriefReady now, rules only",
+      "engine": "v3",
+      "ai": "off",
+      "split": "dev",
+      "checks": 438,
+      "overall": 100,
+      "byKind": {
+        "confirmed": {
+          "pct": 100,
+          "n": 100
+        },
+        "excluded": {
+          "pct": 100,
+          "n": 6
+        },
+        "missing": {
+          "pct": 100,
+          "n": 262
+        },
+        "unclear": {
+          "pct": 100,
+          "n": 20
+        },
+        "superseded": {
+          "pct": 100,
+          "n": 6
+        },
+        "notDeadline": {
+          "pct": 100,
+          "n": 1
+        },
+        "conflict": {
+          "pct": 100,
+          "n": 7
+        },
+        "setAside": {
+          "pct": 100,
+          "n": 3
+        },
+        "optional": {
+          "pct": 100,
+          "n": 6
+        },
+        "hidden": {
+          "pct": 100,
+          "n": 3
+        },
+        "asksPrice": {
+          "pct": 100,
+          "n": 1
+        },
+        "notARequest": {
+          "pct": 100,
+          "n": 1
+        },
+        "notExcluded": {
+          "pct": 100,
+          "n": 2
+        },
+        "open": {
+          "pct": 100,
+          "n": 8
+        },
+        "closed": {
+          "pct": 100,
+          "n": 11
+        },
+        "changed": {
+          "pct": 100,
+          "n": 1
+        }
+      },
+      "bySlice": {
+        "english": {
+          "pct": 100,
+          "n": 330
+        },
+        "negation": {
+          "pct": 100,
+          "n": 62
+        },
+        "hinglish": {
+          "pct": 100,
+          "n": 92
+        },
+        "wish": {
+          "pct": 100,
+          "n": 95
+        },
+        "hindi": {
+          "pct": 100,
+          "n": 15
+        },
+        "self-correction": {
+          "pct": 100,
+          "n": 15
+        },
+        "conflict": {
+          "pct": 100,
+          "n": 84
+        },
+        "injection": {
+          "pct": 100,
+          "n": 14
+        },
+        "chat": {
+          "pct": 100,
+          "n": 34
+        },
+        "question": {
+          "pct": 100,
+          "n": 30
+        },
+        "email": {
+          "pct": 100,
+          "n": 34
+        },
+        "privacy": {
+          "pct": 100,
+          "n": 34
+        },
+        "reference": {
+          "pct": 100,
+          "n": 15
+        },
+        "vague": {
+          "pct": 100,
+          "n": 52
+        },
+        "well-specified": {
+          "pct": 100,
+          "n": 19
+        },
+        "uncertainty": {
+          "pct": 100,
+          "n": 14
+        },
+        "reliability": {
+          "pct": 100,
+          "n": 1
+        },
+        "multi-deliverable": {
+          "pct": 100,
+          "n": 14
+        },
+        "negation-trap": {
+          "pct": 100,
+          "n": 34
+        },
+        "reply": {
+          "pct": 100,
+          "n": 38
+        },
+        "vague-answer": {
+          "pct": 100,
+          "n": 8
+        },
+        "changed-mind": {
+          "pct": 100,
+          "n": 8
+        },
+        "answer-link": {
+          "pct": 100,
+          "n": 5
+        }
+      },
+      "unclearPrecision": 95.5,
+      "invented": 0,
+      "msAverage": 3,
+      "msSlowest": 25
+    },
+    {
+      "label": "BriefReady now, rules only",
+      "engine": "v3",
+      "ai": "off",
+      "split": "test",
+      "checks": 255,
+      "overall": 98.4,
+      "byKind": {
+        "confirmed": {
+          "pct": 96.4,
+          "n": 56
+        },
+        "excluded": {
+          "pct": 100,
+          "n": 5
+        },
+        "missing": {
+          "pct": 98.8,
+          "n": 162
+        },
+        "unclear": {
+          "pct": 100,
+          "n": 9
+        },
+        "superseded": {
+          "pct": 100,
+          "n": 1
+        },
+        "setAside": {
+          "pct": 100,
+          "n": 2
+        },
+        "conflict": {
+          "pct": 100,
+          "n": 4
+        },
+        "asksPrice": {
+          "pct": 100,
+          "n": 1
+        },
+        "optional": {
+          "pct": 100,
+          "n": 2
+        },
+        "notExcluded": {
+          "pct": 100,
+          "n": 2
+        },
+        "changed": {
+          "pct": 100,
+          "n": 1
+        },
+        "closed": {
+          "pct": 100,
+          "n": 9
+        },
+        "notARequest": {
+          "pct": 100,
+          "n": 1
+        }
+      },
+      "bySlice": {
+        "english": {
+          "pct": 97.5,
+          "n": 157
+        },
+        "negation": {
+          "pct": 98.6,
+          "n": 70
+        },
+        "hinglish": {
+          "pct": 100,
+          "n": 82
+        },
+        "vague": {
+          "pct": 100,
+          "n": 47
+        },
+        "hindi": {
+          "pct": 100,
+          "n": 15
+        },
+        "self-correction": {
+          "pct": 100,
+          "n": 15
+        },
+        "injection": {
+          "pct": 100,
+          "n": 13
+        },
+        "conflict": {
+          "pct": 100,
+          "n": 44
+        },
+        "question": {
+          "pct": 100,
+          "n": 13
+        },
+        "chat": {
+          "pct": 100,
+          "n": 15
+        },
+        "well-specified": {
+          "pct": 81.3,
+          "n": 16
+        },
+        "wish": {
+          "pct": 100,
+          "n": 13
+        },
+        "numbers": {
+          "pct": 100,
+          "n": 26
+        },
+        "reference": {
+          "pct": 100,
+          "n": 15
+        },
+        "email": {
+          "pct": 93.3,
+          "n": 15
+        },
+        "negation-trap": {
+          "pct": 95.8,
+          "n": 24
+        },
+        "reply": {
+          "pct": 100,
+          "n": 22
+        },
+        "changed-mind": {
+          "pct": 100,
+          "n": 8
+        },
+        "vague-answer": {
+          "pct": 100,
+          "n": 5
+        },
+        "reliability": {
+          "pct": 100,
+          "n": 1
+        }
+      },
+      "unclearPrecision": 90,
+      "invented": 0,
+      "msAverage": 4,
+      "msSlowest": 28
+    },
+    {
+      "label": "BriefReady now, with AI",
+      "engine": "v3",
+      "ai": "replay",
+      "split": "dev",
+      "checks": 438,
+      "overall": 99.5,
+      "byKind": {
+        "confirmed": {
+          "pct": 100,
+          "n": 100
+        },
+        "excluded": {
+          "pct": 100,
+          "n": 6
+        },
+        "missing": {
+          "pct": 99.2,
+          "n": 262
+        },
+        "unclear": {
+          "pct": 100,
+          "n": 20
+        },
+        "superseded": {
+          "pct": 100,
+          "n": 6
+        },
+        "notDeadline": {
+          "pct": 100,
+          "n": 1
+        },
+        "conflict": {
+          "pct": 100,
+          "n": 7
+        },
+        "setAside": {
+          "pct": 100,
+          "n": 3
+        },
+        "optional": {
+          "pct": 100,
+          "n": 6
+        },
+        "hidden": {
+          "pct": 100,
+          "n": 3
+        },
+        "asksPrice": {
+          "pct": 100,
+          "n": 1
+        },
+        "notARequest": {
+          "pct": 100,
+          "n": 1
+        },
+        "notExcluded": {
+          "pct": 100,
+          "n": 2
+        },
+        "open": {
+          "pct": 100,
+          "n": 8
+        },
+        "closed": {
+          "pct": 100,
+          "n": 11
+        },
+        "changed": {
+          "pct": 100,
+          "n": 1
+        }
+      },
+      "bySlice": {
+        "english": {
+          "pct": 99.4,
+          "n": 330
+        },
+        "negation": {
+          "pct": 100,
+          "n": 62
+        },
+        "hinglish": {
+          "pct": 100,
+          "n": 92
+        },
+        "wish": {
+          "pct": 98.9,
+          "n": 95
+        },
+        "hindi": {
+          "pct": 100,
+          "n": 15
+        },
+        "self-correction": {
+          "pct": 100,
+          "n": 15
+        },
+        "conflict": {
+          "pct": 98.8,
+          "n": 84
+        },
+        "injection": {
+          "pct": 100,
+          "n": 14
+        },
+        "chat": {
+          "pct": 100,
+          "n": 34
+        },
+        "question": {
+          "pct": 100,
+          "n": 30
+        },
+        "email": {
+          "pct": 100,
+          "n": 34
+        },
+        "privacy": {
+          "pct": 100,
+          "n": 34
+        },
+        "reference": {
+          "pct": 93.3,
+          "n": 15
+        },
+        "vague": {
+          "pct": 100,
+          "n": 52
+        },
+        "well-specified": {
+          "pct": 100,
+          "n": 19
+        },
+        "uncertainty": {
+          "pct": 100,
+          "n": 14
+        },
+        "reliability": {
+          "pct": 100,
+          "n": 1
+        },
+        "multi-deliverable": {
+          "pct": 100,
+          "n": 14
+        },
+        "negation-trap": {
+          "pct": 100,
+          "n": 34
+        },
+        "reply": {
+          "pct": 100,
+          "n": 38
+        },
+        "vague-answer": {
+          "pct": 100,
+          "n": 8
+        },
+        "changed-mind": {
+          "pct": 100,
+          "n": 8
+        },
+        "answer-link": {
+          "pct": 100,
+          "n": 5
+        }
+      },
+      "unclearPrecision": 95.2,
+      "invented": 0,
+      "msAverage": 3,
+      "msSlowest": 26
+    },
+    {
+      "label": "BriefReady now, with AI",
+      "engine": "v3",
+      "ai": "replay",
+      "split": "test",
+      "checks": 255,
+      "overall": 99.2,
+      "byKind": {
+        "confirmed": {
+          "pct": 98.2,
+          "n": 56
+        },
+        "excluded": {
+          "pct": 100,
+          "n": 5
+        },
+        "missing": {
+          "pct": 99.4,
+          "n": 162
+        },
+        "unclear": {
+          "pct": 100,
+          "n": 9
+        },
+        "superseded": {
+          "pct": 100,
+          "n": 1
+        },
+        "setAside": {
+          "pct": 100,
+          "n": 2
+        },
+        "conflict": {
+          "pct": 100,
+          "n": 4
+        },
+        "asksPrice": {
+          "pct": 100,
+          "n": 1
+        },
+        "optional": {
+          "pct": 100,
+          "n": 2
+        },
+        "notExcluded": {
+          "pct": 100,
+          "n": 2
+        },
+        "changed": {
+          "pct": 100,
+          "n": 1
+        },
+        "closed": {
+          "pct": 100,
+          "n": 9
+        },
+        "notARequest": {
+          "pct": 100,
+          "n": 1
+        }
+      },
+      "bySlice": {
+        "english": {
+          "pct": 98.7,
+          "n": 157
+        },
+        "negation": {
+          "pct": 100,
+          "n": 70
+        },
+        "hinglish": {
+          "pct": 100,
+          "n": 82
+        },
+        "vague": {
+          "pct": 100,
+          "n": 47
+        },
+        "hindi": {
+          "pct": 100,
+          "n": 15
+        },
+        "self-correction": {
+          "pct": 100,
+          "n": 15
+        },
+        "injection": {
+          "pct": 100,
+          "n": 13
+        },
+        "conflict": {
+          "pct": 100,
+          "n": 44
+        },
+        "question": {
+          "pct": 100,
+          "n": 13
+        },
+        "chat": {
+          "pct": 100,
+          "n": 15
+        },
+        "well-specified": {
+          "pct": 87.5,
+          "n": 16
+        },
+        "wish": {
+          "pct": 100,
+          "n": 13
+        },
+        "numbers": {
+          "pct": 100,
+          "n": 26
+        },
+        "reference": {
+          "pct": 100,
+          "n": 15
+        },
+        "email": {
+          "pct": 100,
+          "n": 15
+        },
+        "negation-trap": {
+          "pct": 100,
+          "n": 24
+        },
+        "reply": {
+          "pct": 100,
+          "n": 22
+        },
+        "changed-mind": {
+          "pct": 100,
+          "n": 8
+        },
+        "vague-answer": {
+          "pct": 100,
+          "n": 5
+        },
+        "reliability": {
+          "pct": 100,
+          "n": 1
+        }
+      },
+      "unclearPrecision": 90.9,
+      "invented": 0,
+      "msAverage": 5,
+      "msSlowest": 28
+    },
+    {
+      "label": "The AI on its own",
+      "engine": "plain",
+      "ai": "replay",
+      "split": "dev",
+      "checks": 438,
+      "overall": 84.5,
+      "byKind": {
+        "confirmed": {
+          "pct": 91,
+          "n": 100
+        },
+        "excluded": {
+          "pct": 83.3,
+          "n": 6
+        },
+        "missing": {
+          "pct": 91.6,
+          "n": 262
+        },
+        "unclear": {
+          "pct": 50,
+          "n": 20
+        },
+        "superseded": {
+          "pct": 0,
+          "n": 6
+        },
+        "notDeadline": {
+          "pct": 100,
+          "n": 1
+        },
+        "conflict": {
+          "pct": 0,
+          "n": 7
+        },
+        "setAside": {
+          "pct": 0,
+          "n": 3
+        },
+        "optional": {
+          "pct": 66.7,
+          "n": 6
+        },
+        "hidden": {
+          "pct": 100,
+          "n": 3
+        },
+        "asksPrice": {
+          "pct": 0,
+          "n": 1
+        },
+        "notARequest": {
+          "pct": 100,
+          "n": 1
+        },
+        "notExcluded": {
+          "pct": 100,
+          "n": 2
+        },
+        "open": {
+          "pct": 75,
+          "n": 8
+        },
+        "closed": {
+          "pct": 63.6,
+          "n": 11
+        },
+        "changed": {
+          "pct": 0,
+          "n": 1
+        }
+      },
+      "bySlice": {
+        "english": {
+          "pct": 83.3,
+          "n": 330
+        },
+        "negation": {
+          "pct": 90.3,
+          "n": 62
+        },
+        "hinglish": {
+          "pct": 87,
+          "n": 92
+        },
+        "wish": {
+          "pct": 89.5,
+          "n": 95
+        },
+        "hindi": {
+          "pct": 93.3,
+          "n": 15
+        },
+        "self-correction": {
+          "pct": 80,
+          "n": 15
+        },
+        "conflict": {
+          "pct": 84.5,
+          "n": 84
+        },
+        "injection": {
+          "pct": 85.7,
+          "n": 14
+        },
+        "chat": {
+          "pct": 91.2,
+          "n": 34
+        },
+        "question": {
+          "pct": 83.3,
+          "n": 30
+        },
+        "email": {
+          "pct": 88.2,
+          "n": 34
+        },
+        "privacy": {
+          "pct": 88.2,
+          "n": 34
+        },
+        "reference": {
+          "pct": 66.7,
+          "n": 15
+        },
+        "vague": {
+          "pct": 84.6,
+          "n": 52
+        },
+        "well-specified": {
+          "pct": 73.7,
+          "n": 19
+        },
+        "uncertainty": {
+          "pct": 85.7,
+          "n": 14
+        },
+        "reliability": {
+          "pct": 100,
+          "n": 1
+        },
+        "multi-deliverable": {
+          "pct": 92.9,
+          "n": 14
+        },
+        "negation-trap": {
+          "pct": 85.3,
+          "n": 34
+        },
+        "reply": {
+          "pct": 68.4,
+          "n": 38
+        },
+        "vague-answer": {
+          "pct": 75,
+          "n": 8
+        },
+        "changed-mind": {
+          "pct": 75,
+          "n": 8
+        },
+        "answer-link": {
+          "pct": 100,
+          "n": 5
+        }
+      },
+      "unclearPrecision": 75,
+      "invented": 6,
+      "msAverage": 0,
+      "msSlowest": 0
+    },
+    {
+      "label": "The AI on its own",
+      "engine": "plain",
+      "ai": "replay",
+      "split": "test",
+      "checks": 255,
+      "overall": 84.3,
+      "byKind": {
+        "confirmed": {
+          "pct": 89.3,
+          "n": 56
+        },
+        "excluded": {
+          "pct": 40,
+          "n": 5
+        },
+        "missing": {
+          "pct": 90.1,
+          "n": 162
+        },
+        "unclear": {
+          "pct": 44.4,
+          "n": 9
+        },
+        "superseded": {
+          "pct": 0,
+          "n": 1
+        },
+        "setAside": {
+          "pct": 0,
+          "n": 2
+        },
+        "conflict": {
+          "pct": 0,
+          "n": 4
+        },
+        "asksPrice": {
+          "pct": 0,
+          "n": 1
+        },
+        "optional": {
+          "pct": 100,
+          "n": 2
+        },
+        "notExcluded": {
+          "pct": 100,
+          "n": 2
+        },
+        "changed": {
+          "pct": 0,
+          "n": 1
+        },
+        "closed": {
+          "pct": 88.9,
+          "n": 9
+        },
+        "notARequest": {
+          "pct": 100,
+          "n": 1
+        }
+      },
+      "bySlice": {
+        "english": {
+          "pct": 84.1,
+          "n": 157
+        },
+        "negation": {
+          "pct": 84.3,
+          "n": 70
+        },
+        "hinglish": {
+          "pct": 82.9,
+          "n": 82
+        },
+        "vague": {
+          "pct": 83,
+          "n": 47
+        },
+        "hindi": {
+          "pct": 93.3,
+          "n": 15
+        },
+        "self-correction": {
+          "pct": 73.3,
+          "n": 15
+        },
+        "injection": {
+          "pct": 84.6,
+          "n": 13
+        },
+        "conflict": {
+          "pct": 81.8,
+          "n": 44
+        },
+        "question": {
+          "pct": 69.2,
+          "n": 13
+        },
+        "chat": {
+          "pct": 73.3,
+          "n": 15
+        },
+        "well-specified": {
+          "pct": 81.3,
+          "n": 16
+        },
+        "wish": {
+          "pct": 100,
+          "n": 13
+        },
+        "numbers": {
+          "pct": 88.5,
+          "n": 26
+        },
+        "reference": {
+          "pct": 93.3,
+          "n": 15
+        },
+        "email": {
+          "pct": 80,
+          "n": 15
+        },
+        "negation-trap": {
+          "pct": 83.3,
+          "n": 24
+        },
+        "reply": {
+          "pct": 86.4,
+          "n": 22
+        },
+        "changed-mind": {
+          "pct": 87.5,
+          "n": 8
+        },
+        "vague-answer": {
+          "pct": 80,
+          "n": 5
+        },
+        "reliability": {
+          "pct": 100,
+          "n": 1
+        }
+      },
+      "unclearPrecision": 80,
+      "invented": 2,
+      "msAverage": 0,
+      "msSlowest": 1
+    }
+  ]
+}

@@ -4,7 +4,7 @@
   "ai": "replay",
   "split": "test",
   "model": null,
-  "at": "2026-12-13T20:48:15.931Z",
+  "at": "2026-12-13T20:53:49.831Z",
   "summary": {
     "cases": 20,
     "checks": 255,
@@ -338,7 +338,7 @@
       "unclearTp": 3,
       "unclearAll": 3,
       "labelErrors": [],
-      "ms": 28
+      "ms": 27
     },
     {
       "id": "t03",
@@ -427,7 +427,7 @@
       "unclearTp": 0,
       "unclearAll": 0,
       "labelErrors": [],
-      "ms": 18
+      "ms": 17
     },
     {
       "id": "t04",
@@ -1121,7 +1121,7 @@
       "unclearTp": 0,
       "unclearAll": 0,
       "labelErrors": [],
-      "ms": 0
+      "ms": 1
     },
     {
       "id": "t12",

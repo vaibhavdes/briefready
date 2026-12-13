@@ -1,0 +1,20 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      # Scores every labelled case with the recorded AI answers (no key needed)
+      # and fails if a quote is invented or the locked test set was edited.
+      - run: npm run eval:check
+      - run: npm run eval:stress
+      - run: npm run build

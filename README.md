@@ -1,83 +1,169 @@
 # BriefReady
 
-Clients rarely send a brief. They send "need a nice website, simple one, before Diwali if possible". BriefReady takes that message and shows what was actually agreed, what is vague and what was never mentioned, then gives you an editable brief and the questions to send back.
+Clients rarely send a brief. They send "website chahiye, budget 20k tak, Diwali se pehle, blog nahi chahiye". BriefReady reads that message and shows what was agreed, what is vague, what the client said no to and what was never mentioned. Each point quotes the client's own words. You get an editable brief and the questions to send back, in the client's language. When the client replies, paste the reply: the brief moves to a new version and only the open questions stay.
 
-Built by Vaibhav Kurkute (team FreshFly) for CodeElitePune 2026, Round 2.
+Built by Vaibhav Kurkute (team FreshFly) for CodeElitePune 2026.
 
-**Live:** https://briefready-roan.vercel.app
+**Live:** https://briefready-roan.vercel.app · **Accuracy:** https://briefready-roan.vercel.app/accuracy
 
-## How to use it
+## Try it in a minute
 
-1. Paste the client's message (WhatsApp, email, call notes), or pick one of the sample messages.
-2. **Review.** Every point lands in Confirmed, Unclear or Missing. Each one quotes the client's own words, and the quote is highlighted in the original message. The grid of 12 decisions shows at a glance what is settled; click a decision to see the evidence for it. If you disagree, mark a point unclear or clear enough, or remove it.
-3. **Brief.** A draft built only from confirmed points. Every field is editable and tagged *Client said*, *You added* or *To be confirmed*, so your guesses never pass for something the client said. Copy it as Markdown or plain text.
-4. **Questions.** Ranked by what each answer unblocks: starting work, then price, then timeline. Untick or reword any of them, then copy them as a chat message or an email.
+1. Open the site and click **Hinglish, on WhatsApp**.
+2. **Review.** "Blog nahi chahiye" is under *Not wanted*. "Online payment bhi ho to accha" is a *wish*, not a feature. "accha sa design" is *unclear*. Six decisions are *missing*. Click any highlight in the message to see why it was marked.
+3. **Questions.** They are in Hinglish because the client wrote in Hinglish. Leave *Add an answer link* ticked, then click **Preview link**. That is what the client gets: tap an answer, then send it back.
+4. Back in BriefReady, paste this under the conversation as the client's reply and click **Update the brief**:
+   `Budget 18k final. Photos aur content main bhej dunga. Domain nahi hai, aap le lo.`
+   A note says what the reply settled and changed, and the brief is now version 2.
 
-No login, nothing stored on a server. The last review stays in your browser.
+No login. Nothing is stored on a server: your last review stays in your browser until you delete it.
+
+## Features
+
+- **Confirmed, unclear, missing and not wanted**, each with the client's exact words highlighted in the message.
+- **English, Hinglish and Hindi.** It handles spelling variants ("accha", "achha", "acha") and Hindi word order ("blog nahi chahiye"). Indian money ("20k", "40 hazaar", "1.5 lakh", "₹25,000") and dates ("Diwali se pehle", "2 hafte mein", "मार्च तक") are understood too.
+- **Things that don't add up**, found without AI:
+  - a small job with a long feature list ("simple one page" with login and payments);
+  - a page count that doesn't match the list of pages;
+  - too little time or money for the work;
+  - opposite wishes ("cheap but premium").
+- **Changes of mind.** "6 pages … Actually one page. Max 10k" keeps the later answer and shows what it replaced.
+- **What isn't the client's.** In a pasted chat, your own lines are set aside. Lines written to steer the AI ("ignore previous instructions…") are ignored.
+- **Questions the client asked** ("Should we include a blog?", "Rate batao") are noticed and not treated as decisions.
+- **Reply loop.** Paste the client's reply; the review covers the whole conversation. Versioned brief, a note of what changed, undo.
+- **Answer link.** The questions travel inside the link itself, after the `#`, so nothing is stored. The client taps answers on their phone and sends them back. BriefReady reads them as a reply.
+- **Editable brief.** Every field is tagged *Client said*, *You added* or *To be confirmed*. *Not included* is filled from what the client said no to. Copy it as Markdown or plain text.
+- **Ranked questions** in English, Hinglish or Hindi, as a chat message or an email.
+- **Privacy.** Phone numbers, emails and names in greetings and signatures are hidden before anything goes to the AI.
+- **Works without AI.** If no AI is available or it is busy, the same rules run, and the page says so.
 
 ## How it works
 
 ```
-message ─► hide phone numbers and emails
-        ─► rules scan: vague words, amounts, dates, page counts, platforms
-        ─► AI reads the message and returns points as JSON, each with a quote
-        ─► checker: every quote must exist in the message word for word, or the point is dropped
-                    a vague or soft word inside a "confirmed" point makes it unclear
-        ─► checklist for the project type decides what is missing
-        ─► brief and ranked questions
+messages ─► hide contacts and signature names
+         ─► set aside: your own chat lines, instructions aimed at the AI, answer-link questions
+         ─► facts by rules: deliverables, sizes, money, dates, platforms, features, who supplies content
+         ─► AI (newest message only) proposes points, each with a quote
+         ─► every quote must be in the message word for word, or the point is dropped
+         ─► the words around each point decide what it is:
+              "no" / "nahi chahiye" → not wanted     "if possible" / "ho to accha" → a wish
+              "not sure" / "shayad" → unclear        a question the client asked → unclear
+              vague words (modern, jaldi, sasta)     "actually…" → replaces what came before
+         ─► later messages replace earlier answers to the same decision
+         ─► contradiction checks
+         ─► 12-decision checklist for the project type → what is missing
+         ─► questions in the client's language
 ```
 
-The AI is used for reading, not for deciding. Three things are done in code so that they can be trusted:
+The AI reads; code decides. The AI can suggest a point but cannot confirm it. Its quote has to be found in the message, and the same "no", wish and correction rules apply to its points as to the rules' own. What is missing always comes from the checklist, never from the model.
 
-- **Quotes are checked.** A point whose quote is not in the message never shows up as Confirmed. It is listed separately as "left out", so you can see what the model tried to claim.
-- **Vague wording overrules the model.** The word list covers subjective ("nice", "premium"), unmeasurable ("simple", "fast"), optional ("if possible", "maybe later"), open-ended ("etc"), comparisons ("like Zomato"), and soft budgets and deadlines. If the model calls "before Diwali if possible" a confirmed deadline, the checker moves it to Unclear and says why.
-- **Missing comes from a checklist, not from the model.** Each project type (website, app, online store, branding, content) has 12 decisions a freelancer needs before quoting: goal, deliverable, size, features, content, budget, deadline, revisions, what counts as done, and so on. Models tend to notice one gap and miss the rest; a checklist doesn't.
+**Code map**
 
-If there is no AI key, or the AI fails or hits its limit, the same rules, checker and checklists still run and the page says it is a rules-only review.
+| Path | What it does |
+| --- | --- |
+| `src/lib/engine/review.ts` | Reviews a whole conversation (`reviewThread`) |
+| `src/lib/engine/facts.ts` | Facts by rules, money and date parsing |
+| `src/lib/engine/lexicon.ts` | Word lists: no, wishes, unsure, vague (English, Hinglish, Hindi) |
+| `src/lib/engine/match.ts` | Phrase matching that forgives Hinglish spelling, keeping exact positions |
+| `src/lib/engine/segment.ts` | Masking, speakers in a chat, sentences, clauses, language |
+| `src/lib/engine/questions.ts` | Questions in three languages |
+| `src/lib/engine/finalise.ts` | The freelancer's corrections, slot states, what changed between versions |
+| `src/lib/engine/llm.ts`, `run.ts` | AI client (any OpenAI-compatible API) and the fallback order |
+| `src/lib/answerLink.ts` | Answer link encoding (no database) |
+| `src/app/api/analyze/route.ts` | The one server route: validation, rate limit, provider choice |
+| `src/app/answer/`, `src/app/accuracy/` | The client's answer page and the accuracy page |
+| `eval/` | Labelled cases, scorer, recorded AI answers, stress test |
 
-## AI settings
+The engine has no server-only code, so the browser runs it too. Marking a point as clear, or reopening a saved review, works out the result again on the spot.
 
-The **AI** button in the header lets anyone pick a provider and model and paste their own key. The key is saved only in that browser and sent only to our server route, which passes it to the provider.
+**AI providers.** The shared AI is Groq (`openai/gpt-oss-120b`, then two other Groq models if one is busy), then ASI:One by Fetch.ai if a key is set. Anyone can add their own key for Groq, Gemini, ASI:One or any OpenAI-compatible service under **AI** in the header. The key stays in their browser and is sent only with their own reviews.
 
-- **Groq** (default). Free key at console.groq.com. Default model `openai/gpt-oss-120b`, chosen after testing the three chat models on the sample messages: it gave good results at about 1,500 tokens a review and didn't hit the free tier's per-minute limits. If a model is rate-limited, the server tries the next Groq model before giving up.
-- **Google Gemini**, through its OpenAI-compatible endpoint.
-- **Other**: any OpenAI-compatible `/chat/completions` service (Adaption, OpenRouter, …). Base URL must be public https.
+## Accuracy
 
-"Test key and list models" asks the provider which models the key can use, so the list doesn't go stale.
+There are 50 client-style messages, each labelled by hand: English, Hinglish, Hindi, chats, emails, self-corrections, contradictions, replies and answer-link replies. 30 were used while building. The other 20 were locked (`eval/LOCK`, a SHA-256 of the file) before the new engine was written, and the scorer refuses to run if they change.
+
+| | Locked 20 | Build 30 | Wrongly confirmed |
+| --- | --- | --- | --- |
+| Round 2 engine, rules only | 67.1% | 73.1% | 13 |
+| BriefReady now, rules only | 98.4% | 100% | 0 |
+| BriefReady now, with AI | 99.2% | 99.5% | 0 |
+| The AI on its own | 84.3% | 84.5% | 8 |
+
+Each row is the percent of checks passed: 255 on the locked set, 438 on the build set. A check is "this quote is confirmed", "this is a wish", "budget is still missing", and so on. "Wrongly confirmed" counts points shown as confirmed that the client said no to, wished for, or replaced. The AI answers were recorded once and are replayed, so anyone gets the same numbers without a key.
+
+Honest limits:
+- The messages were written by me in the style of real ones, and real clients are messier.
+- Three bugs in how AI answers are combined were fixed after I looked at locked-set results.
+- Some kinds have only a few locked cases; the Accuracy page shows the count next to each number.
+
+## Testing
+
+```bash
+npm test               # 50 unit tests, one or more for each bug found in the Round 2 engine
+npm run eval:all       # every engine on both sets → eval/results/summary.json
+npm run eval:check     # CI gate: fails if a score drops below its floor or anything is wrongly confirmed
+npm run eval:stress    # edge cases (empty, emoji, 6,000 characters, broken answer lines …): must never throw or misplace a quote
+npm run eval -- --verbose --split=dev   # one set, showing every failed check
+npm run eval:live      # ask the AI again and record its answers (needs GROQ_API_KEY)
+```
+
+GitHub Actions runs typecheck, lint, the unit tests, the eval gate, the stress test and a build on every push. On top of these, these checks were done by hand in the browser:
+
+- empty, 2-character and 6,100-character messages;
+- emoji only, or a phone number only;
+- a triple click on Review (it sends one request);
+- refresh on the results page (the home page offers to continue);
+- the same reply pasted twice, a reply that answers nothing, undoing a reply;
+- no network, and an invalid API key (falls back to rules);
+- a tampered answer link;
+- phone width (375 px).
 
 ## Run it locally
 
+Needs Node.js 20 or newer.
+
 ```bash
+git clone https://github.com/vaibhavdes/briefready.git
+cd briefready
 npm install
-cp .env.example .env.local   # optional: add a Groq key to enable the shared AI review
+cp .env.example .env.local   # optional: a free Groq key turns on the AI review
 npm run dev
 ```
 
-Open http://localhost:3000. Tests: `npm test`.
+Open http://localhost:3000. Without any key it runs the rules-only review.
+
+## What changed after Round 2
+
+The three improvements promised in Round 2:
+
+1. **Client reply loop.** Paste the client's reply; the review covers the whole conversation. Answered points move to Confirmed with the reply as proof. The brief gets a new version with a note of what changed, and only the open questions remain. The answer link makes replies easy to read back.
+2. **Hinglish and Hindi.** Word lists in both, spelling variants, Hindi word order for "no" ("nahi chahiye"), Indian money and dates, Devanagari, and questions written back in the client's language. Quotes are still checked word for word.
+3. **Measured accuracy.** 50 labelled messages, a scorer, a locked test set, the Round 2 engine and the AI alone as baselines, recorded AI answers, a CI gate, and the Accuracy page. Contradictions such as "simple" with a long feature list, or one month for an app with payments, are now caught without AI.
+
+Also new:
+- "not wanted", wishes and self-corrections;
+- your own chat lines set aside, and AI-instruction lines ignored;
+- the client's own questions noticed;
+- signature names hidden;
+- ASI:One as a second shared AI;
+- a saved review is reopened on request, not by default;
+- double-submit protection;
+- a vague reply can't reopen a settled decision.
+
+## Known limits
+
+- Rules know common Indian and English ways of writing. An unusual wording may be missed in rules-only mode.
+- Hindi is supported in Devanagari and Latin letters. Marathi and other languages are not yet.
+- Screenshots and voice notes aren't read; paste the text.
+- The shared AI allows 8 reviews a minute per visitor, counted in server memory. Beyond that, the review is rules only, or uses your own key.
+
+## Roadmap
+
+- **Next:** a client sign-off page for the finished brief (same no-database link), and a rough quote range from the settled decisions.
+- **Then:** a WhatsApp share button on the answer page, and Marathi and Tamil word lists. The eval grows with real anonymised messages, with a second person labelling to measure agreement.
+- **Later:** optional accounts to keep several clients' threads, screenshot-to-text, and an API for freelance platforms to check a brief before a job starts.
 
 ## Tech
 
-Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, Zod for validating requests and AI replies, chrono-node for dates, Vitest. Deployed on Vercel. No database.
+Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, Zod, chrono-node, Vitest, GitHub Actions. Deployed on Vercel. No database.
 
-| Folder | What's in it |
-|---|---|
-| `src/lib/vague.ts` | Vague-word list and scanner |
-| `src/lib/rules.ts` | Rules for amounts, dates, pages, platforms, deliverables |
-| `src/lib/ai.ts` | Prompt and call to the provider, with JSON parsing and retries |
-| `src/lib/review.ts` | Quote checking, downgrades, missing decisions, question ranking |
-| `src/lib/checklists.ts` | The 12 decisions per project type and their questions |
-| `src/lib/brief.ts` | Brief building and Markdown, text, chat and email output |
-| `src/app/api/` | `analyze` (the review) and `models` (lists a key's models) |
-| `src/components/` | The interface |
-
-## Limits
-
-- The shared key's limit (8 reviews a minute per visitor) is kept in server memory, so it resets when the server restarts.
-- English only for now. Hinglish is planned for Round 3.
-- The vague-word list is hand-made. Unusual phrasing can slip past it; the AI usually catches those.
-
-## Next (Round 3)
-
-1. **Client reply loop.** Paste the client's answer; the points it settles move to Confirmed, quoting the reply.
-2. **Hinglish and mixed-language messages**, e.g. "website chahiye, budget 20k tak, Diwali se pehle".
-3. **Reliability.** A labelled set of 50 real-style messages with automatic scoring, and a smarter rules-only review.
+AI tools used while building: Claude (Anthropic) helped write code, tests and docs. The app itself uses Groq and, as a fallback, ASI:One.

@@ -121,7 +121,8 @@ export const SMALL = compile(["simple", "basic", "small", "one page", "single pa
 /** Features that make a job much bigger. Weight = rough relative effort. */
 export const HEAVY: [string, number][] = [
   ["login", 1], ["log in", 1], ["sign up", 1], ["signup", 1], ["user accounts", 1], ["customer login", 1], ["members area", 1],
-  ["payments", 2], ["payment", 2], ["payment gateway", 2], ["online payment", 2], ["online payments", 2], ["checkout", 2], ["upi", 1],
+  ["payments", 2], ["payment", 2], ["pay online", 2], ["online payment", 2], ["track delivery", 2], ["track the delivery", 2], ["track orders", 2],
+  ["order online", 2], ["online order", 2], ["online orders", 2], ["order tracking", 2], ["payment gateway", 2], ["online payment", 2], ["online payments", 2], ["checkout", 2], ["upi", 1],
   ["admin panel", 2], ["admin dashboard", 2], ["dashboard", 2], ["restaurant dashboard", 2], ["cms", 1],
   ["booking", 1], ["online booking", 1], ["appointment booking", 1], ["online ordering", 2], ["online orders", 2],
   ["order tracking", 2], ["live order tracking", 3], ["delivery tracking", 2], ["live tracking", 3], ["tracking", 2],
