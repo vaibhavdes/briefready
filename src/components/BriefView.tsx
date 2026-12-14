@@ -3,25 +3,32 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { TBC, type Source } from "@/lib/brief";
-import { decodeBriefLink, type BriefPayload } from "@/lib/briefLink";
+import { agreementText, briefCode, readBriefLink, type BriefPayload } from "@/lib/briefLink";
+import { useCopy } from "./useCopy";
 
 const TAG: Record<Source, { text: string; cls: string }> = {
-  client: { text: "Client said", cls: "bg-teal-soft text-teal-dark" },
+  client: { text: "You said", cls: "bg-teal-soft text-teal-dark" },
   you: { text: "Added by the freelancer", cls: "bg-indigo-soft text-indigo" },
-  tbc: { text: "Needs the client's answer", cls: "state-missing" },
+  tbc: { text: "Needs your answer", cls: "state-missing" },
 };
 
 export default function BriefView() {
   const [p, setP] = useState<BriefPayload | null | undefined>(undefined);
+  const [code, setCode] = useState("");
+  const { copied, copy } = useCopy();
 
   useEffect(() => {
-    const read = () => setP(decodeBriefLink(window.location.hash));
+    const read = () =>
+      readBriefLink(window.location.hash).then(async (x) => {
+        setP(x);
+        setCode(x ? await briefCode(x) : "");
+      });
     read();
     window.addEventListener("hashchange", read);
     return () => window.removeEventListener("hashchange", read);
   }, []);
 
-  if (p === undefined) return null;
+  if (p === undefined) return <main className="mx-auto max-w-2xl px-5 pt-16 text-muted">Opening the brief…</main>;
   if (p === null) {
     return (
       <main className="mx-auto max-w-xl px-5 py-16">
@@ -32,12 +39,26 @@ export default function BriefView() {
   }
 
   const open = p.f.filter(([, value]) => value === TBC).length;
+  const agree = agreementText(p, code);
+
+  async function sendAgreement() {
+    if (navigator.share) {
+      try {
+        await navigator.share({ text: agree });
+        return;
+      } catch {
+        // Cancelled or not allowed: fall back to copying.
+      }
+    }
+    copy("agree", agree);
+  }
 
   return (
     <main className="mx-auto max-w-2xl px-5 pb-20 pt-10 print:max-w-none print:px-0 print:pt-0">
       <p className="text-sm text-muted">
         Version {p.n}
-        {open > 0 ? ` · ${open} ${open === 1 ? "point still needs" : "points still need"} the client's answer` : " · every point is settled"}
+        {code && <span className="hidden print:inline"> · check code {code}</span>}
+        {open > 0 ? `. ${open} ${open === 1 ? "point still needs" : "points still need"} your answer.` : ". Every point is settled."}
       </p>
       <h1 className="mt-1 font-serif text-3xl leading-tight">{p.t}</h1>
 
@@ -70,8 +91,30 @@ export default function BriefView() {
         ))}
       </ul>
 
-      <div className="mt-10 flex flex-wrap items-center gap-3 print:hidden">
-        <button type="button" onClick={() => window.print()} className="rounded bg-teal px-4 py-2 text-white hover:bg-teal-dark">
+      <section aria-labelledby="h-agree" className="mt-10 rounded-2xl bg-white px-5 py-4 print:hidden">
+        <h2 id="h-agree" className="font-semibold">
+          Is this what you want?
+        </h2>
+        <p className="mt-1 text-sm text-muted">
+          {open > 0
+            ? "Some points still need your answer. You can agree to the rest now."
+            : "If everything above is right, let them know."}
+        </p>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <button type="button" disabled={!code} onClick={sendAgreement} className="rounded bg-teal px-4 py-2 text-white hover:bg-teal-dark disabled:opacity-60">
+            {copied === "agree" ? "Copied. Paste it into your chat." : "I agree, send it back"}
+          </button>
+          {code && (
+            <a href={`https://wa.me/?text=${encodeURIComponent(agree)}`} target="_blank" rel="noreferrer" className="rounded border border-line px-4 py-2 hover:border-ink">
+              Send on WhatsApp
+            </a>
+          )}
+        </div>
+        {code && <p className="mt-2 text-xs text-muted">Check code for this version: {code}</p>}
+      </section>
+
+      <div className="mt-6 flex flex-wrap items-center gap-3 print:hidden">
+        <button type="button" onClick={() => window.print()} className="rounded border border-line bg-white px-4 py-2 hover:border-ink">
           Print or save as PDF
         </button>
         <p className="text-sm text-muted">
@@ -79,7 +122,7 @@ export default function BriefView() {
           <Link href="/" className="underline underline-offset-2 hover:text-ink">
             BriefReady
           </Link>
-          . This brief lives only in the link; nothing is stored on a server.
+
         </p>
       </div>
     </main>

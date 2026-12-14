@@ -19,11 +19,11 @@ export type RunResult = {
 };
 
 const NOTICE: Record<AiError["kind"], string> = {
-  auth: "The API key was rejected, so this review used rules only. Check the key in AI settings.",
-  rate: "The AI is busy right now, so this review used rules only. Try again in a minute, or add your own free key in AI settings.",
-  model: "The chosen model didn't answer properly, so this review used rules only. Try another model in AI settings.",
-  network: "The AI service didn't answer in time, so this review used rules only.",
-  format: "The AI's answer couldn't be read, so this review used rules only. Running it again usually works.",
+  auth: "The API key was rejected, so this review was done without it. Check the key in AI settings.",
+  rate: "The AI is busy right now, so this review was done without it. Try again in a minute.",
+  model: "The chosen model didn't answer properly, so this review was done without it. Try another model in AI settings.",
+  network: "The AI service didn't answer in time, so this review was done without it.",
+  format: "The AI's answer couldn't be read, so this review was done without it. Running it again usually works.",
 };
 
 // The same message reviewed again (a repeat click, a sample, a re-run after a refresh) reuses
@@ -49,7 +49,7 @@ export async function runReview(opts: {
 
   let mode: RunResult["mode"] = "rules";
   let model: string | undefined;
-  let notice: string | undefined = opts.targets.length ? undefined : "No AI is set up, so this review used rules only. It still checks every quote, vague word and missing decision.";
+  let notice: string | undefined = opts.targets.length ? undefined : "No AI is set up, so this review was done without it. It still checks every quote, vague word and missing decision.";
   const projectType = opts.projectType;
 
   const text = mask(opts.messages[last].text).text;

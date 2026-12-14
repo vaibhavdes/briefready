@@ -64,7 +64,6 @@ export default function DecisionBoard({
           );
         })}
       </div>
-      <p className="mt-2 text-xs text-muted">Click a decision to see the evidence for it.</p>
     </div>
   );
 }

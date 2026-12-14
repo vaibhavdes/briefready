@@ -146,11 +146,61 @@ function short(q: string) {
 
 const RANK: Record<Group, number> = { start: 0, price: 1, timeline: 2, later: 3 };
 
-export function priceFirst(lang: Lang) {
-  return PRICE_FIRST[lang];
-}
+// Follow-ups an experienced freelancer asks once a heavy feature is agreed, because each answer
+// changes the price. Asked only for a confirmed feature, and dropped once any message answers it.
+type FollowUp = { feature: RegExp; answered: RegExp; ask: Record<Lang, T> };
+const FOLLOW_UPS: FollowUp[] = [
+  {
+    feature: /\b(?:online )?payments?\b|\bpay online\b|\bupi\b|\bcheckout\b|payment gateway|पेमेंट|भुगतान/i,
+    answered: /razorpay|paytm|phonepe|cashfree|stripe|instamojo|ccavenue|paypal|gateway (?:fee|charge)|रेज़रपे/i,
+    ask: {
+      en: { text: "For online payments: which payment gateway should I set up, and who pays its fee (about 2% a payment)?", options: ["Razorpay", "Paytm", "You suggest one"] },
+      hinglish: { text: "Online payment ke liye kaunsa payment gateway lagana hai, aur uski fee (har payment pe lagbhag 2%) kaun dega?", options: ["Razorpay", "Paytm", "Aap suggest karo"] },
+      hi: { text: "ऑनलाइन पेमेंट के लिए कौन सा पेमेंट गेटवे लगाना है, और उसकी फ़ीस (हर पेमेंट पर लगभग 2%) कौन देगा?", options: ["Razorpay", "Paytm", "आप बताइए"] },
+    },
+  },
+  {
+    feature: /\blog ?in\b|\bsign ?up\b|\buser accounts?\b|\bmembers? area\b|लॉगिन/i,
+    answered: /\botp\b|google (?:log ?in|sign)|email (?:and|&) password|with (?:email|phone)|roles?\b|admin (?:and|&)/i,
+    ask: {
+      en: { text: "How should people log in (phone OTP, email, Google), and are there different kinds of users, such as admin and customer?", options: ["Phone OTP", "Email", "Google"] },
+      hinglish: { text: "Log in kaise karna hai (phone OTP, email, Google), aur kya alag-alag users honge, jaise admin aur customer?", options: ["Phone OTP", "Email", "Google"] },
+      hi: { text: "लॉग इन कैसे करना है (फ़ोन OTP, ईमेल, Google), और क्या अलग-अलग तरह के यूज़र होंगे, जैसे एडमिन और ग्राहक?", options: ["फ़ोन OTP", "ईमेल", "Google"] },
+    },
+  },
+  {
+    feature: /\bbookings?\b|\bappointments?\b|बुकिंग|अपॉइंटमेंट/i,
+    answered: /\bslots?\b|reminders?|google calendar|calendly/i,
+    ask: {
+      en: { text: "For bookings: who sets the available time slots, and should customers get a reminder?", options: ["WhatsApp reminder", "SMS or email", "No reminder"] },
+      hinglish: { text: "Booking ke liye time slots kaun set karega, aur kya customer ko reminder jaana chahiye?", options: ["WhatsApp reminder", "SMS ya email", "Reminder nahi"] },
+      hi: { text: "बुकिंग के लिए समय के स्लॉट कौन तय करेगा, और क्या ग्राहक को रिमाइंडर जाना चाहिए?", options: ["WhatsApp रिमाइंडर", "SMS या ईमेल", "रिमाइंडर नहीं"] },
+    },
+  },
+  {
+    feature: /\btrack(?:ing)?\b|ट्रैक/i,
+    answered: /live (?:map|location)|\bgps\b|status updates?/i,
+    ask: {
+      en: { text: "For tracking: should it show live location on a map, or just status updates (packed, out for delivery, delivered)?", options: ["Live map", "Status updates only"] },
+      hinglish: { text: "Tracking mein map pe live location chahiye, ya sirf status updates (packed, out for delivery, delivered)?", options: ["Live map", "Sirf status updates"] },
+      hi: { text: "ट्रैकिंग में नक्शे पर लाइव लोकेशन चाहिए, या सिर्फ़ स्टेटस (पैक हुआ, रास्ते में, पहुँच गया)?", options: ["लाइव नक्शा", "सिर्फ़ स्टेटस"] },
+    },
+  },
+  {
+    feature: /\bupload|\bdocuments?\b|अपलोड/i,
+    answered: /\bpdf\b|\bjpe?g\b|\bmb\b|file (?:size|types?)/i,
+    ask: {
+      en: { text: "For uploads: which file types and sizes, and who should be able to see the files?", options: [] },
+      hinglish: { text: "Upload ke liye kaunsi files (PDF, photo) aur kitni size, aur files kaun dekh payega?", options: [] },
+      hi: { text: "अपलोड के लिए कौन सी फ़ाइलें (PDF, फ़ोटो) और कितने साइज़ की, और फ़ाइलें कौन देख पाएगा?", options: [] },
+    },
+  },
+];
 
-export function buildThreadQuestions(r: Pick<ThreadReview, "points" | "conflicts" | "slots" | "projectType" | "asksPrice">, lang: Lang): ThreadQuestion[] {
+export function buildThreadQuestions(
+  r: Pick<ThreadReview, "points" | "conflicts" | "slots" | "projectType" | "asksPrice"> & { messages?: { text: string }[] },
+  lang: Lang,
+): ThreadQuestion[] {
   const defs = checklist(r.projectType);
   const groupOf = (s: SlotId | null): Group => defs.find((d) => d.id === s)?.group ?? "start";
   const tmpl = lang === "hinglish" ? HINGLISH : lang === "hi" ? HINDI : null;
@@ -191,6 +241,14 @@ export function buildThreadQuestions(r: Pick<ThreadReview, "points" | "conflicts
     if (r.slots[d.id] !== "missing" || covered.has(d.id)) continue;
     const t = d.id === "budget" && r.asksPrice ? { ...ask("budget"), text: PRICE_FIRST[lang] } : ask(d.id);
     push(d.id, t, d.group, 1);
+  }
+
+  // The client's own words, minus our follow-up questions echoed back in an answer-link reply.
+  let said = (r.messages ?? []).map((m) => m.text).join("\n");
+  for (const f of FOLLOW_UPS) for (const l of ["en", "hinglish", "hi"] as const) said = said.split(f.ask[l].text).join(" ");
+  for (const f of FOLLOW_UPS) {
+    const agreed = active.some((p) => p.status === "confirmed" && (p.slot === "features" || p.category === "feature") && f.feature.test(p.quote));
+    if (agreed && !f.answered.test(said)) push("features", f.ask[lang], "price", 5);
   }
 
   return out

@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { briefToMarkdown, briefToText, buildBrief, TBC, type Edits, type Source } from "@/lib/brief";
-import { encodeBriefLink } from "@/lib/briefLink";
+import { briefCode, briefPayload, makeBriefLink } from "@/lib/briefLink";
 import type { Final } from "@/lib/engine/finalise";
 import { useCopy } from "./useCopy";
 
@@ -12,8 +12,29 @@ const TAG: Record<Source, { text: string; cls: string }> = {
   tbc: { text: TBC, cls: "state-missing" },
 };
 
-export default function Brief({ review, version, edits, setEdits }: { review: Final; version: number; edits: Edits; setEdits: (e: Edits) => void }) {
+export default function Brief({
+  review,
+  version,
+  edits,
+  setEdits,
+  agreed,
+}: {
+  review: Final;
+  version: number;
+  edits: Edits;
+  setEdits: (e: Edits) => void;
+  agreed: { version: number; code: string } | null;
+}) {
   const brief = buildBrief(review, edits);
+  const [code, setCode] = useState("");
+  const codeKey = JSON.stringify(briefPayload(brief, version));
+  useEffect(() => {
+    let live = true;
+    briefCode(JSON.parse(codeKey)).then((c) => live && setCode(c));
+    return () => {
+      live = false;
+    };
+  }, [codeKey]);
   const { copied, copy } = useCopy();
   const [newRow, setNewRow] = useState("");
 
@@ -21,8 +42,15 @@ export default function Brief({ review, version, edits, setEdits }: { review: Fi
 
   return (
     <div>
+      {agreed && code && (
+        <div role="status" className={`mb-5 rounded-xl px-4 py-3 text-sm ${agreed.code === code ? "bg-teal-soft text-teal-dark" : "bg-amber-soft text-amber-ink"}`}>
+          {agreed.code === code
+            ? `The client agreed to this brief: version ${agreed.version}, check code ${agreed.code}.`
+            : `The client agreed to version ${agreed.version} (code ${agreed.code}), but the brief has changed since. Share the new link so they can agree again.`}
+        </div>
+      )}
       <p className="text-sm text-muted mb-5">
-        Version {version}. Built only from confirmed points; what the client said no to goes under &ldquo;Not included&rdquo;. Click any field to change it. Your changes are tagged so they never pass for something the client said.
+        Version {version}. Click any field to edit it.
       </p>
 
       <input
@@ -120,14 +148,20 @@ export default function Brief({ review, version, edits, setEdits }: { review: Fi
         </button>
         <button
           type="button"
-          onClick={() => copy("link", encodeBriefLink(window.location.origin, brief, version))}
+          onClick={async () => copy("link", await makeBriefLink(window.location.origin, brief, version))}
           className="rounded border border-line bg-white px-4 py-2 hover:border-ink"
         >
           {copied === "link" ? "Link copied" : "Copy a read-only link"}
         </button>
         <button
           type="button"
-          onClick={() => window.open(encodeBriefLink(window.location.origin, brief, version), "_blank", "noopener")}
+          onClick={async () => {
+            // Opened before the link is ready, so pop-up blockers treat it as a click.
+            const w = window.open("about:blank", "_blank");
+            const link = await makeBriefLink(window.location.origin, brief, version);
+            if (w) w.location.href = link;
+            else window.location.href = link;
+          }}
           className="rounded border border-line bg-white px-4 py-2 hover:border-ink"
         >
           Print or save as PDF

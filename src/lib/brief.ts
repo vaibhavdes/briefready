@@ -1,4 +1,5 @@
 import { checklist } from "./checklists";
+import { rupeeValues } from "./engine/facts";
 import type { Final } from "./engine/finalise";
 import type { Lang, Point, ThreadQuestion } from "./engine/types";
 
@@ -30,6 +31,27 @@ export function plain(p: Pick<Point, "text">) {
   return p.text.replace(/^[A-Z][\w ]{1,22}: /, "");
 }
 
+const INR = (n: number) => `₹${Math.round(n).toLocaleString("en-IN")}`;
+const USD = (n: number) => `$${Math.round(n / 85).toLocaleString("en-US")}`;
+
+/** "budget 20k tak" → "Up to ₹20,000"; "website" → "Website". */
+function readable(p: Point) {
+  const t = plain(p);
+  if (p.slot === "budget") {
+    const vals = rupeeValues(p.quote).filter((v) => v >= 100);
+    if (vals.length) {
+      const q = p.quote.toLowerCase();
+      const fmt = /\$|usd|dollar/.test(q) ? USD : INR;
+      if (vals.length > 1 && Math.min(...vals) !== Math.max(...vals)) return `${fmt(Math.min(...vals))} to ${fmt(Math.max(...vals))}`;
+      const v = fmt(vals[0]);
+      if (/\b(tak|max|maximum|under|up ?to|upto|within|below|se kam|not more)\b|तक/.test(q)) return `Up to ${v}`;
+      if (/\b(around|about|approx\w*|lagbhag|roughly|near)\b|~|लगभग/.test(q)) return `About ${v}`;
+      return v;
+    }
+  }
+  return t.charAt(0).toUpperCase() + t.slice(1);
+}
+
 function unique(xs: string[]) {
   const seen = new Set<string>();
   return xs.filter((x) => {
@@ -44,7 +66,8 @@ export function buildBrief(r: Final, edits: Edits) {
   const active = r.points.filter((p) => !p.replacedBy);
   const confirmed = active.filter((p) => p.status === "confirmed");
   const titlePoint = confirmed.find((p) => p.slot === "deliverable");
-  const autoTitle = titlePoint ? `Project brief: ${plain(titlePoint)}` : "Project brief";
+  const what = titlePoint ? plain(titlePoint) : "";
+  const autoTitle = what ? `Project brief: ${what.charAt(0).toUpperCase()}${what.slice(1)}` : "Project brief";
 
   const field = (key: string, label: string, generated: string, quotes: string[], pending: string[]): BriefField => {
     const edited = edits.fields[key];
@@ -62,14 +85,14 @@ export function buildBrief(r: Final, edits: Edits) {
     const mine = active.filter((p) => p.slot === def.id);
     const yes = mine.filter((p) => p.status === "confirmed");
     const pending = mine.filter((p) => p.status === "unclear").map((p) => p.quote);
-    return field(def.id, def.label, yes.length ? unique(yes.map(plain)).join(", ") : TBC, yes.map((p) => p.quote), pending);
+    return field(def.id, def.label, yes.length ? unique(yes.map(readable)).join(", ") : TBC, yes.map((p) => p.quote), pending);
   });
 
   const out = active.filter((p) => p.status === "excluded");
-  fields.push(field("outOfScope", "Not included", out.length ? unique(out.map(plain)).join(", ") : TBC, out.map((p) => p.quote), []));
+  fields.push(field("outOfScope", "Not included", out.length ? unique(out.map(readable)).join(", ") : TBC, out.map((p) => p.quote), []));
   const later = active.filter((p) => p.status === "optional");
   if (later.length || edits.fields.later !== undefined) {
-    fields.push(field("later", "Maybe later (not in this price)", later.length ? unique(later.map(plain)).join(", ") : TBC, later.map((p) => p.quote), []));
+    fields.push(field("later", "Maybe later (not in this price)", later.length ? unique(later.map(readable)).join(", ") : TBC, later.map((p) => p.quote), []));
   }
 
   const rows: Row[] = [
@@ -79,7 +102,7 @@ export function buildBrief(r: Final, edits: Edits) {
       .filter((p, i, all) => all.findIndex((x) => plain(x).toLowerCase() === plain(p).toLowerCase()) === i)
       .map((p) => {
         const id = rowId(p);
-        return { id, text: edits.renamed[id] ?? plain(p), quote: p.quote, source: (edits.renamed[id] && edits.renamed[id] !== plain(p) ? "you" : "client") as Source };
+        return { id, text: edits.renamed[id] ?? readable(p), quote: p.quote, source: (edits.renamed[id] && edits.renamed[id] !== readable(p) ? "you" : "client") as Source };
       }),
     ...edits.added.filter((x) => !edits.removed.includes(x.id)).map((x) => ({ ...x, text: edits.renamed[x.id] ?? x.text })),
   ];

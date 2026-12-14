@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { answersText, decodeAnswerLink, type AnswerPayload } from "@/lib/answerLink";
+import { answersText, readAnswerLink, type AnswerPayload } from "@/lib/answerLink";
 import type { Lang } from "@/lib/engine/types";
 import { useCopy } from "./useCopy";
 
@@ -51,11 +51,11 @@ export default function AnswerForm() {
   const { copied, copy } = useCopy();
 
   useEffect(() => {
-    const read = () => {
-      const x = decodeAnswerLink(window.location.hash);
-      setP(x);
-      setAnswers(x ? x.q.map(() => "") : []);
-    };
+    const read = () =>
+      readAnswerLink(window.location.hash).then((x) => {
+        setP(x);
+        setAnswers(x ? x.q.map(() => "") : []);
+      });
     read();
     window.addEventListener("hashchange", read);
     return () => window.removeEventListener("hashchange", read);

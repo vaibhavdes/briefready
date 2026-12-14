@@ -15,7 +15,7 @@ export const metadata: Metadata = {
     "Paste a client's project request in English, Hinglish or Hindi and see what's confirmed, unclear, missing or not wanted, with an editable brief, questions to send back, and a brief that updates when the client replies.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${newsreader.variable} ${instrument.variable} ${deva.variable} ${devaSans.variable}`}>
       <body className="min-h-screen antialiased">{children}</body>

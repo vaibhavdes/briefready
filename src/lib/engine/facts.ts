@@ -196,19 +196,24 @@ export function findFacts(text: string): Fact[] {
   return out.filter((f) => !(f.slot === "deadline" && /^(?:for\s+)?now$/i.test(f.quote.trim()))).sort((a, b) => a.start - b.start);
 }
 
-/** Rupees from a money quote. Ranges give the upper end. USD at ₹85. */
-export function rupees(q: string): number | null {
+/** Every amount in a money quote, in rupees. USD at ₹85. */
+export function rupeeValues(q: string): number[] {
   const s = q.toLowerCase().replace(/,/g, "");
   const nums = [...s.matchAll(/(\d+(?:\.\d+)?)\s?(k|thousand|hazaar|hazar|hajar|lakhs?|lacs?|crores?|लाख|हज़ार|हजार)?/g)];
-  if (!nums.length) return null;
+  if (!nums.length) return [];
   const lastUnit = nums.map((n) => n[2]).filter(Boolean).at(-1);
   const vals = nums.map((n) => {
     const unit = n[2] ?? lastUnit ?? "";
     const mult = /^k|thousand|haz|haj|हज/.test(unit) ? 1e3 : /^la|लाख/.test(unit) ? 1e5 : /^cr/.test(unit) ? 1e7 : 1;
     return parseFloat(n[1]) * mult;
   });
-  const v = Math.max(...vals);
-  return /\$|usd/.test(s) ? v * 85 : v;
+  return /\$|usd/.test(s) ? vals.map((v) => v * 85) : vals;
+}
+
+/** Rupees from a money quote. Ranges give the upper end. */
+export function rupees(q: string): number | null {
+  const vals = rupeeValues(q);
+  return vals.length ? Math.max(...vals) : null;
 }
 
 const WORDNUM: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, a: 1, an: 1, ek: 1, do: 2, teen: 3, char: 4 };

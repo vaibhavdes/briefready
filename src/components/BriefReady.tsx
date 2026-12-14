@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { buildBrief, NO_EDITS, type Edits } from "@/lib/brief";
+import { briefCode, briefPayload, readAgreement } from "@/lib/briefLink";
 import { PROJECT_TYPES } from "@/lib/checklists";
 import { changes as diff, finalise, pointKey, type Overrides } from "@/lib/engine/finalise";
 import type { RunResult } from "@/lib/engine/run";
@@ -36,11 +37,16 @@ type Saved = {
   history: Snapshot[];
   /** The project type sent with the last review, so a reload reproduces it. */
   sentType: ProjectType | null;
+  /** The client's agreement to one exact version of the brief. */
+  agreed: { version: number; code: string } | null;
 };
 
-const EMPTY: Saved = { v: 3, messages: [], result: null, overrides: {}, dismissed: [], edits: NO_EDITS, qe: NO_QE, lang: null, projectType: null, version: 1, change: null, history: [], sentType: null };
+const EMPTY: Saved = { v: 3, messages: [], result: null, overrides: {}, dismissed: [], edits: NO_EDITS, qe: NO_QE, lang: null, projectType: null, version: 1, change: null, history: [], sentType: null, agreed: null };
 const SESSION_KEY = "briefready:v3";
 const SETTINGS_KEY = "briefready:ai";
+// What is being typed, so a refresh in the middle of a review loses nothing.
+const DRAFT_KEY = "briefready:draft";
+type Draft = { input: string; reply: string };
 const MAX_TEXT = 6000;
 
 function load<T extends object>(key: string, fallback: T, check?: (x: T) => boolean): T {
@@ -77,8 +83,20 @@ export default function BriefReady() {
   });
   const [open, setOpen] = useState(false); // false = home page
   const [hasSaved, setHasSaved] = useState(() => Boolean(s.result));
-  const [input, setInput] = useState("");
-  const [reply, setReply] = useState("");
+  const [draft, setDraft] = useState<Draft>(() => load<Draft>(DRAFT_KEY, { input: "", reply: "" }, (d) => typeof d.input === "string" && typeof d.reply === "string"));
+  const input = draft.input;
+  const reply = draft.reply;
+  const keep = (d: Draft) => {
+    setDraft(d);
+    try {
+      if (d.input || d.reply) localStorage.setItem(DRAFT_KEY, JSON.stringify(d));
+      else localStorage.removeItem(DRAFT_KEY);
+    } catch {
+      // Storage full or blocked: typing still works, it just isn't kept.
+    }
+  };
+  const setInput = (v: string) => keep({ ...draft, input: v });
+  const setReply = (v: string) => keep({ ...draft, reply: v });
   const [chosenType, setChosenType] = useState<ProjectType | "auto">("auto");
   const [step, setStep] = useState<Step>("review");
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -143,7 +161,7 @@ export default function BriefReady() {
       setStep("review");
       setActiveId(null);
       setSlotFilter(null);
-      setReply("");
+      keep({ input: "", reply: "" });
       window.scrollTo({ top: 0 });
     } catch (e) {
       setError(failMessage(e));
@@ -160,6 +178,23 @@ export default function BriefReady() {
     if (t.length < 1) return setError("Paste the client's reply first.");
     if (t.length > MAX_TEXT) return setError(`That reply is ${t.length.toLocaleString()} characters. Paste up to ${MAX_TEXT.toLocaleString()}.`);
     if (s.messages.some((m) => m.text.trim() === t)) return setError("That reply is already in the conversation.");
+    // The client agreeing to the shared brief is a sign-off, not a reply to review.
+    const agreement = readAgreement(t);
+    if (agreement) {
+      const current = await briefCode(briefPayload(buildBrief(final, s.edits), s.version));
+      if (agreement.code !== current) {
+        return setError(
+          agreement.version === s.version
+            ? `The client agreed to an earlier copy of version ${s.version} (code ${agreement.code}). You've changed the brief since; send them the new link.`
+            : `The client agreed to version ${agreement.version} (code ${agreement.code}). The brief is now version ${s.version}; send them the new link.`,
+        );
+      }
+      save({ ...s, agreed: agreement });
+      setReply("");
+      setError("");
+      setStep("brief");
+      return;
+    }
     if (s.messages.length >= 12) return setError("This conversation has 12 messages, the most one review holds. Start a new review with the latest details.");
     inFlight.current = true;
     setBusy("reply");
@@ -214,7 +249,7 @@ export default function BriefReady() {
   }
 
   const usingAi = Boolean(settings.apiKey) || (settings.provider !== "custom" && sharedKey);
-  const aiLabel = usingAi ? (settings.apiKey ? `${PROVIDERS[settings.provider].label}, ${settings.model}` : "Shared free AI") : "Rules only";
+  const aiLabel = usingAi ? (settings.apiKey ? PROVIDERS[settings.provider].label : "AI on") : "AI off";
   const brief = final ? buildBrief(final, s.edits) : null;
   const toSend = final ? selected(final.questions, s.qe).filter((q) => q.included).length : 0;
 
@@ -228,11 +263,10 @@ export default function BriefReady() {
         <button
           type="button"
           onClick={() => setSettingsOpen(true)}
-          title="Choose the AI provider, model and key"
+          title="AI settings"
           className="flex min-w-0 items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-sm hover:ring-1 hover:ring-line"
         >
           <span aria-hidden className={`h-2 w-2 shrink-0 rounded-full ${usingAi ? "bg-teal" : "bg-amber"}`} />
-          <span className="text-muted">AI</span>
           <span className="max-w-[13rem] truncate font-medium">{aiLabel}</span>
         </button>
       </header>
@@ -242,7 +276,7 @@ export default function BriefReady() {
           <section>
             <h1 className="max-w-[16ch] text-[2.4rem] font-semibold leading-[1.06] tracking-[-0.025em] sm:text-[3.2rem]">Find out what the client actually asked for.</h1>
             <p className="mt-4 max-w-[54ch] text-[17px] text-muted">
-              Paste their message, in English, Hinglish or Hindi. Every point is sorted into confirmed, unclear, missing or not wanted, with their own words as proof. You get a brief and the questions to send back. Paste their reply, and the brief updates.
+              Paste a WhatsApp message, email or call notes in English, Hinglish or Hindi. See what&apos;s agreed, what&apos;s vague and what&apos;s missing, then send the right questions back.
             </p>
 
             <form
@@ -270,7 +304,7 @@ export default function BriefReady() {
                   <label className="flex items-center gap-2 text-sm text-muted">
                     Project
                     <select value={chosenType} onChange={(e) => setChosenType(e.target.value as ProjectType | "auto")} className="rounded-md border border-line bg-white px-2 py-1 text-ink">
-                      <option value="auto">Work it out from the message</option>
+                      <option value="auto">Detect from the message</option>
                       {PROJECT_TYPES.map((p) => (
                         <option key={p.id} value={p.id}>
                           {p.label}
@@ -316,7 +350,7 @@ export default function BriefReady() {
             )}
 
             <p className="mt-6 max-w-[62ch] text-sm text-muted">
-              Nothing is stored on a server. Phone numbers, emails and signature names are hidden before anything goes to the AI. With no AI available, the rules-only review still runs.{" "}
+              Nothing is saved on a server, and phone numbers and emails are hidden before the AI reads the message.{" "}
               <a href="/accuracy" className="underline underline-offset-2 hover:text-ink">
                 How accurate is it?
               </a>
@@ -324,8 +358,7 @@ export default function BriefReady() {
           </section>
 
           <aside>
-            <h2 className="font-semibold">No message to hand? Try one of these</h2>
-            <p className="text-sm text-muted">The kind of requests freelancers get every week, from one line to a long email.</p>
+            <h2 className="font-semibold">Or try an example</h2>
             <ul className="mt-4 space-y-2.5">
               {EXAMPLES.map((ex) => (
                 <li key={ex.label}>
@@ -351,7 +384,7 @@ export default function BriefReady() {
           <h1 ref={resultsHeading} tabIndex={-1} className="sr-only">
             Review of the client&apos;s request, version {s.version}
           </h1>
-          <aside className="space-y-7 lg:sticky lg:top-6 lg:max-h-[calc(100vh-3rem)] lg:self-start lg:overflow-auto lg:pb-4">
+          <aside className="flex flex-col gap-7 lg:sticky lg:top-6 lg:max-h-[calc(100vh-3rem)] lg:self-start lg:overflow-auto lg:pb-4">
             <div>
               <div className="mb-2 flex items-baseline justify-between gap-3">
                 <h2 className="font-semibold">The conversation</h2>
@@ -373,12 +406,16 @@ export default function BriefReady() {
                 />
               </div>
               <p className="mt-1.5 text-xs text-muted">
-                Click a highlight to see why it was marked.
+                Click a highlight to see why.
                 {final.masked > 0 && ` ${final.masked} contact detail${final.masked > 1 ? "s were" : " was"} hidden.`}
               </p>
 
+            </div>
+
+            {/* On a phone the reply comes after the summary; on a wide screen it stays under the conversation. */}
+            <div className="order-3 lg:order-none lg:-mt-3">
               <form
-                className="mt-4 rounded-2xl bg-white p-2 focus-within:ring-2 focus-within:ring-teal"
+                className="rounded-2xl bg-white p-2 focus-within:ring-2 focus-within:ring-teal"
                 onSubmit={(e) => {
                   e.preventDefault();
                   addReply();
@@ -393,7 +430,7 @@ export default function BriefReady() {
                   onChange={(e) => setReply(e.target.value)}
                   onKeyDown={(e) => e.key === "Enter" && (e.metaKey || e.ctrlKey) && addReply()}
                   rows={3}
-                  placeholder="Their answers, in any form. Answers from the answer link work best."
+                  placeholder="Paste what the client wrote back"
                   className="w-full resize-y rounded-xl bg-transparent px-2 py-1.5 font-serif text-[17px] placeholder:text-muted/70 focus:outline-none"
                 />
                 <div className="flex flex-wrap items-center justify-between gap-2 border-t border-mist px-1 pt-2">
@@ -420,7 +457,7 @@ export default function BriefReady() {
 
             <div className="space-y-2 text-sm">
               <label className="flex flex-wrap items-center gap-2 text-muted">
-                Checked against the list for a
+                Project type
                 <select
                   value={final.projectType}
                   onChange={(e) => save({ ...s, projectType: e.target.value as ProjectType })}
@@ -433,11 +470,6 @@ export default function BriefReady() {
                   ))}
                 </select>
               </label>
-              <p className="text-xs text-muted">
-                {s.result.mode === "ai"
-                  ? `Read by ${s.result.model} and the rules in ${(s.result.ms / 1000).toFixed(1)} s. Every quote was checked word for word against the message.`
-                  : `Rules-only review in ${(s.result.ms / 1000).toFixed(1)} s: word lists, checks and checklists, no AI.`}
-              </p>
               {s.result.notice && (
                 <div role="status" className="rounded-lg bg-amber-soft px-3 py-2 text-amber-ink">
                   {s.result.notice}{" "}
@@ -490,13 +522,13 @@ export default function BriefReady() {
                     onSet={(p, status) => save({ ...s, overrides: { ...s.overrides, [pointKey(p)]: status } })}
                     onDismissConflict={(k) => save({ ...s, dismissed: [...s.dismissed, k] })}
                   />
-                  {!final.notARequest && <Next onClick={() => setStep("brief")} label="Next: the brief" note="Built only from the confirmed points." />}
+                  {!final.notARequest && <Next onClick={() => setStep("brief")} label="Next: the brief" />}
                 </>
               )}
               {step === "brief" && (
                 <>
-                  <Brief review={final} version={s.version} edits={s.edits} setEdits={(edits) => save({ ...s, edits })} />
-                  <Next onClick={() => setStep("questions")} label="Next: questions for the client" note="For everything still unclear or missing." />
+                  <Brief review={final} version={s.version} edits={s.edits} setEdits={(edits) => save({ ...s, edits })} agreed={s.agreed} />
+                  <Next onClick={() => setStep("questions")} label="Next: questions for the client" />
                 </>
               )}
               {step === "questions" && (
@@ -557,13 +589,12 @@ function Changes({ change, version, onClose }: { change: Change; version: number
   );
 }
 
-function Next({ onClick, label, note }: { onClick: () => void; label: string; note: string }) {
+function Next({ onClick, label }: { onClick: () => void; label: string }) {
   return (
     <div className="mt-10 flex flex-wrap items-center gap-3 border-t border-line pt-5">
       <button type="button" onClick={onClick} className="rounded-xl bg-teal px-5 py-2.5 font-medium text-white hover:bg-teal-dark">
         {label}
       </button>
-      <span className="text-sm text-muted">{note}</span>
     </div>
   );
 }

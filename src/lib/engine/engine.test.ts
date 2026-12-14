@@ -246,3 +246,107 @@ describe("brief link", () => {
     expect(decodeBriefLink("#xyz")).toBeNull();
   });
 });
+
+describe("feature follow-ups", () => {
+  const ask = (msgs: string[]) =>
+    finalise(reviewThread({ messages: msgs.map((text, i) => ({ role: i ? "reply" : "request", text })), projectType: "app", now: NOW })).questions.map((q) => q.text);
+  it("asks about the gateway once payments are agreed, and stops when answered", () => {
+    expect(ask(["Need an app where customers pay online."]).some((q) => /gateway/.test(q))).toBe(true);
+    expect(ask(["Need an app where customers pay online.", "Razorpay is fine, we pay the fee."]).some((q) => /gateway/.test(q))).toBe(false);
+  });
+  it("doesn't ask about a feature the client only wished for or refused", () => {
+    expect(ask(["Need an app. Online payment bhi ho to accha."]).some((q) => /gateway/.test(q))).toBe(false);
+    expect(ask(["Need an app. No online payments."]).some((q) => /gateway/.test(q))).toBe(false);
+  });
+});
+
+describe("compressed links", () => {
+  it("are shorter and read back the same, plain links still work", async () => {
+    const { makeAnswerLink, encodeAnswerLink, readAnswerLink } = await import("../answerLink");
+    const qs = finalise(one("मुझे अपनी बेकरी के लिए वेबसाइट चाहिए। जल्दी चाहिए।")).questions;
+    const short = await makeAnswerLink("https://x.test", "ब्रीफ़", "hi", qs);
+    const plainLink = encodeAnswerLink("https://x.test", "ब्रीफ़", "hi", qs);
+    expect(short.length).toBeLessThan(plainLink.length * 0.7);
+    expect(await readAnswerLink(new URL(short).hash)).toEqual(await readAnswerLink(new URL(plainLink).hash));
+    expect(await readAnswerLink("#zbroken")).toBeNull();
+  });
+});
+
+describe("sign-off", () => {
+  it("the client's agreement names one exact brief; any change gives a new code", async () => {
+    const { buildBrief, NO_EDITS } = await import("../brief");
+    const { briefCode, briefPayload, agreementText, readAgreement } = await import("../briefLink");
+    const f = finalise(one("Need a 5 page website for my clinic, budget 30k, by 10 Feb.", "website"));
+    const p = briefPayload(buildBrief(f, NO_EDITS), 2);
+    const code = await briefCode(p);
+    expect(readAgreement(agreementText(p, code))).toEqual({ version: 2, code });
+    const edited = briefPayload(buildBrief(f, { ...NO_EDITS, fields: { budget: "40k" } }), 2);
+    expect(await briefCode(edited)).not.toBe(code);
+    expect(readAgreement("Budget 18k final")).toBeNull();
+  });
+});
+
+describe("quote check and masking", async () => {
+  const { locateQuote, maskContacts } = await import("../text");
+  it("finds quotes despite spacing, case and curly quotes, and rejects ones that aren't there", () => {
+    const src = "We’d like a   Modern website";
+    expect(locateQuote(src, "we'd like a modern website")).toEqual({ start: 0, end: src.length });
+    expect(locateQuote("Build a modern website quickly", "a 5-page website")).toBeNull();
+  });
+  it("hides phone numbers and emails but not prices", () => {
+    const m = maskContacts("Call 98765 43210 or mail a.b@x.com. Budget 15000.");
+    expect(m.text).toBe("Call [phone hidden] or mail [email hidden]. Budget 15000.");
+    expect(m.count).toBe(2);
+  });
+});
+
+describe("the organisers' one-liner", () => {
+  const f = finalise(one("Build a modern website quickly"));
+  it("confirms only the website and flags modern and quickly", () => {
+    expect(f.projectType).toBe("website");
+    expect(active(f).filter((p) => p.status === "confirmed").map((p) => p.quote)).toEqual(["website"]);
+    expect(active(f).filter((p) => p.status === "unclear").map((p) => p.quote)).toEqual(["modern", "quickly"]);
+    expect(f.slots.deadline).toBe("unclear");
+    expect(f.slots.budget).toBe("missing");
+  });
+});
+
+describe("AI drafts are checked, never trusted", () => {
+  const withAi = (text: string, projectType: "website" | "app", ai: Parameters<typeof reviewThread>[0]["ai"]) =>
+    reviewThread({ messages: [{ role: "request", text }], projectType, ai, now: NOW });
+  it("drops an invented quote and keeps it out of Confirmed", () => {
+    const r = withAi("Build a modern website quickly", "website", { 0: [{ status: "confirmed", slot: "scope", category: "deliverable", text: "Five pages", quote: "a 5-page website" }] });
+    expect(r.unverified).toHaveLength(1);
+    expect(r.slots.scope).toBe("missing");
+  });
+  it("doesn't repeat the deliverable as 'who it's for'", () => {
+    const r = withAi("Bhai mujhe ek website chahiye apne gym ke liye, budget 20k tak.", "website", {
+      0: [{ status: "confirmed", slot: "audience", category: "deliverable", text: "Website for gym", quote: "ek website chahiye apne gym ke liye" }],
+    });
+    expect(active(r).filter((p) => p.status === "confirmed" && p.quote.includes("website"))).toHaveLength(1);
+  });
+  it("a 'confirmed' point that leans on a vague word becomes unclear", () => {
+    const r = withAi("I want a modern design for the site", "website", { 0: [{ status: "confirmed", slot: "style", category: "style", text: "Modern design", quote: "modern design" }] });
+    expect(r.slots.style).toBe("unclear");
+  });
+  it("catches 'like Zomato' and 'iOS maybe later' when the model calls them confirmed", () => {
+    const text = "Hello, we run a tiffin service in Pune and want an app like Zomato for it. Android first, iOS maybe later. Need it in 1 month.";
+    const r = withAi(text, "app", {
+      0: [
+        { status: "confirmed", slot: "deliverable", category: "deliverable", text: "Mobile app", quote: "app like Zomato" },
+        { status: "confirmed", slot: "platform", category: "constraint", text: "Android first, iOS later", quote: "Android first, iOS maybe later" },
+      ],
+    });
+    expect(active(r).find((p) => p.quote === "like Zomato")?.status).toBe("unclear");
+    expect(active(r).some((p) => p.quote.includes("iOS") && p.status === "confirmed")).toBe(false);
+  });
+});
+
+describe("every example", async () => {
+  const { EXAMPLES } = await import("../examples");
+  it.each(EXAMPLES.map((e) => [e.label, e.text]))("%s gives questions and every quote sits where it says", (_, text) => {
+    const r = reviewThread({ messages: [{ role: "request", text }], now: NOW });
+    expect(finalise(r).questions.length).toBeGreaterThan(2);
+    for (const p of r.points) expect(r.messages[p.m].text.slice(p.start, p.end)).toBe(p.quote);
+  });
+});

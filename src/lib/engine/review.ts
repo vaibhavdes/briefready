@@ -165,6 +165,9 @@ export function reviewThread(input: ReviewInput): ThreadReview {
       if (here().some((p) => overlap(p, pos) && (p.slot === slot || slot === null))) continue;
       // The AI restating a fact under another heading ("website" as the goal) adds nothing.
       if (here().some((p) => p.start <= pos.start && p.end >= pos.end)) continue;
+      // A longer quote wrapped around a fact the rules already found ("ek website chahiye apne gym ke liye")
+      // repeats that fact under another heading.
+      if (slot === "audience" && !/\d/.test(q) && here().some((p) => p.status === "confirmed" && p.slot === "deliverable" && pos.start <= p.start && pos.end >= p.end)) continue;
       add({
         status: d.status === "unclear" || d.status === "excluded" || d.status === "optional" ? d.status : "confirmed",
         slot,

@@ -69,7 +69,7 @@ export default function Settings({
         <div>
           <h2 className="font-serif text-2xl">AI settings</h2>
           <p className="text-sm text-muted mt-1">
-            The AI reads the message; BriefReady&apos;s own checks decide what counts as confirmed. Without a key you still get the rules-only review.
+            Optional. BriefReady works without a key; add your own to use a different AI.
           </p>
         </div>
 
@@ -108,7 +108,7 @@ export default function Settings({
               type={showKey ? "text" : "password"}
               value={draft.apiKey}
               onChange={(e) => setDraft({ ...draft, apiKey: e.target.value.trim() })}
-              placeholder={draft.provider !== "custom" && sharedKey ? "Optional: leave empty to use the shared key" : "Paste your key"}
+              placeholder={draft.provider !== "custom" && sharedKey ? "Leave empty to use the built-in AI" : "Paste your key"}
               autoComplete="off"
               spellCheck={false}
               className="flex-1 min-w-0 rounded border border-line px-2 py-2 font-[inherit]"

@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { encodeAnswerLink } from "@/lib/answerLink";
+import { useEffect, useState } from "react";
+import { makeAnswerLink } from "@/lib/answerLink";
 import { questionsMessage } from "@/lib/brief";
 import type { Lang, ThreadQuestion } from "@/lib/engine/types";
 import type { Group } from "@/lib/types";
@@ -53,14 +53,45 @@ export default function Questions({
   const [withLink, setWithLink] = useState(true);
   const list = selected(questions, qe);
   const chosen = list.filter((q) => q.included);
-  const link = withLink && chosen.length && typeof window !== "undefined" ? encodeAnswerLink(window.location.origin, title, lang, chosen) : undefined;
+  const [made, setMade] = useState<{ key: string; link: string } | null>(null);
+  const linkKey = JSON.stringify([title, lang, chosen.map((q) => [q.text, q.options])]);
+  useEffect(() => {
+    let live = true;
+    const qs = JSON.parse(linkKey)[2].map(([text, options]: [string, string[]]) => ({ text, options }));
+    if (qs.length) makeAnswerLink(window.location.origin, title, lang, qs).then((link) => live && setMade({ key: linkKey, link }));
+    return () => {
+      live = false;
+    };
+  }, [linkKey, title, lang]);
+  const link = withLink && chosen.length && made?.key === linkKey ? made.link : undefined;
   const message = questionsMessage(chosen, lang, format, link);
+  // The preview shows the link short; the copied message has all of it.
+  const shown = link ? message.replace(link, `${link.slice(0, link.indexOf("#") + 9)}…`) : message;
+  const whatsapp = `https://wa.me/?text=${encodeURIComponent(message)}`;
+
+  const actions = (
+    <>
+      <button
+        type="button"
+        disabled={chosen.length === 0}
+        onClick={() => copy(format, message)}
+        className="flex-1 rounded-md bg-teal px-4 py-2.5 font-medium text-white hover:bg-teal-dark disabled:opacity-50"
+      >
+        {copied === format ? "Copied. Paste it into your chat." : format === "chat" ? "Copy chat message" : "Copy email"}
+      </button>
+      {format === "chat" && chosen.length > 0 && (
+        <a href={whatsapp} target="_blank" rel="noreferrer" className="rounded-md border border-line bg-white px-3 py-2.5 text-sm hover:border-ink">
+          Send on WhatsApp
+        </a>
+      )}
+    </>
+  );
 
   if (questions.length === 0) {
     return (
       <div className="rounded-2xl bg-white px-5 py-6">
         <h3 className="text-lg font-semibold">Nothing left to ask</h3>
-        <p className="mt-1 text-muted">Every decision on the list is settled. Check the brief, then send it to the client to sign off.</p>
+        <p className="mt-1 text-muted">Everything is settled. Send the brief to the client to agree.</p>
       </div>
     );
   }
@@ -69,7 +100,7 @@ export default function Questions({
     <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)]">
       <div>
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <p className="text-sm text-muted">Ranked by what each answer unblocks. Untick any, or click one to reword it.</p>
+          <p className="text-sm text-muted">Most important first. Untick any, or click one to reword it.</p>
           <div role="radiogroup" aria-label="Language of the questions" className="flex rounded-md bg-white p-0.5 text-sm">
             {LANGS.map((l) => (
               <button
@@ -87,12 +118,20 @@ export default function Questions({
             ))}
           </div>
         </div>
+        {chosen.length > 0 && (
+          <div className="mb-4 flex flex-wrap items-center gap-2 rounded-xl bg-white p-2 xl:hidden">
+            <p className="w-full px-1 text-sm text-muted">
+              {chosen.length} question{chosen.length > 1 ? "s" : ""} ready. The full message is below.
+            </p>
+            {actions}
+          </div>
+        )}
         {detected !== "en" && lang === detected && (
           <p className="-mt-2 mb-3 text-xs text-muted">The client wrote in {LANGS.find((l) => l.id === detected)?.label}, so the questions are in it too.</p>
         )}
         <ol className="space-y-2">
           {list.map((q, n) => (
-            <li key={q.id} className={`flex gap-3 rounded-md bg-white px-3 py-2.5 ${q.included ? "" : "opacity-50"}`}>
+            <li key={q.id} className={`flex gap-3 rounded-md px-3 py-2.5 ${q.included ? "bg-white" : "border border-dashed border-line text-muted"}`}>
               <input
                 type="checkbox"
                 aria-label={`Include question ${n + 1}`}
@@ -109,10 +148,16 @@ export default function Questions({
                   onChange={(e) => setQe({ ...qe, text: { ...qe.text, [q.k]: e.target.value } })}
                   className="field-sizing-content w-full resize-none rounded border border-transparent bg-transparent px-1 py-0.5 hover:border-line focus:border-teal focus:outline-none"
                 />
-                <p className="px-1 text-xs text-muted">
-                  {WHY[q.group]}
-                  {q.options.length > 0 && <span className="block">Offers: {q.options.join(" / ")}</span>}
-                </p>
+                <p className="px-1 text-xs text-muted">{WHY[q.group]}</p>
+                {q.options.length > 0 && (
+                  <ul aria-label="Suggested answers" className="mt-1.5 flex flex-wrap gap-1.5 px-1">
+                    {q.options.map((o) => (
+                      <li key={o} className="rounded-full bg-mist px-2 py-0.5 text-xs">
+                        {o}
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </div>
             </li>
           ))}
@@ -141,28 +186,21 @@ export default function Questions({
           <input type="checkbox" checked={withLink} onChange={(e) => setWithLink(e.target.checked)} className="mt-1 h-4 w-4 accent-teal" />
           <span>
             Add an answer link
-            <span className="block text-xs text-muted">The client taps answers on their phone and sends them back. Nothing is stored; the questions travel inside the link.</span>
+            <span className="block text-xs text-muted">The client taps their answers and sends them back to you.</span>
           </span>
         </label>
         <div className="ml-auto max-w-[34rem] rounded-2xl rounded-tr-sm bg-teal-soft px-4 py-3 text-[14.5px] leading-relaxed whitespace-pre-wrap break-words">
-          {chosen.length ? message : "Tick at least one question to build the message."}
+          {chosen.length ? shown : "Tick at least one question to build the message."}
         </div>
-        <div className="mt-4 flex gap-2">
-          <button
-            type="button"
-            disabled={chosen.length === 0}
-            onClick={() => copy(format, message)}
-            className="flex-1 rounded-md bg-teal px-4 py-2.5 font-medium text-white hover:bg-teal-dark disabled:opacity-50"
-          >
-            {copied === format ? "Copied. Paste it into your chat." : format === "chat" ? "Copy chat message" : "Copy email"}
-          </button>
+        <div className="mt-4 flex flex-wrap gap-2">
+          {actions}
           {link && (
             <a href={link} target="_blank" rel="noreferrer" className="rounded-md border border-line bg-white px-3 py-2.5 text-sm hover:border-ink">
               Preview link
             </a>
           )}
         </div>
-        <p className="mt-3 text-sm text-muted">When the client answers, paste their reply under the conversation on the left. The brief updates and only the open questions stay here.</p>
+        <p className="mt-3 text-sm text-muted">When the client answers, paste their reply under the conversation. The brief updates.</p>
       </div>
     </div>
   );

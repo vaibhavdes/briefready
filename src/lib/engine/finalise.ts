@@ -41,7 +41,7 @@ export function finalise(r: ThreadReview, overrides: Overrides = {}, opts: { pro
   const conflicts = r.conflicts.filter((c) => !(opts.dismissed ?? []).includes(`${c.a.m}:${c.a.start}:${c.b.m}:${c.b.start}`));
   const slots = slotStates(projectType, points, conflicts);
   const lang = opts.lang ?? r.lang;
-  const questions = buildThreadQuestions({ points, conflicts, slots, projectType, asksPrice: r.asksPrice }, lang);
+  const questions = buildThreadQuestions({ points, conflicts, slots, projectType, asksPrice: r.asksPrice, messages: r.messages }, lang);
   return { ...r, projectType, points, conflicts, slots, questions };
 }
 

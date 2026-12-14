@@ -1,3 +1,6 @@
+// The Round 2 engine. The app no longer uses it; it is kept so the accuracy
+// report can compare the current engine with it (npm run eval -- --engine=r2).
+
 import { checklist, slotDef } from "./checklists";
 import { locateQuote, overlaps, sentenceBounds } from "./text";
 import type { Analysis, Category, Item, ProjectType, Question, SlotId, SlotState, Unverified, VagueHit } from "./types";

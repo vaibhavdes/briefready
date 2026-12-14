@@ -236,7 +236,6 @@ export function slotDef(type: ProjectType, id: SlotId): SlotDef {
   return checklist(type).find((s) => s.id === id)!;
 }
 
-export const SLOT_IDS = ORDER;
 
 const TYPE_WORDS: Record<Exclude<ProjectType, "other">, RegExp> = {
   store: /\b(online store|online shop|e-?commerce|ecommerce|shopify|sell (?:my |our )?products|sell online|cart|woocommerce)\b/i,

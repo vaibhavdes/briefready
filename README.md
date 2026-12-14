@@ -31,10 +31,12 @@ No login. Nothing is stored on a server: your last review stays in your browser 
 - **Questions the client asked** ("Should we include a blog?", "Rate batao") are noticed and not treated as decisions.
 - **Reply loop.** Paste the client's reply; the review covers the whole conversation. Versioned brief, a note of what changed, undo.
 - **Answer link.** The questions travel inside the link itself, after the `#`, so nothing is stored. The client taps answers on their phone and sends them back. BriefReady reads them as a reply.
-- **Editable brief.** Every field is tagged *Client said*, *You added* or *To be confirmed*. *Not included* is filled from what the client said no to. Copy it as Markdown or plain text.
-- **Ranked questions** in English, Hinglish or Hindi, as a chat message or an email.
+- **Editable brief.** Values are written out cleanly ("20k tak" becomes "Up to ₹20,000") with the client's words kept as proof. Every field is tagged *Client said*, *You added* or *To be confirmed*. *Not included* is filled from what the client said no to. Copy it as Markdown or plain text, share it as a read-only link (the brief lives inside the link, nothing is stored), or print it and save it as a PDF.
+- **Ranked questions** in English, Hinglish or Hindi, as a chat message, an email or straight to WhatsApp.
+- **Client sign-off.** The client opens the shared brief and taps *I agree*. Their message names the version and a check code. Pasted back into BriefReady, it shows the client agreed to this exact brief, and warns if the brief changes afterwards.
+- **Feature follow-ups.** Once the client agrees to online payments, login, bookings, tracking or uploads, it adds the follow-up that changes the price (which payment gateway, who pays its fee; OTP or email login …). These go away once a reply answers them.
 - **Privacy.** Phone numbers, emails and names in greetings and signatures are hidden before anything goes to the AI.
-- **Works without AI.** If no AI is available or it is busy, the same rules run, and the page says so.
+- **Works without AI.** If no AI is available or it is busy, the same rules run, and the page says so. The same message reviewed again reuses the earlier AI answer.
 
 ## How it works
 
@@ -68,9 +70,9 @@ The AI reads; code decides. The AI can suggest a point but cannot confirm it. It
 | `src/lib/engine/questions.ts` | Questions in three languages |
 | `src/lib/engine/finalise.ts` | The freelancer's corrections, slot states, what changed between versions |
 | `src/lib/engine/llm.ts`, `run.ts` | AI client (any OpenAI-compatible API) and the fallback order |
-| `src/lib/answerLink.ts` | Answer link encoding (no database) |
+| `src/lib/answerLink.ts`, `briefLink.ts`, `linkCodec.ts` | Answer link, brief link and sign-off code, packed into the link itself (no database) |
 | `src/app/api/analyze/route.ts` | The one server route: validation, rate limit, provider choice |
-| `src/app/answer/`, `src/app/accuracy/` | The client's answer page and the accuracy page |
+| `src/app/answer/`, `src/app/brief/`, `src/app/accuracy/` | The client's answer page, the shared brief page and the accuracy page |
 | `eval/` | Labelled cases, scorer, recorded AI answers, stress test |
 
 The engine has no server-only code, so the browser runs it too. Marking a point as clear, or reopening a saved review, works out the result again on the spot.
@@ -109,7 +111,7 @@ Honest limits:
 ## Testing
 
 ```bash
-npm test               # 50 unit tests, one or more for each bug found in the Round 2 engine
+npm test               # 51 unit tests, one or more for each bug found in the Round 2 engine
 npm run eval:all       # every engine on both sets → eval/results/summary.json
 npm run eval:check     # CI gate: fails if a score drops below its floor or anything is wrongly confirmed
 npm run eval:stress    # edge cases (empty, emoji, 6,000 characters, broken answer lines …): must never throw or misplace a quote
@@ -123,11 +125,14 @@ GitHub Actions runs typecheck, lint, the unit tests, the eval gate, the stress t
 - empty, 2-character and 6,100-character messages;
 - emoji only, or a phone number only;
 - a triple click on Review (it sends one request);
-- refresh on the results page (the home page offers to continue);
+- refresh on the results page (the home page offers to continue) and in the middle of a review (the typed text is kept);
 - the same reply pasted twice, a reply that answers nothing, undoing a reply;
 - no network, and an invalid API key (falls back to rules);
 - a tampered answer link;
-- phone width (375 px).
+- phone width (375 px);
+- keyboard only: the whole journey, with a visible focus ring, and focus moves to the results after a review;
+- an automated accessibility check (axe-core, WCAG 2.1 AA rules) on the home page, review, brief, questions, AI settings, answer page (Hindi and a broken link) and accuracy page: 0 issues after fixing two (low-contrast labels and a missing page heading);
+- a fresh clone: `npm ci`, the tests, the accuracy gate and a build all pass from the README alone.
 
 ## Run it locally
 
@@ -137,7 +142,7 @@ Needs Node.js 20 or newer.
 git clone https://github.com/vaibhavdes/briefready.git
 cd briefready
 npm install
-cp .env.example .env.local   # optional: a free Groq key turns on the AI review
+cp .env.example .env.local   # optional: a Sarvam or Groq key turns on the AI review
 npm run dev
 ```
 
@@ -151,16 +156,24 @@ The three improvements promised in Round 2:
 2. **Hinglish and Hindi.** Word lists in both, spelling variants, Hindi word order for "no" ("nahi chahiye"), Indian money and dates, Devanagari, and questions written back in the client's language. Quotes are still checked word for word.
 3. **Measured accuracy.** 50 labelled messages, a scorer, a locked test set, the Round 2 engine and the AI alone as baselines, recorded AI answers, a CI gate, and the Accuracy page. Contradictions such as "simple" with a long feature list, or one month for an app with payments, are now caught without AI.
 
+The five things our Round 2 submission said didn't work yet:
+
+| Round 2 gap | Now |
+| --- | --- |
+| Contradictions only caught with AI on | Caught by rules: 100% of contradiction checks with no AI |
+| English only | English, Hinglish and Hindi, with questions in the client's language |
+| The shared key handles few reviews a minute | Sarvam first, Groq as fallback, repeated reviews cached, rules if both are busy |
+| Only Groq tested live | Sarvam and Groq both run live on all 50 messages, accuracy and speed measured |
+| No share link | Answer link for the client's replies; read-only brief link and printable page |
+
 Also new:
-- "not wanted", wishes and self-corrections;
-- your own chat lines set aside, and AI-instruction lines ignored;
-- the client's own questions noticed;
-- signature names hidden;
-- Sarvam AI as the first shared AI, Groq as the fallback, both measured;
+- "not wanted", wishes, self-corrections and the client's own questions;
+- your own chat lines set aside, AI-instruction lines ignored, signature names hidden;
 - AI points filed as the job's size or deadline need a number or a time word;
-- a saved review is reopened on request, not by default;
-- double-submit protection;
-- a vague reply can't reopen a settled decision.
+- feature follow-ups, and client sign-off with a check code;
+- send questions straight to WhatsApp; links about half as long;
+- reliability: double-submit protection, typed text kept through a refresh, a vague reply can't reopen a settled decision, repeated reviews cached, a saved review reopened only on request;
+- accessibility fixes found by axe, and focus handling for keyboard users.
 
 ## Known limits
 
@@ -171,8 +184,8 @@ Also new:
 
 ## Roadmap
 
-- **Next:** a client sign-off page for the finished brief (same no-database link), and a rough quote range from the settled decisions.
-- **Then:** a WhatsApp share button on the answer page, and Marathi and Tamil word lists. The eval grows with real anonymised messages, with a second person labelling to measure agreement.
+- **Next:** a rough effort range from the settled decisions ("these 3 answers decide between 4 and 11 days"), and a check of the freelancer's own reply for vague promises.
+- **Then:** Marathi and Tamil word lists. The eval grows with real anonymised messages, with a second person labelling to measure agreement.
 - **Later:** optional accounts to keep several clients' threads, screenshot-to-text, and an API for freelance platforms to check a brief before a job starts.
 
 ## Tech

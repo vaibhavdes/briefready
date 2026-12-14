@@ -1,5 +1,5 @@
-// Shared by the settings dialog and the server. All three speak the
-// OpenAI-style /chat/completions format, so one client covers them.
+// Shared by the settings dialog and the server. Every provider here speaks the
+// OpenAI-style /chat/completions format, so one client covers them all.
 
 export type ProviderId = "groq" | "gemini" | "sarvam" | "custom";
 
@@ -37,7 +37,7 @@ export const PROVIDERS: Record<ProviderId, { label: string; baseUrl: string; mod
     label: "Other (OpenAI-compatible)",
     baseUrl: "",
     models: [],
-    keyHint: "Any service with a /chat/completions endpoint, e.g. Adaption or OpenRouter",
+    keyHint: "Any service with an OpenAI-style /chat/completions endpoint, such as OpenRouter",
   },
 };
 

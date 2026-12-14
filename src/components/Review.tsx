@@ -83,14 +83,14 @@ export default function Review({
       )}
 
       {conflicts.length > 0 && (
-        <section aria-labelledby="h-conflicts">
-          <h3 id="h-conflicts" className="flex items-center gap-2 text-lg font-semibold">
-            <span aria-hidden className="grid h-5 w-5 place-items-center rounded-full bg-ink text-xs text-white">!</span>
-            Doesn&apos;t add up <span className="font-normal text-muted">{conflicts.length}</span>
+        <section aria-labelledby="h-conflicts" className="rounded-2xl bg-amber-soft p-4">
+          <h3 id="h-conflicts" className="flex items-center gap-2 text-lg font-semibold text-amber-ink">
+            <span aria-hidden className="grid h-5 w-5 place-items-center rounded-full bg-amber-ink text-xs text-white">!</span>
+            Doesn&apos;t add up <span className="font-normal">{conflicts.length}</span>
           </h3>
-          <p className="mb-3 text-sm text-muted">Two things the client said that can&apos;t both be true. Settle these before you quote.</p>
+          <p className="mb-3 text-sm text-amber-ink">Settle these with the client before you quote.</p>
           {conflicts.map((c) => (
-            <div key={conflictKey(c)} className="mb-2 rounded-md border-l-4 border-ink bg-white px-3.5 py-2.5">
+            <div key={conflictKey(c)} className="mb-2 rounded-lg border-l-4 border-amber bg-white px-3.5 py-2.5 last:mb-0">
               <p className="font-medium">{c.text}</p>
               <p className="font-serif text-[16px] italic">
                 <span className="mark-unc">&ldquo;{c.a.quote}&rdquo;</span> <span className="not-italic text-muted">and</span>{" "}
@@ -105,32 +105,40 @@ export default function Review({
       )}
 
       {(!slotFilter || confirmed.length > 0) && (
-        <Group state="confirmed" title="Confirmed" count={confirmed.length} hint="Said clearly. The quote shows exactly where.">
+        <Group state="confirmed" title="Confirmed" count={confirmed.length}>
           {confirmed.length === 0 && <Empty>Nothing is specific enough to confirm yet.</Empty>}
+          {confirmed.length > 0 && (
+            <Rows>
           {confirmed.map((p) => (
             <Row key={p.id} p={p} tag={tag(p)} from={review.messages.length > 1 ? label(p.m) : null} active={activeId === p.id} onPick={onPick}>
               <Action onClick={() => onSet(p, "unclear")}>Mark as unclear</Action>
               <Action onClick={() => onSet(p, "removed")}>Remove</Action>
             </Row>
           ))}
+            </Rows>
+          )}
         </Group>
       )}
 
       {(!slotFilter || unclear.length > 0) && (
-        <Group state="unclear" title="Unclear" count={unclear.length} hint="Mentioned, but vague, only a wish, or the client isn't sure.">
+        <Group state="unclear" title="Unclear" count={unclear.length}>
           {unclear.length === 0 && <Empty>Nothing vague or half-decided found.</Empty>}
+          {unclear.length > 0 && (
+            <Rows>
           {unclear.map((p) => (
             <Row key={p.id} p={p} tag={tag(p)} from={review.messages.length > 1 ? label(p.m) : null} active={activeId === p.id} onPick={onPick}>
               <Action onClick={() => onSet(p, "confirmed")}>It&apos;s clear enough</Action>
-              {p.status === "optional" && <Action onClick={() => onSet(p, "excluded")}>Leave it out</Action>}
+              {p.status === "optional" && <Action onClick={() => onSet(p, "excluded")}>Not wanted</Action>}
               <Action onClick={() => onSet(p, "removed")}>Remove</Action>
             </Row>
           ))}
+            </Rows>
+          )}
         </Group>
       )}
 
       {(!slotFilter || missing.length > 0) && (
-        <Group state="missing" title="Missing" count={missing.length} hint="Decisions a project like this needs that nobody has mentioned yet.">
+        <Group state="missing" title="Missing" count={missing.length} hint="Not mentioned yet. Each one changes the price or the timeline.">
           {missing.length === 0 && <Empty>Every key decision is at least mentioned.</Empty>}
           <ul className="grid gap-x-6 sm:grid-cols-2">
             {missing.map((d) => (
@@ -149,12 +157,14 @@ export default function Review({
             Not wanted <span className="font-normal text-muted">{excluded.length}</span>
           </h3>
           <p className="mb-3 text-sm text-muted">The client said no to these. They go into &ldquo;Not included&rdquo; in the brief, which protects you from scope creep later.</p>
+          <Rows>
           {excluded.map((p) => (
             <Row key={p.id} p={p} tag="Out of scope" from={review.messages.length > 1 ? label(p.m) : null} active={activeId === p.id} onPick={onPick}>
-              <Action onClick={() => onSet(p, "confirmed")}>Actually wanted</Action>
+              <Action onClick={() => onSet(p, "confirmed")}>Wanted after all</Action>
               <Action onClick={() => onSet(p, "removed")}>Remove</Action>
             </Row>
           ))}
+          </Rows>
         </section>
       )}
 
@@ -204,7 +214,7 @@ export default function Review({
   );
 }
 
-function Group({ state, title, count, hint, children }: { state: "confirmed" | "unclear" | "missing"; title: string; count: number; hint: string; children: React.ReactNode }) {
+function Group({ state, title, count, hint, children }: { state: "confirmed" | "unclear" | "missing"; title: string; count: number; hint?: string; children: React.ReactNode }) {
   return (
     <section>
       <h3 className="flex items-center gap-2 text-lg font-semibold">
@@ -212,7 +222,7 @@ function Group({ state, title, count, hint, children }: { state: "confirmed" | "
         {title}
         <span className="font-normal text-muted">{count}</span>
       </h3>
-      <p className="mb-3 text-sm text-muted">{hint}</p>
+      {hint && <p className="mb-3 text-sm text-muted">{hint}</p>}
       {children}
     </section>
   );
@@ -224,26 +234,43 @@ function Row({ p, tag, from, active, onPick, children }: { p: Point; tag: string
     if (active) ref.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
   }, [active]);
   const cls = p.status === "confirmed" ? "mark-ok" : p.status === "excluded" ? "mark-out" : p.status === "optional" ? "mark-wish" : "mark-unc";
+  const label = plain(p);
+  // When the label only repeats the quote ("pay online" / "pay online"), show the quote once.
+  const same = label.toLowerCase().replace(/\W+/g, " ").trim() === p.quote.toLowerCase().replace(/\W+/g, " ").trim();
   return (
     <div
       ref={ref}
       onClick={() => onPick(p.id)}
-      className={`mb-2 cursor-pointer rounded-md border bg-white px-3.5 py-2.5 ${active ? "border-ink" : "border-transparent hover:border-line"}`}
+      className={`cursor-pointer border-t border-line px-3.5 py-2.5 first:border-t-0 ${active ? "bg-mist shadow-[inset_3px_0_0_var(--color-ink)]" : "hover:bg-mist/50"}`}
     >
       <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-        <span className="font-medium">{plain(p)}</span>
-        <span className="text-xs text-muted">
-          {tag}
-          {from && ` · ${from}`}
+        {same ? (
+          <span className="font-serif text-[16px] italic">
+            <span className={cls}>&ldquo;{p.quote}&rdquo;</span>
+          </span>
+        ) : (
+          <span className="font-medium">{label.charAt(0).toUpperCase() + label.slice(1)}</span>
+        )}
+        <span className="ml-auto flex flex-wrap items-baseline gap-x-4 gap-y-1 text-xs">
+          <span className="text-muted">
+            {tag}
+            {from && ` · ${from}`}
+          </span>
+          {children}
         </span>
       </div>
-      <p className="font-serif text-[16px] italic">
-        <span className={cls}>&ldquo;{p.quote}&rdquo;</span>
-      </p>
+      {!same && (
+        <p className="font-serif text-[16px] italic">
+          <span className={cls}>&ldquo;{p.quote}&rdquo;</span>
+        </p>
+      )}
       {p.reason && p.status !== "confirmed" && <p className="mt-1 text-sm text-amber-ink">{p.reason}</p>}
-      <div className="mt-1.5 flex flex-wrap gap-4 text-xs">{children}</div>
     </div>
   );
+}
+
+function Rows({ children }: { children: React.ReactNode }) {
+  return <div className="overflow-hidden rounded-xl bg-white">{children}</div>;
 }
 
 function Action({ onClick, children }: { onClick: () => void; children: React.ReactNode }) {
