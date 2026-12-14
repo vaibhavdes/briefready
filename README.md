@@ -111,7 +111,9 @@ Honest limits:
 ## Testing
 
 ```bash
-npm test               # 448 tests: every Round 2 bug, masking, quotes, chats, rules, replies, and checks run on all 50 eval messages
+npm test               # 449 tests: every Round 2 bug, masking, quotes, chats, rules, replies, and checks run on all 50 eval messages
+npm run build && npm run e2e   # the whole flow in Chrome: review, reply, answer link, brief link, sign-off, phone size
+npm run e2e:live       # the same browser tests against the live site
 npm run eval:all       # every engine on both sets → eval/results/summary.json
 npm run eval:check     # CI gate: fails if a score drops below its floor or anything is wrongly confirmed
 npm run eval:stress    # edge cases (empty, emoji, 6,000 characters, broken answer lines …): must never throw or misplace a quote
@@ -120,7 +122,7 @@ npm run eval:live -- --model=sarvam-105b   # ask an AI again and record its answ
 npm run eval:latency   # time both AIs on all 50 messages
 ```
 
-GitHub Actions runs typecheck, lint, the unit tests, the eval gate, the stress test and a build on every push. On top of these, these checks were done by hand in the browser:
+GitHub Actions runs typecheck, lint, the unit tests, the eval gate, the stress test, a build and the browser tests on every push. On top of these, these checks were done by hand in the browser:
 
 - empty, 2-character and 6,100-character messages;
 - emoji only, or a phone number only;
@@ -154,7 +156,7 @@ The three improvements promised in Round 2:
 
 1. **Client reply loop.** Paste the client's reply; the review covers the whole conversation. Answered points move to Confirmed with the reply as proof. The brief gets a new version with a note of what changed, and only the open questions remain. The answer link makes replies easy to read back. A vague answer ("whatever you think", "aap dekh lo") never confirms anything.
 2. **Hinglish and Hindi.** Word lists in both, spelling variants, Hindi word order for "no" ("nahi chahiye"), Indian money and dates, Devanagari, and questions written back in the client's language. Quotes are still checked word for word. "Kal tak", "20 hazaar tak" and "nahi chahiye" are read the same in a WhatsApp export as in a typed message.
-3. **Measured accuracy.** 50 labelled messages, a scorer, a locked test set, the Round 2 engine and the AI alone as baselines, recorded AI answers, a CI gate, and the Accuracy page. Contradictions such as "simple" with a long feature list, or one month for an app with payments, are now caught without AI. 448 tests run on every push, including checks on all 50 messages: every quote is exact, and every number in the brief was written by the client.
+3. **Measured accuracy.** 50 labelled messages, a scorer, a locked test set, the Round 2 engine and the AI alone as baselines, recorded AI answers, a CI gate, and the Accuracy page. Contradictions such as "simple" with a long feature list, or one month for an app with payments, are now caught without AI. 449 unit tests and browser tests of the whole flow run on every push, including checks on all 50 messages: every quote is exact, and every number in the brief was written by the client.
 
 The five things our Round 2 submission said didn't work yet:
 

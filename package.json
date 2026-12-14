@@ -15,7 +15,9 @@
     "eval:stress": "node --import tsx eval/stress.ts",
     "eval:check": "node --import tsx eval/check.ts",
     "eval:all": "node --import tsx eval/all.ts",
-    "eval:latency": "node --import tsx eval/latency.ts"
+    "eval:latency": "node --import tsx eval/latency.ts",
+    "e2e": "playwright test",
+    "e2e:live": "BASE_URL=https://briefready-roan.vercel.app playwright test"
   },
   "dependencies": {
     "chrono-node": "^2.10.3",
@@ -25,6 +27,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.0",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^24.19.4",
     "@types/react": "^19",

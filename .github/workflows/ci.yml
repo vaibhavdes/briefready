@@ -18,3 +18,6 @@ jobs:
       - run: npm run eval:check
       - run: npm run eval:stress
       - run: npm run build
+      # The whole flow in a real browser: review, reply, answer link, brief link and sign-off.
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e
