@@ -17,6 +17,14 @@ function normaliseWithMap(input: string): { norm: string; map: number[] } {
   let lastWasSpace = true;
   for (let i = 0; i < input.length; i++) {
     let ch = CHAR_MAP[input[i]] ?? input[i];
+    // Double quotes are dropped, and spaces around a dash don't count:
+    // the AI often writes "premium look - fast" for “premium” look—fast.
+    if (ch === '"') continue;
+    if (ch === "-" && norm.endsWith(" ")) {
+      norm = norm.slice(0, -1);
+      map.pop();
+    }
+    if (/\s/.test(ch) && norm.endsWith("-")) continue;
     if (/\s/.test(ch)) {
       if (lastWasSpace) continue;
       ch = " ";
@@ -46,14 +54,24 @@ export function locateQuote(source: string, quote: string): { start: number; end
   const q = normalise(quote).replace(/^["'.,\s]+|["'.,\s]+$/g, "");
   if (q.length < 2) return null;
   const { norm, map } = normaliseWithMap(source);
-  const idx = norm.indexOf(q);
-  if (idx === -1) return null;
-  return { start: map[idx], end: map[idx + q.length - 1] + 1 };
+  // A quote must start and end on word edges: "pre" is not in "premium".
+  const W = /[\p{L}\p{N}]/u;
+  for (let idx = norm.indexOf(q); idx !== -1; idx = norm.indexOf(q, idx + 1)) {
+    const start = map[idx];
+    const end = map[idx + q.length - 1] + 1;
+    const cut = (W.test(q[0]) && W.test(source[start - 1] ?? "")) || (W.test(q.at(-1)!) && W.test(source[end] ?? ""));
+    if (!cut) return { start, end };
+  }
+  return null;
 }
 
 const EMAIL = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g;
 // Indian and international numbers: 10+ digits, allowing spaces, dashes and a leading +.
 const PHONE = /(?<![\w])(?:\+?\d[\d\s-]{8,}\d)(?![\w])/g;
+// Landlines with the area code in brackets: "(022) 2345 6789".
+const LANDLINE = /\(\s*0?\d{2,4}\s*\)[\s-]?\d{3,4}[\s-]?\d{3,4}\b/g;
+// UPI IDs have no dot after the @: "ramesh@okaxis", "98xxxxxx@ybl".
+const UPI = /(?<![\w.@-])[\w.-]{2,}@(?:ok[a-z]+|ybl|ibl|axl|paytm|upi|apl|yapl|sbi|icici|hdfcbank|axisbank|kotak|barodampay|aubank|freecharge|jupiteraxis|slice|fam|ptyes|ptaxis|pthdfc|ptsbi|wa[a-z]+)\b(?![.@-]?\w)/gi;
 
 export function maskContacts(text: string): { text: string; count: number } {
   let count = 0;
@@ -61,6 +79,14 @@ export function maskContacts(text: string): { text: string; count: number } {
     .replace(EMAIL, () => {
       count++;
       return "[email hidden]";
+    })
+    .replace(UPI, () => {
+      count++;
+      return "[UPI hidden]";
+    })
+    .replace(LANDLINE, () => {
+      count++;
+      return "[phone hidden]";
     })
     .replace(PHONE, (m) => {
       if (m.replace(/\D/g, "").length < 10) return m;

@@ -4,14 +4,14 @@
   "ai": "off",
   "split": "test",
   "model": null,
-  "at": "2026-12-14T13:26:58.196Z",
+  "at": "2026-12-14T15:39:26.430Z",
   "summary": {
     "cases": 20,
     "checks": 255,
-    "overall": 67.1,
+    "overall": 67.5,
     "byKind": {
       "confirmed": {
-        "pct": 48.2,
+        "pct": 50,
         "n": 56
       },
       "excluded": {
@@ -65,7 +65,7 @@
     },
     "bySlice": {
       "english": {
-        "pct": 68.8,
+        "pct": 69.4,
         "n": 157
       },
       "negation": {
@@ -97,7 +97,7 @@
         "n": 44
       },
       "question": {
-        "pct": 69.2,
+        "pct": 76.9,
         "n": 13
       },
       "chat": {
@@ -148,7 +148,7 @@
     "unclearPrecision": 100,
     "invented": 5,
     "msAverage": 3,
-    "msSlowest": 24,
+    "msSlowest": 25,
     "labelErrors": []
   },
   "cases": [
@@ -251,7 +251,7 @@
       "unclearTp": 0,
       "unclearAll": 0,
       "labelErrors": [],
-      "ms": 17
+      "ms": 18
     },
     {
       "id": "t02",
@@ -340,7 +340,7 @@
       "unclearTp": 0,
       "unclearAll": 0,
       "labelErrors": [],
-      "ms": 24
+      "ms": 25
     },
     {
       "id": "t03",
@@ -715,7 +715,7 @@
         {
           "kind": "confirmed",
           "label": "5-page site",
-          "ok": false
+          "ok": true
         },
         {
           "kind": "unclear",

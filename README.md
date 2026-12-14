@@ -85,7 +85,7 @@ There are 50 client-style messages, each labelled by hand: English, Hinglish, Hi
 
 | | Locked 20 | Build 30 | Wrongly confirmed |
 | --- | --- | --- | --- |
-| Round 2 engine, rules only | 67.1% | 73.1% | 13 |
+| Round 2 engine, rules only | 67.5% | 73.1% | 13 |
 | BriefReady now, rules only | 98.4% | 100% | 0 |
 | BriefReady now, with Sarvam | 99.2% | 100% | 0 |
 | BriefReady now, with Groq | 98.8% | 99.8% | 0 |
@@ -111,7 +111,7 @@ Honest limits:
 ## Testing
 
 ```bash
-npm test               # 51 unit tests, one or more for each bug found in the Round 2 engine
+npm test               # 448 tests: every Round 2 bug, masking, quotes, chats, rules, replies, and checks run on all 50 eval messages
 npm run eval:all       # every engine on both sets → eval/results/summary.json
 npm run eval:check     # CI gate: fails if a score drops below its floor or anything is wrongly confirmed
 npm run eval:stress    # edge cases (empty, emoji, 6,000 characters, broken answer lines …): must never throw or misplace a quote

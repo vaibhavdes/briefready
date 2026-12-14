@@ -103,7 +103,7 @@ const RULES: Rule[] = [
     label: (q) => `Feature: ${q}`,
   },
   {
-    re: /\b(?!(?:landing|one|single|home|a|an|the|each|per|this|that|web|every|first|same|new|any|our|my|your|facebook)\b)([a-z]{3,})\s+(?:form|page|board|section|schedule|calendar)s?\b/gi,
+    re: /\b(?!(?:landing|one|two|three|four|five|six|seven|eight|nine|ten|single|home|a|an|the|each|per|this|that|web|every|first|same|new|any|our|my|your|facebook|few|many|more|some)\b)([a-z]{3,})\s+(?:form|page|board|section|schedule|calendar)s?\b/gi,
     slot: "features",
     category: "feature",
     label: (q) => `Feature: ${q}`,
@@ -150,6 +150,7 @@ function contentFacts(text: string, add: (f: Fact) => void) {
   }
 }
 
+const TALK = /\b(?:call|talk|speak|meet|discuss|reply|revert|get back|message|ping|baat|milte)\w*\b[^.,;!?\n]{0,25}$/i;
 const NOT_DATES = /^(?:now|for now|right now|today itself|same|second|sec)$/i;
 
 export function findFacts(text: string): Fact[] {
@@ -189,6 +190,8 @@ export function findFacts(text: string): Fact[] {
     // The old money and deliverable rules are covered above.
     if (i.slot === "budget" || i.slot === "deliverable") continue;
     if (i.slot === "deadline" && NOT_DATES.test(i.quote.trim())) continue;
+    // "Call me on Monday" is about the conversation, not the project.
+    if (i.slot === "deadline" && TALK.test(text.slice(Math.max(0, i.start - 40), i.start))) continue;
     add({ slot: i.slot, category: i.category, text: i.text, start: i.start, end: i.end, quote: i.quote });
   }
 

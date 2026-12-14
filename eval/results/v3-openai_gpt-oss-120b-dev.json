@@ -4,7 +4,7 @@
   "ai": "replay",
   "split": "dev",
   "model": "openai/gpt-oss-120b",
-  "at": "2026-12-14T13:49:15.723Z",
+  "at": "2026-12-14T15:39:30.563Z",
   "summary": {
     "cases": 30,
     "checks": 438,
@@ -171,8 +171,8 @@
     },
     "unclearPrecision": 95.2,
     "invented": 0,
-    "msAverage": 3,
-    "msSlowest": 25,
+    "msAverage": 4,
+    "msSlowest": 26,
     "labelErrors": []
   },
   "cases": [
@@ -258,7 +258,7 @@
       "unclearTp": 0,
       "unclearAll": 0,
       "labelErrors": [],
-      "ms": 25
+      "ms": 26
     },
     {
       "id": "d02",
@@ -363,7 +363,7 @@
       "unclearTp": 1,
       "unclearAll": 1,
       "labelErrors": [],
-      "ms": 25
+      "ms": 26
     },
     {
       "id": "d03",
@@ -452,7 +452,7 @@
       "unclearTp": 0,
       "unclearAll": 0,
       "labelErrors": [],
-      "ms": 21
+      "ms": 22
     },
     {
       "id": "d04",
@@ -1201,7 +1201,7 @@
       "unclearTp": 0,
       "unclearAll": 0,
       "labelErrors": [],
-      "ms": 0
+      "ms": 1
     },
     {
       "id": "d12",
@@ -1763,7 +1763,7 @@
       "unclearTp": 0,
       "unclearAll": 0,
       "labelErrors": [],
-      "ms": 0
+      "ms": 1
     },
     {
       "id": "d18",
@@ -1956,7 +1956,7 @@
       "unclearTp": 3,
       "unclearAll": 3,
       "labelErrors": [],
-      "ms": 0
+      "ms": 1
     },
     {
       "id": "d20",
@@ -2357,7 +2357,7 @@
       "unclearTp": 4,
       "unclearAll": 4,
       "labelErrors": [],
-      "ms": 0
+      "ms": 1
     },
     {
       "id": "d25",
@@ -2546,7 +2546,7 @@
       "unclearTp": 0,
       "unclearAll": 0,
       "labelErrors": [],
-      "ms": 0
+      "ms": 1
     },
     {
       "id": "d27",
@@ -2700,7 +2700,7 @@
       "unclearTp": 1,
       "unclearAll": 1,
       "labelErrors": [],
-      "ms": 1
+      "ms": 2
     },
     {
       "id": "d29",

@@ -42,6 +42,7 @@ const TIME_WORDS = /\d|\b(?:today|tonight|tomorrow|day|days|week|weeks|weekend|m
 const GOAL_WORDS = /\b(?:to|so that|so we|taaki|in order|more|increase|grow|sell|selling|leads?|enquir\w*|bookings?|attract|reach|awareness|showcase|trust|bech\w*|badhana|zyada)\b|बढ़|ज़्यादा|ताकि/i;
 const SAME = /^(?:same|wahi|vahi|as before|as discussed|unchanged|no change)\b|\bsame (?:budget|date|deadline|pages?)\b|\b(?:budget|date) (?:same|wahi)\b/i;
 
+const HAVE = /\b(?:already (?:have|got)|we have|i have|have (?:our|my) own|existing|hamare paas|humare paas|mere paas|hai already)\b[^,;.!?\n]*$/i;
 const QUESTION_START = /^\s*(should|do|does|is|are|shall|would it|kya|will it|can we|could we|do you think)\b/i;
 
 function typeOf(text: string): ProjectType {
@@ -137,6 +138,9 @@ export function reviewThread(input: ReviewInput): ThreadReview {
       if (isAside(f)) continue;
       if (f.slot && !slotIds.has(f.slot)) continue;
       if (answered.some((a) => overlap(a.a, f) && (a.slot === f.slot || a.verdict))) continue;
+      const lead = text.slice(clauseAround(text, f.start, f.end).start, f.start);
+      // "We already have a logo" is something the client brings, not work to do.
+      if (f.slot === "deliverable" && HAVE.test(lead)) continue;
       add({ status: "confirmed", slot: f.slot, category: f.category, text: f.text, quote: f.quote, start: f.start, end: f.end, source: "rules" });
       // For a store, payment and delivery are the setup question.
       if (projectType === "store" && f.slot === "features" && /payment|upi|\bcod\b|cash on delivery|delivery/i.test(f.quote)) {
@@ -293,7 +297,8 @@ export function reviewThread(input: ReviewInput): ThreadReview {
       const sent = text.slice(s.start, s.end);
       if (!sent.trim().endsWith("?") || isAside(s)) continue;
       if (findPhrases(words(sent), L.PRICE_ASK).length) continue;
-      if (!QUESTION_START.test(sent)) continue;
+      // "Hosting?" on its own is a question too.
+      if (!QUESTION_START.test(sent) && sent.replace(/[?\s]+$/, "").split(/\s+/).length > 3) continue;
       const inside = active().filter((p) => p.status === "confirmed" && p.start >= s.start && p.end <= s.end);
       for (const p of inside) {
         p.status = "unclear";

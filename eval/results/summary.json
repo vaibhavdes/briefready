@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-14T13:27:00.636Z",
+  "at": "2026-12-14T15:39:28.899Z",
   "rows": [
     {
       "label": "Round 2 engine, rules only",
@@ -181,10 +181,10 @@
       "model": "",
       "split": "test",
       "checks": 255,
-      "overall": 67.1,
+      "overall": 67.5,
       "byKind": {
         "confirmed": {
-          "pct": 48.2,
+          "pct": 50,
           "n": 56
         },
         "excluded": {
@@ -238,7 +238,7 @@
       },
       "bySlice": {
         "english": {
-          "pct": 68.8,
+          "pct": 69.4,
           "n": 157
         },
         "negation": {
@@ -270,7 +270,7 @@
           "n": 44
         },
         "question": {
-          "pct": 69.2,
+          "pct": 76.9,
           "n": 13
         },
         "chat": {
@@ -321,7 +321,7 @@
       "unclearPrecision": 100,
       "invented": 5,
       "msAverage": 3,
-      "msSlowest": 24
+      "msSlowest": 25
     },
     {
       "label": "BriefReady now, rules only",
@@ -642,7 +642,7 @@
       },
       "unclearPrecision": 90,
       "invented": 0,
-      "msAverage": 4,
+      "msAverage": 5,
       "msSlowest": 28
     },
     {
@@ -816,7 +816,7 @@
       "unclearPrecision": 95.5,
       "invented": 0,
       "msAverage": 3,
-      "msSlowest": 25
+      "msSlowest": 26
     },
     {
       "label": "BriefReady now, with Sarvam",
@@ -965,7 +965,7 @@
       "unclearPrecision": 80,
       "invented": 0,
       "msAverage": 5,
-      "msSlowest": 29
+      "msSlowest": 30
     },
     {
       "label": "BriefReady now, with Groq",
@@ -1137,8 +1137,8 @@
       },
       "unclearPrecision": 95.2,
       "invented": 0,
-      "msAverage": 3,
-      "msSlowest": 25
+      "msAverage": 4,
+      "msSlowest": 26
     },
     {
       "label": "BriefReady now, with Groq",
@@ -1287,7 +1287,7 @@
       "unclearPrecision": 90.9,
       "invented": 0,
       "msAverage": 5,
-      "msSlowest": 28
+      "msSlowest": 30
     },
     {
       "label": "Sarvam on its own",
@@ -1460,7 +1460,7 @@
       "unclearPrecision": 54.5,
       "invented": 5,
       "msAverage": 0,
-      "msSlowest": 0
+      "msSlowest": 1
     },
     {
       "label": "Sarvam on its own",

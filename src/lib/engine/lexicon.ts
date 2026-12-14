@@ -23,7 +23,8 @@ export const NEGATION_TRAPS = compile([
   "not sure", "no rush", "not more than", "no later than", "not exceed", "not too", "nothing too", "not later than",
   "zyada nahi", "jyada nahi", "pata nahi", "nahi pata", "nahi hai", "do not have", "don't have", "dont have", "does not have",
   "doesn't have", "not have", "not yet", "if not", "or not", "not only", "no problem", "no issue", "no worries",
-  "not decided", "haven't decided", "no idea", "don't know", "do not know", "dont know", "no matter", "no doubt",
+  "not decided", "haven't decided", "no idea", "tbd", "to be decided", "yet to decide", "will decide later", "not finalised", "not finalized",
+  "baad mein decide", "abhi decide nahi", "don't know", "do not know", "dont know", "no matter", "no doubt",
   "पता नहीं", "नहीं है",
 ]);
 
@@ -48,7 +49,8 @@ export const WISH = compile([
 /** The client isn't decided. */
 export const UNSURE = compile([
   "we think", "i think", "probably", "not sure", "unsure", "i am unsure", "might", "perhaps", "thinking of", "considering",
-  "not decided", "haven't decided", "no idea", "shayad", "pata nahi", "nahi pata", "sochenge", "soch rahe",
+  "not decided", "haven't decided", "no idea", "tbd", "to be decided", "yet to decide", "will decide later", "not finalised", "not finalized",
+  "baad mein decide", "abhi decide nahi", "shayad", "pata nahi", "nahi pata", "sochenge", "soch rahe",
   "शायद", "पता नहीं",
 ]);
 

@@ -52,24 +52,45 @@ const SPEAKER = /^\s*(?:\[[^\]\n]{1,24}\]\s*|\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4},?\s
 const OUR_SIDE = /^(me|you|i|freelancer|agency|developer|designer|us|our team|team|myself|self)$/i;
 const CLIENT_SIDE = /^(client|customer|buyer|owner|sir|ma'?am|boss)$/i;
 
-/** In a pasted chat, the lines that aren't the client's. */
+// "Budget: 20k" is a labelled line, not someone speaking.
+const LABEL = /^(goal|goals|aim|purpose|pages?|budget|price|cost|rate|deadline|timeline|date|time|by|when|features?|requirements?|scope|platform|hosting|domain|audience|target|users|style|design|colou?rs?|theme|fonts?|content|copy|photos|logo|brand|business|company|project|name|type|location|address|city|contact|email|phone|mobile|whatsapp|website|site|app|note|notes|ps|p\.s|re|subject|question|q|answer|ans|a|jawab|उत्तर|reference|references|example|examples|languages?|revisions?|payment|payments|delivery|extra|extras|other|others|must have|nice to have|optional|important|summary|details|description|about|services|products|ref|todo|step \d+|day \d+|phase \d+|option \d+)$/i;
+
+/** In a pasted chat, the lines that aren't the client's. Lines with no
+ * sender belong to whoever spoke last. */
 export function otherSpeakers(text: string): SetAside[] {
-  const lines: { name: string; start: number; end: number; bodyStart: number }[] = [];
+  const lines: { name: string | null; start: number; end: number; bodyStart: number }[] = [];
+  let stamped = 0;
   let pos = 0;
   for (const line of text.split("\n")) {
     const m = line.match(SPEAKER);
-    if (m) lines.push({ name: m[1].trim(), start: pos, end: pos + line.length, bodyStart: pos + m[0].length });
+    const name = m?.[1].trim() ?? null;
+    if (m && name && !LABEL.test(name)) {
+      if (/^\s*(?:\[|\d)/.test(m[0])) stamped++;
+      lines.push({ name, start: pos, end: pos + line.length, bodyStart: pos + m[0].length });
+    } else if (line.trim()) {
+      lines.push({ name: null, start: pos, end: pos + line.length, bodyStart: pos });
+    }
     pos += line.length + 1;
   }
-  const names = [...new Set(lines.map((l) => l.name.toLowerCase()))];
-  if (lines.length < 2 || names.length < 2) return [];
+  const said = lines.filter((l) => l.name);
+  const names = [...new Set(said.map((l) => l.name!.toLowerCase()))];
+  if (said.length < 2 || names.length < 2) return [];
+  // Without timestamps, "Name: text" lines are a chat only if a side is named
+  // ("Client", "Me") or someone speaks twice. Labelled requests never repeat.
+  const sided = names.some((n) => OUR_SIDE.test(n) || CLIENT_SIDE.test(n));
+  const repeats = names.some((n) => said.filter((l) => l.name!.toLowerCase() === n).length > 1);
+  if (!stamped && !sided && !repeats) return [];
   const client =
     names.find((n) => CLIENT_SIDE.test(n)) ??
     names.find((n) => !OUR_SIDE.test(n)) ??
-    lines[0].name.toLowerCase();
-  return lines
-    .filter((l) => l.name.toLowerCase() !== client)
-    .map((l) => ({ m: 0, start: l.bodyStart, end: l.end, quote: text.slice(l.bodyStart, l.end), why: "not-client" as const }));
+    said[0].name!.toLowerCase();
+  const out: SetAside[] = [];
+  let speaker: string | null = null;
+  for (const l of lines) {
+    if (l.name) speaker = l.name.toLowerCase();
+    if (speaker && speaker !== client) out.push({ m: 0, start: l.bodyStart, end: l.end, quote: text.slice(l.bodyStart, l.end), why: "not-client" });
+  }
+  return out;
 }
 
 /** Sentences, with offsets. A line break also ends one. A full stop ends a

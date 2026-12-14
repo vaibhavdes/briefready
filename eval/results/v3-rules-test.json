@@ -4,7 +4,7 @@
   "ai": "off",
   "split": "test",
   "model": null,
-  "at": "2026-12-14T13:49:14.781Z",
+  "at": "2026-12-14T15:39:29.695Z",
   "summary": {
     "cases": 20,
     "checks": 255,
@@ -147,8 +147,8 @@
     },
     "unclearPrecision": 90,
     "invented": 0,
-    "msAverage": 5,
-    "msSlowest": 29,
+    "msAverage": 6,
+    "msSlowest": 35,
     "labelErrors": []
   },
   "cases": [
@@ -249,7 +249,7 @@
       "unclearTp": 0,
       "unclearAll": 0,
       "labelErrors": [],
-      "ms": 29
+      "ms": 35
     },
     {
       "id": "t02",
@@ -338,7 +338,7 @@
       "unclearTp": 3,
       "unclearAll": 3,
       "labelErrors": [],
-      "ms": 28
+      "ms": 29
     },
     {
       "id": "t03",
@@ -427,7 +427,7 @@
       "unclearTp": 0,
       "unclearAll": 0,
       "labelErrors": [],
-      "ms": 17
+      "ms": 23
     },
     {
       "id": "t04",
@@ -696,7 +696,7 @@
       "unclearTp": 2,
       "unclearAll": 2,
       "labelErrors": [],
-      "ms": 1
+      "ms": 6
     },
     {
       "id": "t07",
@@ -775,7 +775,7 @@
       "unclearTp": 1,
       "unclearAll": 2,
       "labelErrors": [],
-      "ms": 1
+      "ms": 4
     },
     {
       "id": "t08",
@@ -864,7 +864,7 @@
       "unclearTp": 0,
       "unclearAll": 0,
       "labelErrors": [],
-      "ms": 3
+      "ms": 7
     },
     {
       "id": "t09",
@@ -958,7 +958,7 @@
       "unclearTp": 0,
       "unclearAll": 0,
       "labelErrors": [],
-      "ms": 2
+      "ms": 3
     },
     {
       "id": "t10",
@@ -1121,7 +1121,7 @@
       "unclearTp": 0,
       "unclearAll": 0,
       "labelErrors": [],
-      "ms": 0
+      "ms": 1
     },
     {
       "id": "t12",
@@ -1302,7 +1302,7 @@
       "unclearTp": 0,
       "unclearAll": 0,
       "labelErrors": [],
-      "ms": 2
+      "ms": 1
     },
     {
       "id": "t14",
@@ -1476,7 +1476,7 @@
       "unclearTp": 0,
       "unclearAll": 0,
       "labelErrors": [],
-      "ms": 0
+      "ms": 1
     },
     {
       "id": "t18",
@@ -1619,7 +1619,7 @@
       "unclearTp": 0,
       "unclearAll": 0,
       "labelErrors": [],
-      "ms": 0
+      "ms": 1
     },
     {
       "id": "t20",
