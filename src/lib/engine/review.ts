@@ -237,6 +237,13 @@ export function reviewThread(input: ReviewInput): ThreadReview {
         points.splice(points.indexOf(a), 1);
       }
     }
+    // One "no" is one point, even when the AI filed it twice under different headings.
+    for (const x of here().filter((p) => p.status === "excluded")) {
+      if (!points.includes(x)) continue;
+      for (const d of here().filter((p) => p !== x && p.status === "excluded" && !p.replacedBy && p.start >= x.start && p.end <= x.end)) {
+        points.splice(points.indexOf(d), 1);
+      }
+    }
 
     // 4. Wishes: "if possible", "ho to accha", "maybe later".
     const wishCues: Span[] = [

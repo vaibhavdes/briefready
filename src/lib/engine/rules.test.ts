@@ -43,6 +43,20 @@ describe("'not wanted'", () => {
     },
   );
 
+  it("one 'no' is one point, even when the AI files it twice", () => {
+    const r = reviewThread({
+      messages: [{ role: "request", text: "Need a gym website. Blog nahi chahiye." }],
+      projectType: "website",
+      now: NOW,
+      ai: {
+        0: [
+          { status: "excluded", slot: "content", category: "constraint", text: "No blog", quote: "Blog nahi chahiye" },
+        ],
+      },
+    });
+    expect(active(r).filter((p) => p.status === "excluded")).toHaveLength(1);
+  });
+
   it("a 'no' goes into Not included, never into the features", () => {
     const f = finalise(one("Need a 4 page website with a contact form. No blog, no online payments."));
     const b = buildBrief(f, NO_EDITS);
