@@ -59,7 +59,9 @@ test("answer link: the client taps answers, and pasting them back updates the br
   await expect(client.getByText(/Quote bhejne se pehle/)).toBeVisible();
   await client.getByRole("button", { name: "Zyada enquiries" }).click();
   await client.getByRole("button", { name: "Abhi chahiye" }).first().click();
-  await client.getByRole("button", { name: "2 rounds" }).first().click();
+  // The live AI can rank the questions differently, so this one may not be in the link.
+  const rounds = client.getByRole("button", { name: "2 rounds" });
+  if (await rounds.count()) await rounds.first().click();
   await client.getByRole("button", { name: "Mere jawab copy karo" }).click();
   const answers = await clipboard(client);
   expect(answers).toContain("Zyada enquiries");

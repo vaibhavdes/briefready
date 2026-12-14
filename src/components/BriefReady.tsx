@@ -172,15 +172,20 @@ export default function BriefReady() {
   });
 
   // Each review gets a mailbox, so the client's answers and sign-off come straight back.
+  // A link copied while the mailbox is being made waits for it, so it never goes out without one.
   const hasResult = Boolean(s.result);
+  const making = useRef<Promise<Inbox | null> | null>(null);
   useEffect(() => {
     if (!store || !hasResult || s.inbox) return;
     let live = true;
-    createInbox().then((inbox) => live && inbox && patch((x) => (x.result && !x.inbox ? { ...x, inbox, seen: 0 } : x)));
+    const p = createInbox();
+    making.current = p;
+    p.then((inbox) => live && inbox && patch((x) => (x.result && !x.inbox ? { ...x, inbox, seen: 0 } : x)));
     return () => {
       live = false;
     };
   }, [store, hasResult, s.inbox]);
+  const getInbox = async () => latest.current?.s.inbox ?? (store && making.current ? await making.current : null);
 
   // Checks the mailbox when the page is open: on focus and every 15 seconds.
   const inboxId = s.inbox?.id;
@@ -798,7 +803,7 @@ export default function BriefReady() {
               )}
               {step === "brief" && (
                 <>
-                  <Brief review={final} version={s.version} edits={s.edits} setEdits={(edits) => save({ ...s, edits })} agreed={s.agreed} inbox={s.inbox} />
+                  <Brief review={final} version={s.version} edits={s.edits} setEdits={(edits) => save({ ...s, edits })} agreed={s.agreed} inbox={s.inbox} getInbox={getInbox} />
                   <Next onClick={() => setStep("questions")} label="Next: questions for the client" />
                 </>
               )}
@@ -812,6 +817,7 @@ export default function BriefReady() {
                   setLang={(lang) => save({ ...s, lang })}
                   title={brief?.title ?? "Project brief"}
                   inbox={s.inbox}
+                  waiting={store && !s.inbox}
                 />
               )}
             </div>

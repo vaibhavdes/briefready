@@ -41,6 +41,7 @@ export default function Questions({
   setLang,
   title,
   inbox,
+  waiting,
 }: {
   questions: ThreadQuestion[];
   qe: QuestionEdits;
@@ -50,6 +51,7 @@ export default function Questions({
   setLang: (l: Lang) => void;
   title: string;
   inbox?: Inbox | null;
+  waiting?: boolean;
 }) {
   const { copied, copy } = useCopy();
   const [format, setFormat] = useState<"chat" | "email">("chat");
@@ -66,7 +68,7 @@ export default function Questions({
       live = false;
     };
   }, [linkKey, title, lang, inbox]);
-  const link = withLink && chosen.length && made?.key === linkKey ? made.link : undefined;
+  const link = withLink && chosen.length && made?.key === linkKey && !waiting ? made.link : undefined;
   const message = questionsMessage(chosen, lang, format, link);
   // The preview shows the link short; the copied message has all of it.
   const shown = link ? message.replace(link, `${link.slice(0, link.indexOf("#") + 9)}…`) : message;

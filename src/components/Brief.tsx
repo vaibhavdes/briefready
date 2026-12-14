@@ -22,6 +22,7 @@ export default function Brief({
   setEdits,
   agreed,
   inbox,
+  getInbox,
 }: {
   review: Final;
   version: number;
@@ -29,6 +30,7 @@ export default function Brief({
   setEdits: (e: Edits) => void;
   agreed: Agreed | null;
   inbox?: Inbox | null;
+  getInbox?: () => Promise<Inbox | null>;
 }) {
   const brief = buildBrief(review, edits);
   const [code, setCode] = useState("");
@@ -161,7 +163,7 @@ export default function Brief({
         </button>
         <button
           type="button"
-          onClick={async () => copy("link", withInbox(await makeBriefLink(window.location.origin, brief, version), inbox))}
+          onClick={async () => copy("link", withInbox(await makeBriefLink(window.location.origin, brief, version), inbox ?? (await getInbox?.())))}
           className="rounded border border-line bg-white px-4 py-2 hover:border-ink"
         >
           {copied === "link" ? "Link copied" : "Copy a read-only link"}
@@ -171,7 +173,7 @@ export default function Brief({
           onClick={async () => {
             // Opened before the link is ready, so pop-up blockers treat it as a click.
             const w = window.open("about:blank", "_blank");
-            const link = withInbox(await makeBriefLink(window.location.origin, brief, version), inbox);
+            const link = withInbox(await makeBriefLink(window.location.origin, brief, version), inbox ?? (await getInbox?.()));
             if (w) w.location.href = link;
             else window.location.href = link;
           }}
