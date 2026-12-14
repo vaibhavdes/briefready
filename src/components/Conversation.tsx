@@ -10,8 +10,8 @@ const RANK: Record<Mark["kind"], number> = { aside: 0, old: 1, ok: 2, out: 3, wi
 function markOf(p: Point): Mark {
   if (p.replacedBy) return { kind: "old", point: p, title: `Replaced later: ${p.text}` };
   if (p.status === "confirmed") return { kind: "ok", point: p, title: `Confirmed: ${p.text}` };
-  if (p.status === "excluded") return { kind: "out", point: p, title: `Not wanted: ${p.text}` };
-  if (p.status === "optional") return { kind: "wish", point: p, title: `A wish, not agreed: ${p.text}` };
+  if (p.status === "excluded") return { kind: "out", point: p, title: /^not wanted:/i.test(p.text) ? p.text : `Not wanted: ${p.text}` };
+  if (p.status === "optional") return { kind: "wish", point: p, title: `A wish, not agreed: ${p.text.replace(/^maybe:\s*/i, "")}` };
   return { kind: "unc", point: p, title: `Unclear: ${p.text}` };
 }
 
