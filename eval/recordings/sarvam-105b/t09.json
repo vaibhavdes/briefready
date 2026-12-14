@@ -1,0 +1,60 @@
+{
+ "0": [
+  {
+   "status": "confirmed",
+   "slot": "scope",
+   "category": "deliverable",
+   "text": "Build Android app for 200 delivery riders",
+   "quote": "Build an Android app for our 200 delivery riders to see assigned orders and mark them delivered",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "features",
+   "category": "feature",
+   "text": "Login with phone OTP",
+   "quote": "Login with phone OTP",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "scope",
+   "category": "deliverable",
+   "text": "View assigned orders and mark delivered",
+   "quote": "see assigned orders and mark them delivered",
+   "reason": ""
+  },
+  {
+   "status": "unclear",
+   "slot": null,
+   "category": "responsibility",
+   "text": "Client provides API",
+   "quote": "We provide the API",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "budget",
+   "category": "budget",
+   "text": "Budget ₹1.5 lakh",
+   "quote": "Budget ₹1.5 lakh",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": null,
+   "category": "date",
+   "text": "Test build by 15 March",
+   "quote": "test build by 15 March",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": null,
+   "category": "date",
+   "text": "Play Store release by 31 March",
+   "quote": "Play Store release by 31 March",
+   "reason": ""
+  }
+ ]
+}

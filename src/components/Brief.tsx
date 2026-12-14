@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { briefToMarkdown, briefToText, buildBrief, TBC, type Edits, type Source } from "@/lib/brief";
+import { encodeBriefLink } from "@/lib/briefLink";
 import type { Final } from "@/lib/engine/finalise";
 import { useCopy } from "./useCopy";
 
@@ -116,6 +117,20 @@ export default function Brief({ review, version, edits, setEdits }: { review: Fi
         </button>
         <button type="button" onClick={() => copy("txt", briefToText(brief, version))} className="rounded border border-line bg-white px-4 py-2 hover:border-ink">
           {copied === "txt" ? "Copied" : "Copy as plain text"}
+        </button>
+        <button
+          type="button"
+          onClick={() => copy("link", encodeBriefLink(window.location.origin, brief, version))}
+          className="rounded border border-line bg-white px-4 py-2 hover:border-ink"
+        >
+          {copied === "link" ? "Link copied" : "Copy a read-only link"}
+        </button>
+        <button
+          type="button"
+          onClick={() => window.open(encodeBriefLink(window.location.origin, brief, version), "_blank", "noopener")}
+          className="rounded border border-line bg-white px-4 py-2 hover:border-ink"
+        >
+          Print or save as PDF
         </button>
         {(Object.keys(edits.fields).length > 0 || edits.removed.length > 0 || edits.added.length > 0 || Object.keys(edits.renamed).length > 0) && (
           <button

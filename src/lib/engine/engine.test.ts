@@ -203,3 +203,46 @@ describe("replies that don't answer anything", () => {
     expect(r.slots.deadline).toBe("confirmed");
   });
 });
+
+describe("AI points must fit their heading", () => {
+  it("a deliverable is not a size, a phone line is not a date", () => {
+    const text = "Need a landing page. Please call me tomorrow.";
+    const r = reviewThread({
+      messages: [{ role: "request", text }],
+      projectType: "website",
+      now: NOW,
+      ai: {
+        0: [
+          { status: "confirmed", slot: "scope", category: "deliverable", text: "landing page", quote: "Need a landing page" },
+          { status: "confirmed", slot: "deadline", category: "date", text: "call", quote: "Please call me" },
+        ],
+      },
+    });
+    expect(r.slots.scope).toBe("missing");
+    expect(active(r).some((p) => p.source === "ai" && p.slot === "deadline")).toBe(false);
+  });
+});
+
+describe("project type", () => {
+  it.each([
+    ["Need a 4 page site for my dental clinic", "website"],
+    ["We want a simple site for our cafe", "website"],
+    ["Can you visit the site on Monday to measure?", "other"],
+  ])("%s", (text, type) => {
+    expect(one(text).projectType).toBe(type);
+  });
+});
+
+describe("brief link", () => {
+  it("round-trips a brief, Hindi included, and refuses a broken one", async () => {
+    const { buildBrief, NO_EDITS } = await import("../brief");
+    const { encodeBriefLink, decodeBriefLink } = await import("../briefLink");
+    const r = finalise(one("मुझे अपनी बेकरी के लिए वेबसाइट चाहिए। 4 पेज, ऑनलाइन ऑर्डर नहीं चाहिए। बजट 15000 रुपये।"));
+    const b = buildBrief(r, NO_EDITS);
+    const link = encodeBriefLink("https://x.test", b, 2);
+    const p = decodeBriefLink(new URL(link).hash)!;
+    expect(p.n).toBe(2);
+    expect(p.f.find(([l]) => l === "Not included")?.[1]).toContain("ऑनलाइन ऑर्डर");
+    expect(decodeBriefLink("#xyz")).toBeNull();
+  });
+});

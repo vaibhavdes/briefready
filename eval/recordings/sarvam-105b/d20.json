@@ -1,0 +1,36 @@
+{
+ "0": [
+  {
+   "status": "confirmed",
+   "slot": "features",
+   "category": "feature",
+   "text": "Menu, photos, online cake order",
+   "quote": "menu, photos and online cake order",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "budget",
+   "category": "budget",
+   "text": "Budget flexible",
+   "quote": "budget flexible",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "deadline",
+   "category": "date",
+   "text": "Quickly",
+   "quote": "quickly",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "style",
+   "category": "style",
+   "text": "Modern website",
+   "quote": "modern website",
+   "reason": ""
+  }
+ ]
+}

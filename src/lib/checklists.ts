@@ -243,7 +243,7 @@ const TYPE_WORDS: Record<Exclude<ProjectType, "other">, RegExp> = {
   app: /\b(mobile app|android app|ios app|iphone app|app\b|application for (?:android|ios|phones?)|play ?store|app ?store)/i,
   branding: /\b(logo|brand identity|branding|visiting cards?|business cards?|brand guidelines?)\b/i,
   content: /\b(blog posts?|articles?|copywriting|social media posts?|instagram posts?|reels|captions|newsletter content|content calendar)\b/i,
-  website: /\b(website|web ?site|landing page|web page|webpage|portfolio site|wordpress)\b/i,
+  website: /\b(website|web ?site|(?:\d+[- ]?pages?|one[- ]page|single[- ]page|simple|small|basic|new|business|company|clinic|personal|static|my|our|a)\s+site|landing page|web page|webpage|portfolio site|wordpress)\b/i,
 };
 
 export function detectProjectType(text: string): { type: ProjectType; quote: string | null } {

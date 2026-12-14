@@ -1,0 +1,36 @@
+{
+ "0": [
+  {
+   "status": "unclear",
+   "slot": "scope",
+   "category": "feature",
+   "text": "dashboard later",
+   "quote": "maybe a dashboard later",
+   "reason": "The client mentions a dashboard may be added later but does not specify requirements or confirm it is included now."
+  },
+  {
+   "status": "excluded",
+   "slot": "scope",
+   "category": "feature",
+   "text": "no blog",
+   "quote": "Should we include a blog?",
+   "reason": "The client asks a question about including a blog, which indicates they do not want it included unless clarified; treated as excluded until confirmed."
+  },
+  {
+   "status": "unclear",
+   "slot": "budget",
+   "category": "budget",
+   "text": "budget around 2000",
+   "quote": "Budget around $2,000",
+   "reason": "The client provides a budget figure but it is vague as it is an approximation without further breakdown or confirmation of what it covers."
+  },
+  {
+   "status": "unclear",
+   "slot": "scope",
+   "category": "feature",
+   "text": "landing page",
+   "quote": "Need a landing page",
+   "reason": "The client states a need for a landing page but does not specify details such as pages, sections, or functionality, making it unclear."
+  }
+ ]
+}

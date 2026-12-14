@@ -1,0 +1,28 @@
+{
+ "0": [
+  {
+   "status": "unclear",
+   "slot": "scope",
+   "category": "other",
+   "text": "Uncertain about newsletter need",
+   "quote": "I am unsure about the newsletter",
+   "reason": "Client is unsure whether they need a newsletter feature"
+  },
+  {
+   "status": "confirmed",
+   "slot": "features",
+   "category": "feature",
+   "text": "Members area with forum",
+   "quote": "a members area, probably with a forum",
+   "reason": "Clearly stated as a likely need"
+  },
+  {
+   "status": "confirmed",
+   "slot": null,
+   "category": "other",
+   "text": "Alumni association website",
+   "quote": "It's for our alumni association website",
+   "reason": "Identifies the project type"
+  }
+ ]
+}

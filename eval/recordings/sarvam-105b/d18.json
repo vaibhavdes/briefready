@@ -1,0 +1,60 @@
+{
+ "0": [
+  {
+   "status": "confirmed",
+   "slot": "scope",
+   "category": "deliverable",
+   "text": "4-page website for café",
+   "quote": "4-page website (Home, Menu, Gallery, Contact)"
+  },
+  {
+   "status": "confirmed",
+   "slot": "features",
+   "category": "feature",
+   "text": "Home, Menu, Gallery, Contact pages",
+   "quote": "Home, Menu, Gallery, Contact"
+  },
+  {
+   "status": "confirmed",
+   "slot": "content",
+   "category": "other",
+   "text": "Client will send photos and text",
+   "quote": "We'll send all photos and text by 5 Jan"
+  },
+  {
+   "status": "confirmed",
+   "slot": "platform",
+   "category": "constraint",
+   "text": "Use existing domain cafebrew.in",
+   "quote": "Use our existing domain cafebrew.in"
+  },
+  {
+   "status": "confirmed",
+   "slot": "budget",
+   "category": "budget",
+   "text": "Budget is 30000 rupees",
+   "quote": "Budget ₹30,000"
+  },
+  {
+   "status": "confirmed",
+   "slot": "deadline",
+   "category": "date",
+   "text": "Live by 20 January",
+   "quote": "live by 20 January"
+  },
+  {
+   "status": "confirmed",
+   "slot": "revisions",
+   "category": "constraint",
+   "text": "Two rounds of revisions",
+   "quote": "Two rounds of revisions"
+  },
+  {
+   "status": "confirmed",
+   "slot": "acceptance",
+   "category": "constraint",
+   "text": "Done means live on domain and working on phones",
+   "quote": "Done means live on our domain and working on phones"
+  }
+ ]
+}

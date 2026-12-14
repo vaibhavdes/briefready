@@ -36,6 +36,9 @@ const HEAVY = compile(L.HEAVY.map(([t]) => t));
 const HEAVY_W = new Map(L.HEAVY.map(([t, w]) => [compile([t])[0].keys.join(" "), w]));
 const REQUEST_WORDS = /\b(need|needs|want|wants|chahiye|build|make|design|create|banana|banwana|banani|develop|redo|redesign|website|app|logo|store|shop)\b|चाहिए|वेबसाइट|ऐप/i;
 
+// The job's size needs a number or a count; a deadline needs a time word.
+const SIZE_WORDS = /\d|\b(?:one|two|three|four|five|six|seven|eight|nine|ten|single|few|couple|ek|do|teen|char|paanch|chhe|saat|aath)\b|एक|दो|तीन|चार|पांच|पाँच|छह|सात|आठ|दस/i;
+const TIME_WORDS = /\d|\b(?:today|tonight|tomorrow|day|days|week|weeks|weekend|month|months|year|asap|urgent|soon|quick|quickly|fast|deadline|launch|before|after|by|until|till|end|jan\w*|feb\w*|mar\w*|apr\w*|may|jun\w*|jul\w*|aug\w*|sep\w*|oct\w*|nov\w*|dec\w*|monday|tuesday|wednesday|thursday|friday|saturday|sunday|diwali|holi|eid|christmas|navratri|ganesh\w*|aaj|kal|parso|hafte|hafta|mahine|mahina|din|saal|jaldi|turant|pehle|tak|baad)\b|आज|कल|हफ़्ते|हफ्ते|महीने|दिन|साल|तक|पहले|जल्दी|दिवाली|जनवरी|फ़रवरी|फरवरी|मार्च|अप्रैल|मई|जून|जुलाई|अगस्त|सितंबर|अक्टूबर|नवंबर|दिसंबर/i;
 const GOAL_WORDS = /\b(?:to|so that|so we|taaki|in order|more|increase|grow|sell|selling|leads?|enquir\w*|bookings?|attract|reach|awareness|showcase|trust|bech\w*|badhana|zyada)\b|बढ़|ज़्यादा|ताकि/i;
 const SAME = /^(?:same|wahi|vahi|as before|as discussed|unchanged|no change)\b|\bsame (?:budget|date|deadline|pages?)\b|\b(?:budget|date) (?:same|wahi)\b/i;
 
@@ -154,6 +157,9 @@ export function reviewThread(input: ReviewInput): ThreadReview {
       const q = text.slice(pos.start, pos.end);
       // "for my gym" says who the client is, not what the work should achieve.
       if (slot === "goal" && !GOAL_WORDS.test(q)) continue;
+      // "Need a landing page" is the deliverable, not its size; "call me on …" is not a date.
+      if (slot === "scope" && !SIZE_WORDS.test(q)) continue;
+      if (slot === "deadline" && !TIME_WORDS.test(q)) continue;
       // A question about price is not a budget.
       if (findPhrases(words(q), L.PRICE_ASK).length) continue;
       if (here().some((p) => overlap(p, pos) && (p.slot === slot || slot === null))) continue;

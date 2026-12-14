@@ -1,0 +1,28 @@
+{
+ "0": [
+  {
+   "status": "confirmed",
+   "slot": "goal",
+   "category": "other",
+   "text": "Website for coaching class",
+   "quote": "Website chahiye coaching class ke liye"
+  },
+  {
+   "status": "confirmed",
+   "slot": "budget",
+   "category": "budget",
+   "text": "Low budget",
+   "quote": "Budget kam hai"
+  }
+ ],
+ "1": [
+  {
+   "status": "unclear",
+   "slot": "scope",
+   "category": "constraint",
+   "text": "pages are unclear",
+   "quote": "Pages aap dekh lo",
+   "reason": "The client did not specify the number of pages, leaving it vague and open to interpretation."
+  }
+ ]
+}

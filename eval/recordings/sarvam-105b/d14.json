@@ -1,0 +1,68 @@
+{
+ "0": [
+  {
+   "status": "confirmed",
+   "slot": "scope",
+   "category": "constraint",
+   "text": "5 page website",
+   "quote": "5 page website"
+  },
+  {
+   "status": "confirmed",
+   "slot": "deliverable",
+   "category": "deliverable",
+   "text": "Home page",
+   "quote": "Home"
+  },
+  {
+   "status": "confirmed",
+   "slot": "deliverable",
+   "category": "deliverable",
+   "text": "About page",
+   "quote": "About"
+  },
+  {
+   "status": "confirmed",
+   "slot": "deliverable",
+   "category": "deliverable",
+   "text": "Services page",
+   "quote": "Services",
+   "reason": "The client listed the page names but did not specify what each page will contain or its purpose."
+  },
+  {
+   "status": "confirmed",
+   "slot": "deliverable",
+   "category": "deliverable",
+   "text": "Gallery page",
+   "quote": "Gallery"
+  },
+  {
+   "status": "confirmed",
+   "slot": "deliverable",
+   "category": "deliverable",
+   "text": "Testimonials page",
+   "quote": "Testimonials"
+  },
+  {
+   "status": "confirmed",
+   "slot": "deliverable",
+   "category": "deliverable",
+   "text": "Blog page",
+   "quote": "Blog"
+  },
+  {
+   "status": "confirmed",
+   "slot": "deliverable",
+   "category": "deliverable",
+   "text": "Contact page",
+   "quote": "Contact"
+  },
+  {
+   "status": "confirmed",
+   "slot": "budget",
+   "category": "budget",
+   "text": "Budget ₹25,000",
+   "quote": "₹25,000"
+  }
+ ]
+}

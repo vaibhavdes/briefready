@@ -1,0 +1,32 @@
+{
+ "0": [
+  {
+   "status": "confirmed",
+   "slot": "scope",
+   "category": "deliverable",
+   "text": "5 page website",
+   "quote": "5 page website"
+  },
+  {
+   "status": "confirmed",
+   "slot": "scope",
+   "category": "deliverable",
+   "text": "logo",
+   "quote": "a logo"
+  },
+  {
+   "status": "confirmed",
+   "slot": "deadline",
+   "category": "date",
+   "text": "by 20 Dec",
+   "quote": "by 20 Dec"
+  },
+  {
+   "status": "confirmed",
+   "slot": "scope",
+   "category": "deliverable",
+   "text": "for my bakery",
+   "quote": "for my bakery"
+  }
+ ]
+}

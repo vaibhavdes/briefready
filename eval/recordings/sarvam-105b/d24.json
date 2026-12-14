@@ -1,0 +1,26 @@
+{
+ "0": [
+  {
+   "status": "confirmed",
+   "slot": "scope",
+   "category": "constraint",
+   "text": "Website with no ads",
+   "quote": "no ads"
+  },
+  {
+   "status": "unclear",
+   "slot": "style",
+   "category": "constraint",
+   "text": "Not sure about colours yet",
+   "quote": "Not sure about colours yet",
+   "reason": "The client is unsure about colours and has not specified them."
+  },
+  {
+   "status": "confirmed",
+   "slot": "deadline",
+   "category": "date",
+   "text": "March deadline",
+   "quote": "sometime in March is fine"
+  }
+ ]
+}

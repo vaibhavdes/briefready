@@ -1,0 +1,32 @@
+{
+ "0": [
+  {
+   "status": "confirmed",
+   "slot": "features",
+   "category": "feature",
+   "text": "School website features",
+   "quote": "Admission form, gallery, notice board, contact page"
+  },
+  {
+   "status": "confirmed",
+   "slot": "content",
+   "category": "responsibility",
+   "text": "Client provides content",
+   "quote": "Content hum denge"
+  },
+  {
+   "status": "confirmed",
+   "slot": "deadline",
+   "category": "date",
+   "text": "Two weeks deadline",
+   "quote": "2 hafte mein chahiye"
+  },
+  {
+   "status": "confirmed",
+   "slot": "budget",
+   "category": "budget",
+   "text": "Budget up to 40k",
+   "quote": "40 hazaar tak, zyada nahi"
+  }
+ ]
+}

@@ -26,6 +26,15 @@ const NOTICE: Record<AiError["kind"], string> = {
   format: "The AI's answer couldn't be read, so this review used rules only. Running it again usually works.",
 };
 
+// The same message reviewed again (a repeat click, a sample, a re-run after a refresh) reuses
+// the AI's earlier answer instead of spending another request. Kept in server memory.
+const cache = new Map<string, { at: number; items: DraftPoint[]; model: string }>();
+const CACHE_MS = 60 * 60_000;
+function remember(key: string, items: DraftPoint[], model: string) {
+  cache.set(key, { at: Date.now(), items, model });
+  if (cache.size > 500) cache.delete(cache.keys().next().value as string);
+}
+
 export async function runReview(opts: {
   messages: { role: "request" | "reply"; text: string }[];
   projectType: ProjectType | null;
@@ -43,13 +52,24 @@ export async function runReview(opts: {
   let notice: string | undefined = opts.targets.length ? undefined : "No AI is set up, so this review used rules only. It still checks every quote, vague word and missing decision.";
   const projectType = opts.projectType;
 
-  for (const target of opts.targets) {
+  const text = mask(opts.messages[last].text).text;
+  const earlier = opts.messages.slice(0, last).map((m) => mask(m.text).text);
+  const key = JSON.stringify([projectType, text, earlier]);
+  const hit = opts.targets.length ? cache.get(key) : undefined;
+  if (hit && Date.now() - hit.at < CACHE_MS) {
+    drafts[last] = hit.items;
+    mode = "ai";
+    model = hit.model;
+    notice = undefined;
+  }
+
+  for (const target of hit && mode === "ai" ? [] : opts.targets) {
     try {
       const r = await readWithAi({
         target,
         // Contact details and signatures are hidden before anything leaves for the AI.
-        text: mask(opts.messages[last].text).text,
-        earlier: opts.messages.slice(0, last).map((m) => mask(m.text).text),
+        text,
+        earlier,
         projectType: opts.projectType,
         timeoutMs: Math.max(5_000, 40_000 - (Date.now() - t0)),
       });
@@ -57,12 +77,14 @@ export async function runReview(opts: {
       mode = "ai";
       model = `${target.label}, ${target.model}`;
       notice = undefined;
+      remember(key, r.items, model);
       break;
     } catch (e) {
       const kind = e instanceof AiError ? e.kind : "network";
       notice = NOTICE[kind];
       // A busy or slow service: try the next one. A bad key or model: stop.
-      if (kind !== "rate" && kind !== "network") break;
+      // A busy, unreachable or garbled answer moves on to the next AI; a bad key or model doesn't.
+      if (kind !== "rate" && kind !== "network" && kind !== "format") break;
       if (Date.now() - t0 > 35_000) break;
     }
   }

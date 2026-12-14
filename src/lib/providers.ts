@@ -1,7 +1,7 @@
 // Shared by the settings dialog and the server. All three speak the
 // OpenAI-style /chat/completions format, so one client covers them.
 
-export type ProviderId = "groq" | "gemini" | "asi" | "custom";
+export type ProviderId = "groq" | "gemini" | "sarvam" | "custom";
 
 export type AiSettings = {
   provider: ProviderId;
@@ -26,11 +26,12 @@ export const PROVIDERS: Record<ProviderId, { label: string; baseUrl: string; mod
     models: ["gemini-2.5-flash", "gemini-2.5-flash-lite"],
     keyHint: "Free key from aistudio.google.com → Get API key",
   },
-  asi: {
-    label: "ASI:One (Fetch.ai)",
-    baseUrl: "https://api.asi1.ai/v1",
-    models: ["asi1-mini", "asi1"],
-    keyHint: "Key from asi1.ai → Developer → API keys",
+  sarvam: {
+    label: "Sarvam AI",
+    // v2 is Sarvam's OpenAI-compatible endpoint. Its models are trained for Indian languages.
+    baseUrl: "https://api.sarvam.ai/v2",
+    models: ["sarvam-105b"],
+    keyHint: "Key from dashboard.sarvam.ai → API keys",
   },
   custom: {
     label: "Other (OpenAI-compatible)",

@@ -1,0 +1,28 @@
+{
+ "0": [
+  {
+   "status": "confirmed",
+   "slot": "features",
+   "category": "feature",
+   "text": "Landing page for webinar",
+   "quote": "Need a landing page for our webinar",
+   "reason": ""
+  },
+  {
+   "status": "optional",
+   "slot": "features",
+   "category": "feature",
+   "text": "Countdown timer if possible",
+   "quote": "if possible",
+   "reason": ""
+  },
+  {
+   "status": "optional",
+   "slot": "features",
+   "category": "feature",
+   "text": "Short video later maybe",
+   "quote": "Maybe a short video later",
+   "reason": ""
+  }
+ ]
+}

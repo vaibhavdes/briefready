@@ -3,8 +3,8 @@
   "engine": "plain",
   "ai": "replay",
   "split": "dev",
-  "model": null,
-  "at": "2026-12-13T20:53:50.070Z",
+  "model": "openai/gpt-oss-120b",
+  "at": "2026-12-14T13:27:00.400Z",
   "summary": {
     "cases": 30,
     "checks": 438,
@@ -172,7 +172,7 @@
     "unclearPrecision": 75,
     "invented": 6,
     "msAverage": 0,
-    "msSlowest": 0,
+    "msSlowest": 1,
     "labelErrors": []
   },
   "cases": [
@@ -258,7 +258,7 @@
       "unclearTp": 0,
       "unclearAll": 0,
       "labelErrors": [],
-      "ms": 0
+      "ms": 1
     },
     {
       "id": "d02",

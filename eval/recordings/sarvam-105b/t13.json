@@ -1,0 +1,40 @@
+{
+ "0": [
+  {
+   "status": "confirmed",
+   "slot": "scope",
+   "category": "deliverable",
+   "text": "Site needs four pages",
+   "quote": "Home, Courses, Faculty and Contact pages"
+  },
+  {
+   "status": "confirmed",
+   "slot": "features",
+   "category": "feature",
+   "text": "No online student registration",
+   "quote": "Students should not be able to register online for now"
+  },
+  {
+   "status": "confirmed",
+   "slot": "scope",
+   "category": "deliverable",
+   "text": "Design a new logo",
+   "quote": "please design one"
+  },
+  {
+   "status": "confirmed",
+   "slot": "deadline",
+   "category": "date",
+   "text": "Launch before June batch",
+   "quote": "Launch before the new batch starts in June"
+  },
+  {
+   "status": "unclear",
+   "slot": "content",
+   "category": "other",
+   "text": "Enquiry method",
+   "quote": "enquiries by phone are fine",
+   "reason": "Does not specify whether phone number or form should be provided."
+  }
+ ]
+}

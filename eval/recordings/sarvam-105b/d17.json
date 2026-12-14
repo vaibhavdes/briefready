@@ -1,0 +1,46 @@
+{
+ "0": [
+  {
+   "status": "confirmed",
+   "slot": "scope",
+   "category": "deliverable",
+   "text": "500 products online store",
+   "quote": "500 products"
+  },
+  {
+   "status": "confirmed",
+   "slot": "features",
+   "category": "feature",
+   "text": "payment gateway integration",
+   "quote": "payment gateway"
+  },
+  {
+   "status": "confirmed",
+   "slot": "features",
+   "category": "feature",
+   "text": "delivery tracking",
+   "quote": "delivery tracking"
+  },
+  {
+   "status": "confirmed",
+   "slot": "scope",
+   "category": "deliverable",
+   "text": "mobile app development",
+   "quote": "mobile app"
+  },
+  {
+   "status": "confirmed",
+   "slot": "budget",
+   "category": "budget",
+   "text": "budget is 5k",
+   "quote": "Budget is 5k"
+  },
+  {
+   "status": "confirmed",
+   "slot": "scope",
+   "category": "deliverable",
+   "text": "online store",
+   "quote": "online store"
+  }
+ ]
+}

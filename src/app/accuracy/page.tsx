@@ -27,7 +27,8 @@ const KIND: Record<string, string> = {
 export default function Accuracy() {
   const get = (label: string, split: string) => summary.rows.find((r) => r.label === label && r.split === split) as Row;
   const labels = [...new Set(summary.rows.map((r) => r.label))];
-  const best = get("BriefReady now, with AI", "test");
+  const best = get("BriefReady now, with Sarvam", "test");
+  const lat = summary.latency;
   return (
     <main className="mx-auto max-w-3xl px-5 pb-20 pt-10">
       <Link href="/" className="text-sm text-muted underline underline-offset-2 hover:text-ink">
@@ -66,11 +67,30 @@ export default function Accuracy() {
         </table>
       </div>
       <p className="mt-2 text-xs text-muted">
-        Percent of {best.checks} checks on the locked set ({get("BriefReady now, with AI", "dev").checks} on the build set). AI: {summary.model}, answers recorded once and replayed, so anyone gets
-        the same numbers. Scored {new Date(summary.at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}.
+        Percent of {best.checks} checks on the locked set ({get("BriefReady now, with Sarvam", "dev").checks} on the build set). Sarvam is sarvam-105b; Groq is openai/gpt-oss-120b. The AI
+        answers were recorded once and are replayed, so anyone gets the same numbers. Scored {new Date(summary.at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}.
       </p>
 
-      <h2 className="mt-10 text-xl font-semibold">By kind, locked set, with AI</h2>
+      {lat && (
+        <>
+          <h2 className="mt-10 text-xl font-semibold">Speed</h2>
+          <p className="mt-2 text-[15px] text-muted">
+            The first message of all {lat.requests} cases sent to each AI, about one request every two seconds. That&apos;s why Sarvam is tried first and Groq is the fallback.
+          </p>
+          <ul className="mt-3 space-y-1.5">
+            {lat.providers.map((p) => (
+              <li key={p.label} className="flex justify-between border-b border-line py-1.5 text-sm">
+                <span>{p.label}</span>
+                <span className="tabular-nums">
+                  half under {((p.medianMs ?? 0) / 1000).toFixed(1)} s · 9 in 10 under {((p.p90Ms ?? 0) / 1000).toFixed(1)} s · {p.ok} of {lat.requests} answered
+                </span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+
+      <h2 className="mt-10 text-xl font-semibold">By kind, locked set, with Sarvam</h2>
       <ul className="mt-3 grid gap-x-8 gap-y-1.5 sm:grid-cols-2">
         {Object.entries(best.byKind)
           .filter(([k]) => KIND[k])
@@ -90,7 +110,7 @@ export default function Accuracy() {
 
       <h2 className="mt-10 text-xl font-semibold">What this does and doesn&apos;t show</h2>
       <ul className="mt-3 list-disc space-y-2 pl-5 text-[15px]">
-        <li>The AI on its own misses many &ldquo;no&rdquo;s and wishes and confirms things the client said they didn&apos;t want. The rules around it are what make the difference.</li>
+        <li>Either AI on its own misses many &ldquo;no&rdquo;s and wishes and confirms things the client said they didn&apos;t want. The rules around it are what make the difference.</li>
         <li>Without any AI, BriefReady scores almost the same, so it still works when the AI is down or busy.</li>
         <li>
           The messages were written by us, in the style of real requests. Real clients will be messier.

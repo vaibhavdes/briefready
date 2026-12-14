@@ -1,0 +1,28 @@
+{
+ "0": [
+  {
+   "status": "confirmed",
+   "slot": "budget",
+   "category": "budget",
+   "text": "Budget is 8000",
+   "quote": "Budget 8k",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "scope",
+   "category": "constraint",
+   "text": "10 pages ecommerce store",
+   "quote": "10 pages, ecommerce bhi",
+   "reason": ""
+  },
+  {
+   "status": "unclear",
+   "slot": "style",
+   "category": "style",
+   "text": "Premium look cheap",
+   "quote": "Sasta chahiye but premium lagna chahiye",
+   "reason": "Vague subjective description without measurable criteria"
+  }
+ ]
+}

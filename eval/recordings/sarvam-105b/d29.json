@@ -1,0 +1,46 @@
+{
+ "0": [
+  {
+   "status": "confirmed",
+   "slot": "scope",
+   "category": "deliverable",
+   "text": "5 page website for clinic",
+   "quote": "5 page website for my clinic",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "budget",
+   "category": "budget",
+   "text": "budget 30k",
+   "quote": "budget 30k",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "deadline",
+   "category": "date",
+   "text": "by 10 Feb",
+   "quote": "by 10 Feb",
+   "reason": ""
+  }
+ ],
+ "1": [
+  {
+   "status": "confirmed",
+   "slot": "scope",
+   "category": "deliverable",
+   "text": "8 page website",
+   "quote": "8 pages",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "budget",
+   "category": "budget",
+   "text": "Same budget",
+   "quote": "Same budget",
+   "reason": ""
+  }
+ ]
+}

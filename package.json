@@ -14,7 +14,8 @@
     "typecheck": "tsc --noEmit",
     "eval:stress": "node --import tsx eval/stress.ts",
     "eval:check": "node --import tsx eval/check.ts",
-    "eval:all": "node --import tsx eval/all.ts"
+    "eval:all": "node --import tsx eval/all.ts",
+    "eval:latency": "node --import tsx eval/latency.ts"
   },
   "dependencies": {
     "chrono-node": "^2.10.3",

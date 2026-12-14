@@ -59,7 +59,7 @@ export default function DecisionBoard({
               }`}
             >
               <span className="font-medium">{d.label}</span>
-              <span className="opacity-80">{WORD[state]}</span>
+              <span>{WORD[state]}</span>
             </button>
           );
         })}

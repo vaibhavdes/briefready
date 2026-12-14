@@ -3,8 +3,8 @@
   "engine": "plain",
   "ai": "replay",
   "split": "test",
-  "model": null,
-  "at": "2026-12-13T20:53:50.313Z",
+  "model": "openai/gpt-oss-120b",
+  "at": "2026-12-14T13:27:00.630Z",
   "summary": {
     "cases": 20,
     "checks": 255,

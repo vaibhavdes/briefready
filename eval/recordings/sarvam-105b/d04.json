@@ -1,0 +1,28 @@
+{
+ "0": [
+  {
+   "status": "unclear",
+   "slot": "scope",
+   "category": "constraint",
+   "text": "Page count changed",
+   "quote": "let's keep it to one page for now",
+   "reason": "Client first said 6 pages then changed to one page, making the final page count unclear."
+  },
+  {
+   "status": "confirmed",
+   "slot": "budget",
+   "category": "budget",
+   "text": "Budget is 10k",
+   "quote": "Max 10k",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "features",
+   "category": "feature",
+   "text": "6 pages listed",
+   "quote": "home, trainers, plans, gallery, blog, contact",
+   "reason": ""
+  }
+ ]
+}

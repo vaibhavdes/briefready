@@ -1,0 +1,70 @@
+{
+ "0": [
+  {
+   "status": "unclear",
+   "slot": "scope",
+   "category": "other",
+   "text": "modern look",
+   "quote": "modern look",
+   "reason": "The term 'modern look' is vague and subjective."
+  },
+  {
+   "status": "unclear",
+   "slot": "deadline",
+   "category": "date",
+   "text": "quickly",
+   "quote": "quickly",
+   "reason": "The word 'quickly' is vague and lacks a specific deadline."
+  },
+  {
+   "status": "unclear",
+   "slot": "budget",
+   "category": "budget",
+   "text": "Budget flexible",
+   "quote": "Budget flexible",
+   "reason": "The client indicates flexibility but does not state a specific budget amount."
+  },
+  {
+   "status": "unclear",
+   "slot": "style",
+   "category": "style",
+   "text": "modern look",
+   "quote": "modern look",
+   "reason": "The client requests a modern look but does not specify details."
+  }
+ ],
+ "1": [
+  {
+   "status": "confirmed",
+   "slot": "scope",
+   "category": "deliverable",
+   "text": "5 pages website",
+   "quote": "5 pages is fine",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "budget",
+   "category": "budget",
+   "text": "Budget 25k",
+   "quote": "Budget 25k",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "deadline",
+   "category": "date",
+   "text": "Live by 15 January",
+   "quote": "by 15 January",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "content",
+   "category": "responsibility",
+   "text": "Client will send photos",
+   "quote": "We'll send the photos",
+   "reason": ""
+  }
+ ]
+}

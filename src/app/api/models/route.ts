@@ -3,7 +3,7 @@ import { safeBaseUrl } from "@/lib/net";
 import { PROVIDERS } from "@/lib/providers";
 
 const Body = z.object({
-  provider: z.enum(["groq", "gemini", "asi", "custom"]),
+  provider: z.enum(["groq", "gemini", "sarvam", "custom"]),
   baseUrl: z.string().trim().max(300),
   apiKey: z.string().trim().max(300),
 });
@@ -16,7 +16,7 @@ export async function POST(request: Request) {
 
   const baseUrl = provider === "custom" ? safeBaseUrl(parsed.data.baseUrl) : PROVIDERS[provider].baseUrl;
   if (!baseUrl) return Response.json({ error: "The base URL must be a public https address." }, { status: 400 });
-  const key = apiKey || (provider === "groq" ? process.env.GROQ_API_KEY : provider === "asi" ? process.env.ASI_ONE_API_KEY : undefined);
+  const key = apiKey || (provider === "groq" ? process.env.GROQ_API_KEY : provider === "sarvam" ? process.env.SARVAM_API_KEY : undefined);
   if (!key) return Response.json({ error: "Add an API key first." }, { status: 400 });
 
   try {

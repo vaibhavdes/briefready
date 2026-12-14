@@ -1,0 +1,39 @@
+{
+ "0": [
+  {
+   "status": "confirmed",
+   "slot": "deliverable",
+   "category": "deliverable",
+   "text": "1000 products e-commerce site",
+   "quote": "1000 products"
+  },
+  {
+   "status": "confirmed",
+   "slot": "features",
+   "category": "feature",
+   "text": "payments integration",
+   "quote": "payments"
+  },
+  {
+   "status": "confirmed",
+   "slot": "features",
+   "category": "feature",
+   "text": "admin panel",
+   "quote": "admin panel"
+  },
+  {
+   "status": "confirmed",
+   "slot": "deadline",
+   "category": "date",
+   "text": "by this weekend",
+   "quote": "by this weekend"
+  },
+  {
+   "status": "confirmed",
+   "slot": "scope",
+   "category": "constraint",
+   "text": "full e-commerce website",
+   "quote": "full e-commerce website"
+  }
+ ]
+}

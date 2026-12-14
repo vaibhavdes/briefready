@@ -1,0 +1,44 @@
+{
+ "0": [
+  {
+   "status": "confirmed",
+   "slot": "features",
+   "category": "feature",
+   "text": "Menu and gallery pages needed",
+   "quote": "Menu aur gallery chahiye",
+   "reason": ""
+  },
+  {
+   "status": "excluded",
+   "slot": "features",
+   "category": "feature",
+   "text": "No blog required",
+   "quote": "Blog nahi chahiye",
+   "reason": ""
+  },
+  {
+   "status": "optional",
+   "slot": "deadline",
+   "category": "date",
+   "text": "Prefer delivery next week",
+   "quote": "Agale hafte tak ho sake to accha",
+   "reason": "The client expresses a preference rather than a firm deadline."
+  },
+  {
+   "status": "confirmed",
+   "slot": "content",
+   "category": "responsibility",
+   "text": "Client will provide photos",
+   "quote": "Photos hum bhej denge",
+   "reason": ""
+  },
+  {
+   "status": "optional",
+   "slot": "budget",
+   "category": "budget",
+   "text": "No payment needed",
+   "quote": "payment ki zarurat nahi",
+   "reason": "The client states no payment is needed, but this is a budget-related statement that may be ambiguous in context."
+  }
+ ]
+}

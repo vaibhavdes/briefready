@@ -1,0 +1,28 @@
+{
+ "0": [
+  {
+   "status": "confirmed",
+   "slot": "scope",
+   "category": "constraint",
+   "text": "5 pages must be kept",
+   "quote": "same 5 pages",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "features",
+   "category": "feature",
+   "text": "Secure document upload",
+   "quote": "upload documents securely",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "deadline",
+   "category": "date",
+   "text": "Launch by 31 January",
+   "quote": "live by 31 January",
+   "reason": ""
+  }
+ ]
+}

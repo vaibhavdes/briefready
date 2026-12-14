@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-14T13:26:45.731Z",
+  "requests": 50,
+  "providers": [
+    {
+      "label": "Sarvam",
+      "model": "sarvam-105b",
+      "ok": 50,
+      "failed": {},
+      "medianMs": 568,
+      "p90Ms": 1005,
+      "maxMs": 1563
+    },
+    {
+      "label": "Groq",
+      "model": "openai/gpt-oss-120b",
+      "ok": 48,
+      "failed": {
+        "rate": 2
+      },
+      "medianMs": 7334,
+      "p90Ms": 8169,
+      "maxMs": 9899
+    }
+  ]
+}

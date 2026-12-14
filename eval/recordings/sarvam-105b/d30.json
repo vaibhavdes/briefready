@@ -1,0 +1,30 @@
+{
+ "0": [
+  {
+   "status": "confirmed",
+   "slot": "goal",
+   "category": "other",
+   "text": "Build an app for gym class booking",
+   "quote": "Need an app for my gym members to book classes.",
+   "reason": ""
+  }
+ ],
+ "1": [
+  {
+   "status": "confirmed",
+   "slot": "platform",
+   "category": "constraint",
+   "text": "Works on both phones",
+   "quote": "Both",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "deadline",
+   "category": "date",
+   "text": "Ready by end of February",
+   "quote": "By end of February",
+   "reason": ""
+  }
+ ]
+}

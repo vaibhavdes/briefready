@@ -75,7 +75,7 @@ The AI reads; code decides. The AI can suggest a point but cannot confirm it. It
 
 The engine has no server-only code, so the browser runs it too. Marking a point as clear, or reopening a saved review, works out the result again on the spot.
 
-**AI providers.** The shared AI is Groq (`openai/gpt-oss-120b`, then two other Groq models if one is busy), then ASI:One by Fetch.ai if a key is set. Anyone can add their own key for Groq, Gemini, ASI:One or any OpenAI-compatible service under **AI** in the header. The key stays in their browser and is sent only with their own reviews.
+**AI providers.** The shared AI is Sarvam AI (`sarvam-105b`, trained for Indian languages), then Groq (`openai/gpt-oss-120b`, then two other Groq models) if Sarvam is busy, down or returns an answer that can't be read. Both were tested on all 50 messages; Sarvam came first on speed and matched Groq on accuracy (see below). Anyone can add their own key for Groq, Gemini, Sarvam or any OpenAI-compatible service under **AI** in the header. The key stays in their browser and is sent only with their own reviews.
 
 ## Accuracy
 
@@ -85,10 +85,21 @@ There are 50 client-style messages, each labelled by hand: English, Hinglish, Hi
 | --- | --- | --- | --- |
 | Round 2 engine, rules only | 67.1% | 73.1% | 13 |
 | BriefReady now, rules only | 98.4% | 100% | 0 |
-| BriefReady now, with AI | 99.2% | 99.5% | 0 |
-| The AI on its own | 84.3% | 84.5% | 8 |
+| BriefReady now, with Sarvam | 99.2% | 100% | 0 |
+| BriefReady now, with Groq | 98.8% | 99.8% | 0 |
+| Sarvam on its own | 84.3% | 79.5% | 7 |
+| Groq on its own | 84.3% | 84.5% | 8 |
 
-Each row is the percent of checks passed: 255 on the locked set, 438 on the build set. A check is "this quote is confirmed", "this is a wish", "budget is still missing", and so on. "Wrongly confirmed" counts points shown as confirmed that the client said no to, wished for, or replaced. The AI answers were recorded once and are replayed, so anyone gets the same numbers without a key.
+Speed, sending the first message of all 50 cases to each AI about every two seconds (`npm run eval:latency`):
+
+| | Answered | Median | 9 in 10 under |
+| --- | --- | --- | --- |
+| Sarvam `sarvam-105b` | 50 of 50 | 0.6 s | 1.0 s |
+| Groq `openai/gpt-oss-120b` (free tier) | 48 of 50 (2 rate-limited) | 7.3 s | 8.2 s |
+
+In an earlier run Sarvam returned 3 answers that weren't valid JSON. These now move on to Groq instead of falling back to rules.
+
+Each row is the percent of checks passed: 255 on the locked set, 438 on the build set. A check is "this quote is confirmed", "this is a wish", "budget is still missing", and so on. "Wrongly confirmed" counts points shown as confirmed that the client said no to, wished for, or replaced. Each AI's answers were recorded once and are replayed, so anyone gets the same numbers without a key.
 
 Honest limits:
 - The messages were written by me in the style of real ones, and real clients are messier.
@@ -103,7 +114,8 @@ npm run eval:all       # every engine on both sets → eval/results/summary.json
 npm run eval:check     # CI gate: fails if a score drops below its floor or anything is wrongly confirmed
 npm run eval:stress    # edge cases (empty, emoji, 6,000 characters, broken answer lines …): must never throw or misplace a quote
 npm run eval -- --verbose --split=dev   # one set, showing every failed check
-npm run eval:live      # ask the AI again and record its answers (needs GROQ_API_KEY)
+npm run eval:live -- --model=sarvam-105b   # ask an AI again and record its answers (needs its key)
+npm run eval:latency   # time both AIs on all 50 messages
 ```
 
 GitHub Actions runs typecheck, lint, the unit tests, the eval gate, the stress test and a build on every push. On top of these, these checks were done by hand in the browser:
@@ -144,7 +156,8 @@ Also new:
 - your own chat lines set aside, and AI-instruction lines ignored;
 - the client's own questions noticed;
 - signature names hidden;
-- ASI:One as a second shared AI;
+- Sarvam AI as the first shared AI, Groq as the fallback, both measured;
+- AI points filed as the job's size or deadline need a number or a time word;
 - a saved review is reopened on request, not by default;
 - double-submit protection;
 - a vague reply can't reopen a settled decision.
@@ -166,4 +179,4 @@ Also new:
 
 Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, Zod, chrono-node, Vitest, GitHub Actions. Deployed on Vercel. No database.
 
-AI tools used while building: Claude (Anthropic) helped write code, tests and docs. The app itself uses Groq and, as a fallback, ASI:One.
+AI tools used while building: Claude (Anthropic) helped write code, tests and docs. The app itself uses Sarvam AI first and Groq as the fallback.

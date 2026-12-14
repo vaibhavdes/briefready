@@ -1,0 +1,44 @@
+{
+ "0": [
+  {
+   "status": "confirmed",
+   "slot": "scope",
+   "category": "deliverable",
+   "text": "One page site with login",
+   "quote": "simple one page site but with login",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "features",
+   "category": "feature",
+   "text": "Payment integration",
+   "quote": "payments",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "features",
+   "category": "feature",
+   "text": "Admin dashboard",
+   "quote": "admin dashboard",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "budget",
+   "category": "budget",
+   "text": "Cheap but premium look",
+   "quote": "Cheap but premium look",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "deadline",
+   "category": "date",
+   "text": "Done by tomorrow",
+   "quote": "Done by tomorrow",
+   "reason": ""
+  }
+ ]
+}

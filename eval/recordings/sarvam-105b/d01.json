@@ -1,0 +1,32 @@
+{
+ "0": [
+  {
+   "status": "confirmed",
+   "slot": "scope",
+   "category": "constraint",
+   "text": "3 page website",
+   "quote": "3 page website"
+  },
+  {
+   "status": "excluded",
+   "slot": "features",
+   "category": "constraint",
+   "text": "no blog",
+   "quote": "We do NOT need a blog"
+  },
+  {
+   "status": "excluded",
+   "slot": "features",
+   "category": "constraint",
+   "text": "no online payments",
+   "quote": "no online payments"
+  },
+  {
+   "status": "confirmed",
+   "slot": "platform",
+   "category": "other",
+   "text": "hosting already have",
+   "quote": "Hosting we already have"
+  }
+ ]
+}

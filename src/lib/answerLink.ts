@@ -15,14 +15,14 @@ const Payload = z.object({
 });
 export type AnswerPayload = z.infer<typeof Payload>;
 
-function toBase64Url(s: string) {
+export function toBase64Url(s: string) {
   const bytes = new TextEncoder().encode(s);
   let bin = "";
   for (const b of bytes) bin += String.fromCharCode(b);
   return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
-function fromBase64Url(s: string) {
+export function fromBase64Url(s: string) {
   const bin = atob(s.replace(/-/g, "+").replace(/_/g, "/"));
   return new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0)));
 }

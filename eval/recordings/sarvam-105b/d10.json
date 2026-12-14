@@ -1,0 +1,28 @@
+{
+ "0": [
+  {
+   "status": "confirmed",
+   "slot": "deliverable",
+   "category": "deliverable",
+   "text": "12 Instagram reels and posts per month",
+   "quote": "mahine ke 12",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "content",
+   "category": "deliverable",
+   "text": "Client will provide photos",
+   "quote": "Photos hum bhejenge",
+   "reason": ""
+  },
+  {
+   "status": "unclear",
+   "slot": "budget",
+   "category": "budget",
+   "text": "Rate request",
+   "quote": "Rate batao",
+   "reason": "Client asks for rate but does not specify a budget or amount they are willing to pay."
+  }
+ ]
+}

@@ -1,0 +1,44 @@
+{
+ "0": [
+  {
+   "status": "confirmed",
+   "slot": "goal",
+   "category": "other",
+   "text": "Need a website for bakery",
+   "quote": "मुझे अपनी बेकरी के लिए वेबसाइट चाहिए",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "features",
+   "category": "feature",
+   "text": "4 pages website",
+   "quote": "4 पेज",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "features",
+   "category": "feature",
+   "text": "No online ordering",
+   "quote": "ऑनलाइन ऑर्डर नहीं चाहिए",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "budget",
+   "category": "budget",
+   "text": "Budget 15000 rupees",
+   "quote": "बजट 15000 रुपये",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "deadline",
+   "category": "date",
+   "text": "Before Diwali",
+   "quote": "दिवाली से पहले",
+   "reason": ""
+  }
+ ]
+}

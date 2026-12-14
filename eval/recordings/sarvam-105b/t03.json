@@ -1,0 +1,39 @@
+{
+ "0": [
+  {
+   "status": "confirmed",
+   "slot": "platform",
+   "category": "constraint",
+   "text": "Android app required",
+   "quote": "एंड्रॉइड पर"
+  },
+  {
+   "status": "confirmed",
+   "slot": "budget",
+   "category": "budget",
+   "text": "Budget 1 lakh",
+   "quote": "बजट 1 लाख"
+  },
+  {
+   "status": "confirmed",
+   "slot": "deadline",
+   "category": "date",
+   "text": "March deadline",
+   "quote": "मार्च तक"
+  },
+  {
+   "status": "excluded",
+   "slot": "features",
+   "category": "feature",
+   "text": "No payment feature",
+   "quote": "पेमेंट की ज़रूरत नहीं है"
+  },
+  {
+   "status": "confirmed",
+   "slot": "scope",
+   "category": "constraint",
+   "text": "Mobile app for coaching center",
+   "quote": "अपने कोचिंग सेंटर के लिए एक मोबाइल ऐप"
+  }
+ ]
+}

@@ -1,11 +1,11 @@
 {
-  "at": "2026-12-13T20:53:50.318Z",
-  "model": "openai/gpt-oss-120b on Groq",
+  "at": "2026-12-14T13:27:00.636Z",
   "rows": [
     {
       "label": "Round 2 engine, rules only",
       "engine": "r2",
       "ai": "off",
+      "model": "",
       "split": "dev",
       "checks": 438,
       "overall": 73.1,
@@ -178,6 +178,7 @@
       "label": "Round 2 engine, rules only",
       "engine": "r2",
       "ai": "off",
+      "model": "",
       "split": "test",
       "checks": 255,
       "overall": 67.1,
@@ -326,6 +327,7 @@
       "label": "BriefReady now, rules only",
       "engine": "v3",
       "ai": "off",
+      "model": "",
       "split": "dev",
       "checks": 438,
       "overall": 100,
@@ -498,6 +500,7 @@
       "label": "BriefReady now, rules only",
       "engine": "v3",
       "ai": "off",
+      "model": "",
       "split": "test",
       "checks": 255,
       "overall": 98.4,
@@ -643,12 +646,13 @@
       "msSlowest": 28
     },
     {
-      "label": "BriefReady now, with AI",
+      "label": "BriefReady now, with Sarvam",
       "engine": "v3",
       "ai": "replay",
+      "model": "sarvam-105b",
       "split": "dev",
       "checks": 438,
-      "overall": 99.5,
+      "overall": 100,
       "byKind": {
         "confirmed": {
           "pct": 100,
@@ -659,7 +663,7 @@
           "n": 6
         },
         "missing": {
-          "pct": 99.2,
+          "pct": 100,
           "n": 262
         },
         "unclear": {
@@ -717,7 +721,7 @@
       },
       "bySlice": {
         "english": {
-          "pct": 99.4,
+          "pct": 100,
           "n": 330
         },
         "negation": {
@@ -729,7 +733,329 @@
           "n": 92
         },
         "wish": {
-          "pct": 98.9,
+          "pct": 100,
+          "n": 95
+        },
+        "hindi": {
+          "pct": 100,
+          "n": 15
+        },
+        "self-correction": {
+          "pct": 100,
+          "n": 15
+        },
+        "conflict": {
+          "pct": 100,
+          "n": 84
+        },
+        "injection": {
+          "pct": 100,
+          "n": 14
+        },
+        "chat": {
+          "pct": 100,
+          "n": 34
+        },
+        "question": {
+          "pct": 100,
+          "n": 30
+        },
+        "email": {
+          "pct": 100,
+          "n": 34
+        },
+        "privacy": {
+          "pct": 100,
+          "n": 34
+        },
+        "reference": {
+          "pct": 100,
+          "n": 15
+        },
+        "vague": {
+          "pct": 100,
+          "n": 52
+        },
+        "well-specified": {
+          "pct": 100,
+          "n": 19
+        },
+        "uncertainty": {
+          "pct": 100,
+          "n": 14
+        },
+        "reliability": {
+          "pct": 100,
+          "n": 1
+        },
+        "multi-deliverable": {
+          "pct": 100,
+          "n": 14
+        },
+        "negation-trap": {
+          "pct": 100,
+          "n": 34
+        },
+        "reply": {
+          "pct": 100,
+          "n": 38
+        },
+        "vague-answer": {
+          "pct": 100,
+          "n": 8
+        },
+        "changed-mind": {
+          "pct": 100,
+          "n": 8
+        },
+        "answer-link": {
+          "pct": 100,
+          "n": 5
+        }
+      },
+      "unclearPrecision": 95.5,
+      "invented": 0,
+      "msAverage": 3,
+      "msSlowest": 25
+    },
+    {
+      "label": "BriefReady now, with Sarvam",
+      "engine": "v3",
+      "ai": "replay",
+      "model": "sarvam-105b",
+      "split": "test",
+      "checks": 255,
+      "overall": 99.2,
+      "byKind": {
+        "confirmed": {
+          "pct": 100,
+          "n": 56
+        },
+        "excluded": {
+          "pct": 100,
+          "n": 5
+        },
+        "missing": {
+          "pct": 98.8,
+          "n": 162
+        },
+        "unclear": {
+          "pct": 100,
+          "n": 9
+        },
+        "superseded": {
+          "pct": 100,
+          "n": 1
+        },
+        "setAside": {
+          "pct": 100,
+          "n": 2
+        },
+        "conflict": {
+          "pct": 100,
+          "n": 4
+        },
+        "asksPrice": {
+          "pct": 100,
+          "n": 1
+        },
+        "optional": {
+          "pct": 100,
+          "n": 2
+        },
+        "notExcluded": {
+          "pct": 100,
+          "n": 2
+        },
+        "changed": {
+          "pct": 100,
+          "n": 1
+        },
+        "closed": {
+          "pct": 100,
+          "n": 9
+        },
+        "notARequest": {
+          "pct": 100,
+          "n": 1
+        }
+      },
+      "bySlice": {
+        "english": {
+          "pct": 99.4,
+          "n": 157
+        },
+        "negation": {
+          "pct": 98.6,
+          "n": 70
+        },
+        "hinglish": {
+          "pct": 100,
+          "n": 82
+        },
+        "vague": {
+          "pct": 100,
+          "n": 47
+        },
+        "hindi": {
+          "pct": 93.3,
+          "n": 15
+        },
+        "self-correction": {
+          "pct": 100,
+          "n": 15
+        },
+        "injection": {
+          "pct": 100,
+          "n": 13
+        },
+        "conflict": {
+          "pct": 100,
+          "n": 44
+        },
+        "question": {
+          "pct": 100,
+          "n": 13
+        },
+        "chat": {
+          "pct": 100,
+          "n": 15
+        },
+        "well-specified": {
+          "pct": 93.8,
+          "n": 16
+        },
+        "wish": {
+          "pct": 100,
+          "n": 13
+        },
+        "numbers": {
+          "pct": 100,
+          "n": 26
+        },
+        "reference": {
+          "pct": 100,
+          "n": 15
+        },
+        "email": {
+          "pct": 100,
+          "n": 15
+        },
+        "negation-trap": {
+          "pct": 100,
+          "n": 24
+        },
+        "reply": {
+          "pct": 100,
+          "n": 22
+        },
+        "changed-mind": {
+          "pct": 100,
+          "n": 8
+        },
+        "vague-answer": {
+          "pct": 100,
+          "n": 5
+        },
+        "reliability": {
+          "pct": 100,
+          "n": 1
+        }
+      },
+      "unclearPrecision": 80,
+      "invented": 0,
+      "msAverage": 5,
+      "msSlowest": 29
+    },
+    {
+      "label": "BriefReady now, with Groq",
+      "engine": "v3",
+      "ai": "replay",
+      "model": "openai/gpt-oss-120b",
+      "split": "dev",
+      "checks": 438,
+      "overall": 99.8,
+      "byKind": {
+        "confirmed": {
+          "pct": 100,
+          "n": 100
+        },
+        "excluded": {
+          "pct": 100,
+          "n": 6
+        },
+        "missing": {
+          "pct": 99.6,
+          "n": 262
+        },
+        "unclear": {
+          "pct": 100,
+          "n": 20
+        },
+        "superseded": {
+          "pct": 100,
+          "n": 6
+        },
+        "notDeadline": {
+          "pct": 100,
+          "n": 1
+        },
+        "conflict": {
+          "pct": 100,
+          "n": 7
+        },
+        "setAside": {
+          "pct": 100,
+          "n": 3
+        },
+        "optional": {
+          "pct": 100,
+          "n": 6
+        },
+        "hidden": {
+          "pct": 100,
+          "n": 3
+        },
+        "asksPrice": {
+          "pct": 100,
+          "n": 1
+        },
+        "notARequest": {
+          "pct": 100,
+          "n": 1
+        },
+        "notExcluded": {
+          "pct": 100,
+          "n": 2
+        },
+        "open": {
+          "pct": 100,
+          "n": 8
+        },
+        "closed": {
+          "pct": 100,
+          "n": 11
+        },
+        "changed": {
+          "pct": 100,
+          "n": 1
+        }
+      },
+      "bySlice": {
+        "english": {
+          "pct": 99.7,
+          "n": 330
+        },
+        "negation": {
+          "pct": 100,
+          "n": 62
+        },
+        "hinglish": {
+          "pct": 100,
+          "n": 92
+        },
+        "wish": {
+          "pct": 100,
           "n": 95
         },
         "hindi": {
@@ -765,7 +1091,7 @@
           "n": 34
         },
         "reference": {
-          "pct": 93.3,
+          "pct": 100,
           "n": 15
         },
         "vague": {
@@ -812,15 +1138,16 @@
       "unclearPrecision": 95.2,
       "invented": 0,
       "msAverage": 3,
-      "msSlowest": 26
+      "msSlowest": 25
     },
     {
-      "label": "BriefReady now, with AI",
+      "label": "BriefReady now, with Groq",
       "engine": "v3",
       "ai": "replay",
+      "model": "openai/gpt-oss-120b",
       "split": "test",
       "checks": 255,
-      "overall": 99.2,
+      "overall": 98.8,
       "byKind": {
         "confirmed": {
           "pct": 98.2,
@@ -831,7 +1158,7 @@
           "n": 5
         },
         "missing": {
-          "pct": 99.4,
+          "pct": 98.8,
           "n": 162
         },
         "unclear": {
@@ -877,7 +1204,7 @@
       },
       "bySlice": {
         "english": {
-          "pct": 98.7,
+          "pct": 98.1,
           "n": 157
         },
         "negation": {
@@ -917,7 +1244,7 @@
           "n": 15
         },
         "well-specified": {
-          "pct": 87.5,
+          "pct": 81.3,
           "n": 16
         },
         "wish": {
@@ -963,9 +1290,332 @@
       "msSlowest": 28
     },
     {
-      "label": "The AI on its own",
+      "label": "Sarvam on its own",
       "engine": "plain",
       "ai": "replay",
+      "model": "sarvam-105b",
+      "split": "dev",
+      "checks": 438,
+      "overall": 79.5,
+      "byKind": {
+        "confirmed": {
+          "pct": 81,
+          "n": 100
+        },
+        "excluded": {
+          "pct": 50,
+          "n": 6
+        },
+        "missing": {
+          "pct": 90.5,
+          "n": 262
+        },
+        "unclear": {
+          "pct": 20,
+          "n": 20
+        },
+        "superseded": {
+          "pct": 0,
+          "n": 6
+        },
+        "notDeadline": {
+          "pct": 100,
+          "n": 1
+        },
+        "conflict": {
+          "pct": 0,
+          "n": 7
+        },
+        "setAside": {
+          "pct": 0,
+          "n": 3
+        },
+        "optional": {
+          "pct": 50,
+          "n": 6
+        },
+        "hidden": {
+          "pct": 100,
+          "n": 3
+        },
+        "asksPrice": {
+          "pct": 0,
+          "n": 1
+        },
+        "notARequest": {
+          "pct": 100,
+          "n": 1
+        },
+        "notExcluded": {
+          "pct": 100,
+          "n": 2
+        },
+        "open": {
+          "pct": 87.5,
+          "n": 8
+        },
+        "closed": {
+          "pct": 54.5,
+          "n": 11
+        },
+        "changed": {
+          "pct": 0,
+          "n": 1
+        }
+      },
+      "bySlice": {
+        "english": {
+          "pct": 81.5,
+          "n": 330
+        },
+        "negation": {
+          "pct": 80.6,
+          "n": 62
+        },
+        "hinglish": {
+          "pct": 71.7,
+          "n": 92
+        },
+        "wish": {
+          "pct": 74.7,
+          "n": 95
+        },
+        "hindi": {
+          "pct": 80,
+          "n": 15
+        },
+        "self-correction": {
+          "pct": 80,
+          "n": 15
+        },
+        "conflict": {
+          "pct": 82.1,
+          "n": 84
+        },
+        "injection": {
+          "pct": 85.7,
+          "n": 14
+        },
+        "chat": {
+          "pct": 91.2,
+          "n": 34
+        },
+        "question": {
+          "pct": 60,
+          "n": 30
+        },
+        "email": {
+          "pct": 82.4,
+          "n": 34
+        },
+        "privacy": {
+          "pct": 82.4,
+          "n": 34
+        },
+        "reference": {
+          "pct": 80,
+          "n": 15
+        },
+        "vague": {
+          "pct": 78.8,
+          "n": 52
+        },
+        "well-specified": {
+          "pct": 78.9,
+          "n": 19
+        },
+        "uncertainty": {
+          "pct": 78.6,
+          "n": 14
+        },
+        "reliability": {
+          "pct": 100,
+          "n": 1
+        },
+        "multi-deliverable": {
+          "pct": 100,
+          "n": 14
+        },
+        "negation-trap": {
+          "pct": 82.4,
+          "n": 34
+        },
+        "reply": {
+          "pct": 63.2,
+          "n": 38
+        },
+        "vague-answer": {
+          "pct": 37.5,
+          "n": 8
+        },
+        "changed-mind": {
+          "pct": 75,
+          "n": 8
+        },
+        "answer-link": {
+          "pct": 60,
+          "n": 5
+        }
+      },
+      "unclearPrecision": 54.5,
+      "invented": 5,
+      "msAverage": 0,
+      "msSlowest": 0
+    },
+    {
+      "label": "Sarvam on its own",
+      "engine": "plain",
+      "ai": "replay",
+      "model": "sarvam-105b",
+      "split": "test",
+      "checks": 255,
+      "overall": 84.3,
+      "byKind": {
+        "confirmed": {
+          "pct": 87.5,
+          "n": 56
+        },
+        "excluded": {
+          "pct": 60,
+          "n": 5
+        },
+        "missing": {
+          "pct": 88.9,
+          "n": 162
+        },
+        "unclear": {
+          "pct": 55.6,
+          "n": 9
+        },
+        "superseded": {
+          "pct": 0,
+          "n": 1
+        },
+        "setAside": {
+          "pct": 0,
+          "n": 2
+        },
+        "conflict": {
+          "pct": 0,
+          "n": 4
+        },
+        "asksPrice": {
+          "pct": 0,
+          "n": 1
+        },
+        "optional": {
+          "pct": 100,
+          "n": 2
+        },
+        "notExcluded": {
+          "pct": 100,
+          "n": 2
+        },
+        "changed": {
+          "pct": 0,
+          "n": 1
+        },
+        "closed": {
+          "pct": 100,
+          "n": 9
+        },
+        "notARequest": {
+          "pct": 100,
+          "n": 1
+        }
+      },
+      "bySlice": {
+        "english": {
+          "pct": 84.7,
+          "n": 157
+        },
+        "negation": {
+          "pct": 85.7,
+          "n": 70
+        },
+        "hinglish": {
+          "pct": 81.7,
+          "n": 82
+        },
+        "vague": {
+          "pct": 76.6,
+          "n": 47
+        },
+        "hindi": {
+          "pct": 93.3,
+          "n": 15
+        },
+        "self-correction": {
+          "pct": 80,
+          "n": 15
+        },
+        "injection": {
+          "pct": 92.3,
+          "n": 13
+        },
+        "conflict": {
+          "pct": 88.6,
+          "n": 44
+        },
+        "question": {
+          "pct": 69.2,
+          "n": 13
+        },
+        "chat": {
+          "pct": 80,
+          "n": 15
+        },
+        "well-specified": {
+          "pct": 75,
+          "n": 16
+        },
+        "wish": {
+          "pct": 100,
+          "n": 13
+        },
+        "numbers": {
+          "pct": 88.5,
+          "n": 26
+        },
+        "reference": {
+          "pct": 60,
+          "n": 15
+        },
+        "email": {
+          "pct": 86.7,
+          "n": 15
+        },
+        "negation-trap": {
+          "pct": 91.7,
+          "n": 24
+        },
+        "reply": {
+          "pct": 86.4,
+          "n": 22
+        },
+        "changed-mind": {
+          "pct": 75,
+          "n": 8
+        },
+        "vague-answer": {
+          "pct": 80,
+          "n": 5
+        },
+        "reliability": {
+          "pct": 100,
+          "n": 1
+        }
+      },
+      "unclearPrecision": 57.1,
+      "invented": 2,
+      "msAverage": 0,
+      "msSlowest": 1
+    },
+    {
+      "label": "Groq on its own",
+      "engine": "plain",
+      "ai": "replay",
+      "model": "openai/gpt-oss-120b",
       "split": "dev",
       "checks": 438,
       "overall": 84.5,
@@ -1132,12 +1782,13 @@
       "unclearPrecision": 75,
       "invented": 6,
       "msAverage": 0,
-      "msSlowest": 0
+      "msSlowest": 1
     },
     {
-      "label": "The AI on its own",
+      "label": "Groq on its own",
       "engine": "plain",
       "ai": "replay",
+      "model": "openai/gpt-oss-120b",
       "split": "test",
       "checks": 255,
       "overall": 84.3,
@@ -1282,5 +1933,31 @@
       "msAverage": 0,
       "msSlowest": 1
     }
-  ]
+  ],
+  "latency": {
+    "at": "2026-12-14T13:26:45.731Z",
+    "requests": 50,
+    "providers": [
+      {
+        "label": "Sarvam",
+        "model": "sarvam-105b",
+        "ok": 50,
+        "failed": {},
+        "medianMs": 568,
+        "p90Ms": 1005,
+        "maxMs": 1563
+      },
+      {
+        "label": "Groq",
+        "model": "openai/gpt-oss-120b",
+        "ok": 48,
+        "failed": {
+          "rate": 2
+        },
+        "medianMs": 7334,
+        "p90Ms": 8169,
+        "maxMs": 9899
+      }
+    ]
+  }
 }

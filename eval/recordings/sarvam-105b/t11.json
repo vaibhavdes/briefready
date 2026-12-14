@@ -1,0 +1,25 @@
+{
+ "0": [
+  {
+   "status": "confirmed",
+   "slot": "deliverable",
+   "category": "deliverable",
+   "text": "20 blog articles of 1000 words each",
+   "quote": "20 blog articles of 1000 words each"
+  },
+  {
+   "status": "confirmed",
+   "slot": "budget",
+   "category": "budget",
+   "text": "Rs. 400 per article",
+   "quote": "Rs. 400 per article"
+  },
+  {
+   "status": "confirmed",
+   "slot": "deadline",
+   "category": "date",
+   "text": "Deliver 5 per week",
+   "quote": "Deliver 5 per week"
+  }
+ ]
+}

@@ -1,0 +1,25 @@
+{
+ "0": [
+  {
+   "status": "confirmed",
+   "slot": "goal",
+   "category": "other",
+   "text": "Need a website for bakery",
+   "quote": "We need a website for our bakery"
+  },
+  {
+   "status": "confirmed",
+   "slot": "deliverable",
+   "category": "deliverable",
+   "text": "Menu page",
+   "quote": "a menu page"
+  },
+  {
+   "status": "confirmed",
+   "slot": "features",
+   "category": "feature",
+   "text": "Contact form",
+   "quote": "a contact form"
+  }
+ ]
+}

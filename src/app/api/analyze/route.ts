@@ -20,7 +20,7 @@ const Body = z.object({
     .max(12),
   projectType: z.enum(["website", "app", "store", "branding", "content", "other"]).nullable(),
   ai: z.object({
-    provider: z.enum(["groq", "gemini", "asi", "custom"]).catch("groq"),
+    provider: z.enum(["groq", "gemini", "sarvam", "custom"]).catch("groq"),
     model: z.string().trim().max(120),
     baseUrl: z.string().trim().max(300),
     apiKey: z.string().trim().max(300),
@@ -39,16 +39,18 @@ function overLimit(ip: string) {
   return recent.length > 8;
 }
 
+// Sarvam first: on our 50 labelled messages it was as accurate as Groq and answered in about
+// half a second, where Groq's free tier took 1.5 to 9 seconds. Groq is the fallback.
 function sharedTargets(model: string): AiTarget[] {
   const out: AiTarget[] = [];
+  if (process.env.SARVAM_API_KEY) {
+    out.push({ label: "Sarvam", baseUrl: PROVIDERS.sarvam.baseUrl, apiKey: process.env.SARVAM_API_KEY, model: process.env.SARVAM_MODEL || PROVIDERS.sarvam.models[0] });
+  }
   if (process.env.GROQ_API_KEY) {
     const first = model && PROVIDERS.groq.models.includes(model) ? model : (process.env.GROQ_MODEL ?? PROVIDERS.groq.models[0]);
     for (const m of [first, ...PROVIDERS.groq.models.filter((x) => x !== first)]) {
       out.push({ label: "Groq", baseUrl: PROVIDERS.groq.baseUrl, apiKey: process.env.GROQ_API_KEY, model: m });
     }
-  }
-  if (process.env.ASI_ONE_API_KEY) {
-    out.push({ label: "ASI:One", baseUrl: PROVIDERS.asi.baseUrl, apiKey: process.env.ASI_ONE_API_KEY, model: process.env.ASI_ONE_MODEL ?? "asi1-mini" });
   }
   return out;
 }
@@ -85,5 +87,5 @@ export async function POST(request: Request) {
 
 // Lets the settings dialog say whether a shared key is available.
 export async function GET() {
-  return Response.json({ sharedKey: Boolean(process.env.GROQ_API_KEY || process.env.ASI_ONE_API_KEY) });
+  return Response.json({ sharedKey: Boolean(process.env.GROQ_API_KEY || process.env.SARVAM_API_KEY) });
 }

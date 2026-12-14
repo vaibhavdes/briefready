@@ -1,0 +1,44 @@
+{
+ "0": [
+  {
+   "status": "confirmed",
+   "slot": "features",
+   "category": "feature",
+   "text": "Food delivery app with payments",
+   "quote": "food delivery app with payments",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "features",
+   "category": "feature",
+   "text": "Live order tracking",
+   "quote": "live order tracking",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "features",
+   "category": "feature",
+   "text": "Restaurant dashboard",
+   "quote": "restaurant dashboard",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "deadline",
+   "category": "date",
+   "text": "One month deadline",
+   "quote": "in one month",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "platform",
+   "category": "other",
+   "text": "Android and iOS",
+   "quote": "Android and iOS",
+   "reason": ""
+  }
+ ]
+}

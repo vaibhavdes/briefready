@@ -23,7 +23,7 @@ const NUMW = "(?:\\d+|one|two|three|four|five|six|seven|eight|nine|ten|ek|do|tee
 const RULES: Rule[] = [
   {
     // Deliverables, every mention (the old pass only kept the first).
-    re: /\b(?:website|web ?site|landing page|landing site|portfolio website|online store|online shop|e-?commerce(?: website| site| store)?|shopify store|store|mobile app|android app|app|logo|content plan)\b|वेबसाइट|मोबाइल ऐप|ऐप|लोगो/gi,
+    re: /\b(?:website|web ?site|(?:\d+[- ]?pages?|one[- ]page|single[- ]page|simple|small|basic|new|business|company|clinic|personal|static|my|our|a)\s+site|landing page|landing site|portfolio website|online store|online shop|e-?commerce(?: website| site| store)?|shopify store|store|mobile app|android app|app|logo|content plan)\b|वेबसाइट|मोबाइल ऐप|ऐप|लोगो/gi,
     slot: "deliverable",
     category: "deliverable",
     label: (q) => `Deliverable: ${q}`,

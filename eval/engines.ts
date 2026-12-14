@@ -68,10 +68,10 @@ async function aiDrafts(c: Case, o: Opts): Promise<Record<number, DraftPoint[]> 
     return JSON.parse(readFileSync(file, "utf8"));
   }
   loadEnv();
-  const asi = model.startsWith("asi1");
-  const key = asi ? process.env.ASI_ONE_API_KEY : process.env.GROQ_API_KEY;
-  if (!key) throw new Error(asi ? "ASI_ONE_API_KEY is not set" : "GROQ_API_KEY is not set");
-  const target = { label: asi ? "ASI:One" : "Groq", baseUrl: asi ? PROVIDERS.asi.baseUrl : PROVIDERS.groq.baseUrl, apiKey: key, model };
+  const sarvam = model.startsWith("sarvam");
+  const key = sarvam ? process.env.SARVAM_API_KEY : process.env.GROQ_API_KEY;
+  if (!key) throw new Error(sarvam ? "SARVAM_API_KEY is not set" : "GROQ_API_KEY is not set");
+  const target = { label: sarvam ? "Sarvam" : "Groq", baseUrl: sarvam ? PROVIDERS.sarvam.baseUrl : PROVIDERS.groq.baseUrl, apiKey: key, model };
   const out: Record<number, DraftPoint[]> = {};
   for (const [m, msg] of c.messages.entries()) {
     for (let attempt = 0; ; attempt++) {

@@ -1,0 +1,53 @@
+{
+ "0": [
+  {
+   "status": "confirmed",
+   "slot": "features",
+   "category": "feature",
+   "text": "Class schedule page",
+   "quote": "class schedule"
+  },
+  {
+   "status": "confirmed",
+   "slot": "features",
+   "category": "feature",
+   "text": "Online booking",
+   "quote": "online booking"
+  },
+  {
+   "status": "confirmed",
+   "slot": "features",
+   "category": "feature",
+   "text": "Contact page",
+   "quote": "a contact page"
+  },
+  {
+   "status": "excluded",
+   "slot": "features",
+   "category": "feature",
+   "text": "Blog page",
+   "quote": "We don't want a blog"
+  },
+  {
+   "status": "confirmed",
+   "slot": "scope",
+   "category": "constraint",
+   "text": "Domain already bought",
+   "quote": "Domain is already bought"
+  },
+  {
+   "status": "confirmed",
+   "slot": "budget",
+   "category": "budget",
+   "text": "Budget around 20k",
+   "quote": "Budget around ₹20k"
+  },
+  {
+   "status": "confirmed",
+   "slot": "deadline",
+   "category": "date",
+   "text": "No deadline mentioned",
+   "quote": ""
+  }
+ ]
+}

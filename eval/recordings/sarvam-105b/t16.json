@@ -1,0 +1,49 @@
+{
+ "0": [
+  {
+   "status": "confirmed",
+   "slot": "deliverable",
+   "category": "deliverable",
+   "text": "Website for tuition",
+   "quote": "Ek website chahiye tuition ke liye",
+   "reason": ""
+  }
+ ],
+ "1": [
+  {
+   "status": "confirmed",
+   "slot": "scope",
+   "category": "constraint",
+   "text": "5 pages required",
+   "quote": "5 page chahiye"
+  },
+  {
+   "status": "confirmed",
+   "slot": "budget",
+   "category": "budget",
+   "text": "Budget 12000",
+   "quote": "Budget 12 hazaar"
+  },
+  {
+   "status": "confirmed",
+   "slot": "content",
+   "category": "deliverable",
+   "text": "Client will send photos",
+   "quote": "Photos main bhej dunga"
+  },
+  {
+   "status": "confirmed",
+   "slot": "platform",
+   "category": "constraint",
+   "text": "Client does not have domain",
+   "quote": "Domain nahi hai"
+  },
+  {
+   "status": "confirmed",
+   "slot": "scope",
+   "category": "constraint",
+   "text": "Freelancer to buy domain",
+   "quote": "aap le lo"
+  }
+ ]
+}

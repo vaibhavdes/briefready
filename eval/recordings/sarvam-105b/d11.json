@@ -1,0 +1,33 @@
+{
+ "0": [
+  {
+   "status": "confirmed",
+   "slot": "features",
+   "category": "feature",
+   "text": "Online appointment booking",
+   "quote": "online appointment booking"
+  },
+  {
+   "status": "optional",
+   "slot": "features",
+   "category": "feature",
+   "text": "WhatsApp chat button",
+   "quote": "A WhatsApp chat button would be nice to have"
+  },
+  {
+   "status": "optional",
+   "slot": "features",
+   "category": "feature",
+   "text": "Blog",
+   "quote": "Blog if possible"
+  },
+  {
+   "status": "unclear",
+   "slot": "scope",
+   "category": "constraint",
+   "text": "Dental clinic website details",
+   "quote": "Need a website for my dental clinic",
+   "reason": "No specific details about pages, services, or clinic information are provided."
+  }
+ ]
+}

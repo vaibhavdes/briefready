@@ -91,6 +91,9 @@ export default function BriefReady() {
   const abort = useRef<AbortController | null>(null);
   // Guards against a double click: state updates only after the next render, a ref at once.
   const inFlight = useRef(false);
+  // After a review, keyboard and screen-reader users land on the results, not the page top.
+  const resultsHeading = useRef<HTMLHeadingElement>(null);
+  const focusResults = () => requestAnimationFrame(() => resultsHeading.current?.focus());
 
   useEffect(() => {
     fetch("/api/analyze")
@@ -136,6 +139,7 @@ export default function BriefReady() {
       const sentType = chosenType === "auto" ? null : chosenType;
       save({ ...EMPTY, messages, result, projectType: sentType, sentType });
       setOpen(true);
+      focusResults();
       setStep("review");
       setActiveId(null);
       setSlotFilter(null);
@@ -295,7 +299,14 @@ export default function BriefReady() {
                   Your last review is saved in this browser
                   {s.messages.length > 1 && ` (with ${s.messages.length - 1} repl${s.messages.length > 2 ? "ies" : "y"})`}.
                 </span>
-                <button type="button" onClick={() => setOpen(true)} className="font-medium text-teal-dark underline underline-offset-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOpen(true);
+                    focusResults();
+                  }}
+                  className="font-medium text-teal-dark underline underline-offset-2"
+                >
                   Continue it
                 </button>
                 <button type="button" onClick={clearSaved} className="text-muted underline underline-offset-2 hover:text-ink">
@@ -337,6 +348,9 @@ export default function BriefReady() {
         </main>
       ) : (
         <main className="mx-auto max-w-[1240px] px-5 pb-20 pt-8 lg:grid lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)] lg:gap-10">
+          <h1 ref={resultsHeading} tabIndex={-1} className="sr-only">
+            Review of the client&apos;s request, version {s.version}
+          </h1>
           <aside className="space-y-7 lg:sticky lg:top-6 lg:max-h-[calc(100vh-3rem)] lg:self-start lg:overflow-auto lg:pb-4">
             <div>
               <div className="mb-2 flex items-baseline justify-between gap-3">
@@ -421,8 +435,8 @@ export default function BriefReady() {
               </label>
               <p className="text-xs text-muted">
                 {s.result.mode === "ai"
-                  ? `Read by ${s.result.model} and the rules. Every quote was checked word for word against the message.`
-                  : "Rules-only review: word lists, checks and checklists, no AI."}
+                  ? `Read by ${s.result.model} and the rules in ${(s.result.ms / 1000).toFixed(1)} s. Every quote was checked word for word against the message.`
+                  : `Rules-only review in ${(s.result.ms / 1000).toFixed(1)} s: word lists, checks and checklists, no AI.`}
               </p>
               {s.result.notice && (
                 <div role="status" className="rounded-lg bg-amber-soft px-3 py-2 text-amber-ink">

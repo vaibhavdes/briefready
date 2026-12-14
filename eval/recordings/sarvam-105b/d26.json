@@ -1,0 +1,26 @@
+{
+ "0": [
+  {
+   "status": "confirmed",
+   "slot": "scope",
+   "category": "constraint",
+   "text": "6 pages and a portfolio section",
+   "quote": "6 pages and a portfolio section"
+  },
+  {
+   "status": "confirmed",
+   "slot": "content",
+   "category": "responsibility",
+   "text": "Content will be written by the freelancer",
+   "quote": "the content will be written by you"
+  },
+  {
+   "status": "unclear",
+   "slot": "deadline",
+   "category": "date",
+   "text": "No deadline mentioned",
+   "quote": "Please call me on [phone hidden]",
+   "reason": "The message does not specify a deadline for the project."
+  }
+ ]
+}

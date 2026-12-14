@@ -1,0 +1,28 @@
+{
+ "0": [
+  {
+   "status": "unclear",
+   "slot": "budget",
+   "category": "budget",
+   "text": "low budget",
+   "quote": "kam budget mein",
+   "reason": "The exact budget amount is not specified."
+  },
+  {
+   "status": "unclear",
+   "slot": "deadline",
+   "category": "date",
+   "text": "jaldi",
+   "quote": "jaldi",
+   "reason": "The exact deadline or time frame is not specified."
+  },
+  {
+   "status": "confirmed",
+   "slot": "scope",
+   "category": "constraint",
+   "text": "portfolio website",
+   "quote": "portfolio website chahiye",
+   "reason": "The client explicitly requests a portfolio website."
+  }
+ ]
+}
