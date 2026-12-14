@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { makeAnswerLink } from "@/lib/answerLink";
+import { withInbox, type Inbox } from "@/lib/inbox";
 import { questionsMessage } from "@/lib/brief";
 import type { Lang, ThreadQuestion } from "@/lib/engine/types";
 import type { Group } from "@/lib/types";
@@ -39,6 +40,7 @@ export default function Questions({
   detected,
   setLang,
   title,
+  inbox,
 }: {
   questions: ThreadQuestion[];
   qe: QuestionEdits;
@@ -47,6 +49,7 @@ export default function Questions({
   detected: Lang;
   setLang: (l: Lang) => void;
   title: string;
+  inbox?: Inbox | null;
 }) {
   const { copied, copy } = useCopy();
   const [format, setFormat] = useState<"chat" | "email">("chat");
@@ -58,11 +61,11 @@ export default function Questions({
   useEffect(() => {
     let live = true;
     const qs = JSON.parse(linkKey)[2].map(([text, options]: [string, string[]]) => ({ text, options }));
-    if (qs.length) makeAnswerLink(window.location.origin, title, lang, qs).then((link) => live && setMade({ key: linkKey, link }));
+    if (qs.length) makeAnswerLink(window.location.origin, title, lang, qs).then((link) => live && setMade({ key: linkKey, link: withInbox(link, inbox) }));
     return () => {
       live = false;
     };
-  }, [linkKey, title, lang]);
+  }, [linkKey, title, lang, inbox]);
   const link = withLink && chosen.length && made?.key === linkKey ? made.link : undefined;
   const message = questionsMessage(chosen, lang, format, link);
   // The preview shows the link short; the copied message has all of it.
@@ -200,7 +203,11 @@ export default function Questions({
             </a>
           )}
         </div>
-        <p className="mt-3 text-sm text-muted">When the client answers, paste their reply under the conversation. The brief updates.</p>
+        <p className="mt-3 text-sm text-muted">
+          {link && inbox
+            ? "Answers sent from the link appear at the top of this page, ready to add. A reply in the chat can still be pasted under the conversation."
+            : "When the client answers, paste their reply under the conversation. The brief updates."}
+        </p>
       </div>
     </div>
   );

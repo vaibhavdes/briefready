@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Instrument_Sans, Newsreader, Noto_Sans_Devanagari, Noto_Serif_Devanagari } from "next/font/google";
+import ReportErrors from "@/components/ReportErrors";
 import "./globals.css";
 
 // Client's words are set in Newsreader; everything the tool says is in Instrument Sans.
@@ -18,7 +19,10 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${newsreader.variable} ${instrument.variable} ${deva.variable} ${devaSans.variable}`}>
-      <body className="min-h-screen antialiased">{children}</body>
+      <body className="min-h-screen antialiased">
+        {children}
+        <ReportErrors />
+      </body>
     </html>
   );
 }

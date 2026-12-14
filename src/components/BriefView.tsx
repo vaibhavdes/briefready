@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { TBC, type Source } from "@/lib/brief";
 import { agreementText, briefCode, readBriefLink, type BriefPayload } from "@/lib/briefLink";
+import { receiptLink, sendToInbox, splitInbox, when, type Inbox } from "@/lib/inbox";
 import { useCopy } from "./useCopy";
 
 const TAG: Record<Source, { text: string; cls: string }> = {
@@ -15,12 +16,18 @@ const TAG: Record<Source, { text: string; cls: string }> = {
 export default function BriefView() {
   const [p, setP] = useState<BriefPayload | null | undefined>(undefined);
   const [code, setCode] = useState("");
+  const [inbox, setInbox] = useState<Inbox | null>(null);
+  const [name, setName] = useState("");
+  const [signed, setSigned] = useState<{ at: number; receipt?: string } | null>(null);
+  const [state, setState] = useState<"" | "sending" | "failed">("");
   const { copied, copy } = useCopy();
 
   useEffect(() => {
     const read = () =>
       readBriefLink(window.location.hash).then(async (x) => {
         setP(x);
+        setInbox(splitInbox(window.location.hash).inbox);
+        setSigned(null);
         setCode(x ? await briefCode(x) : "");
       });
     read();
@@ -40,6 +47,18 @@ export default function BriefView() {
 
   const open = p.f.filter(([, value]) => value === TBC).length;
   const agree = agreementText(p, code);
+
+  async function signOff(e: React.FormEvent) {
+    e.preventDefault();
+    if (!inbox || !p || !code || name.trim().length < 2) return;
+    setState("sending");
+    try {
+      setSigned(await sendToInbox(inbox, { t: "agreed", version: p.n, code, name: name.trim(), title: p.t }));
+      setState("");
+    } catch {
+      setState("failed");
+    }
+  }
 
   async function sendAgreement() {
     if (navigator.share) {
@@ -100,6 +119,48 @@ export default function BriefView() {
             ? "Some points still need your answer. You can agree to the rest now."
             : "If everything above is right, let them know."}
         </p>
+        {inbox && signed ? (
+          <div role="status" className="mt-3 rounded-xl bg-teal-soft px-4 py-3 text-teal-dark">
+            <p className="font-medium">
+              {name.trim()} agreed to version {p.n} on {when(signed.at)}.
+            </p>
+            <p className="mt-1 text-sm">Your freelancer has been told. The time comes from BriefReady&apos;s server, not your device.</p>
+            {signed.receipt && (
+              <a href={receiptLink(window.location.origin, signed.receipt, inbox.key)} className="mt-2 inline-block text-sm font-medium underline underline-offset-2">
+                Open your receipt
+              </a>
+            )}
+          </div>
+        ) : inbox ? (
+          <form onSubmit={signOff} className="mt-3">
+            <label htmlFor="signer" className="block text-sm font-medium">
+              Your full name
+            </label>
+            <div className="mt-1 flex flex-wrap gap-2">
+              <input
+                id="signer"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                autoComplete="name"
+                required
+                minLength={2}
+                maxLength={80}
+                className="min-w-0 flex-1 rounded-lg border border-line bg-white px-3 py-2 focus:border-teal focus:outline-none"
+              />
+              <button type="submit" disabled={!code || state === "sending" || name.trim().length < 2} className="rounded-lg bg-teal px-4 py-2 font-medium text-white hover:bg-teal-dark disabled:opacity-60">
+                {state === "sending" ? "Sending…" : `I agree to version ${p.n}`}
+              </button>
+            </div>
+            <p className={`mt-2 text-sm ${state === "failed" ? "text-red-700" : "text-muted"}`} role={state === "failed" ? "alert" : undefined}>
+              {state === "failed"
+                ? "Couldn't send. Copy the agreement below and paste it into your chat instead."
+                : "Your name, this version and the time are recorded, and your freelancer is told straight away."}
+            </p>
+            <button type="button" disabled={!code} onClick={sendAgreement} className="mt-1 text-sm text-muted underline underline-offset-2 hover:text-ink">
+              {copied === "agree" ? "Copied. Paste it into your chat." : "Or copy the agreement to send yourself"}
+            </button>
+          </form>
+        ) : (
         <div className="mt-3 flex flex-wrap gap-2">
           <button type="button" disabled={!code} onClick={sendAgreement} className="rounded bg-teal px-4 py-2 text-white hover:bg-teal-dark disabled:opacity-60">
             {copied === "agree" ? "Copied. Paste it into your chat." : "I agree, send it back"}
@@ -110,6 +171,7 @@ export default function BriefView() {
             </a>
           )}
         </div>
+        )}
         {code && <p className="mt-2 text-xs text-muted">Check code for this version: {code}</p>}
       </section>
 

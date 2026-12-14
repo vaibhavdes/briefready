@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { briefToMarkdown, briefToText, buildBrief, TBC, type Edits, type Source } from "@/lib/brief";
 import { briefCode, briefPayload, makeBriefLink } from "@/lib/briefLink";
 import type { Final } from "@/lib/engine/finalise";
+import { receiptLink, when, withInbox, type Inbox } from "@/lib/inbox";
 import { useCopy } from "./useCopy";
 
 const TAG: Record<Source, { text: string; cls: string }> = {
@@ -12,18 +13,22 @@ const TAG: Record<Source, { text: string; cls: string }> = {
   tbc: { text: TBC, cls: "state-missing" },
 };
 
+export type Agreed = { version: number; code: string; name?: string; at?: number; receipt?: string };
+
 export default function Brief({
   review,
   version,
   edits,
   setEdits,
   agreed,
+  inbox,
 }: {
   review: Final;
   version: number;
   edits: Edits;
   setEdits: (e: Edits) => void;
-  agreed: { version: number; code: string } | null;
+  agreed: Agreed | null;
+  inbox?: Inbox | null;
 }) {
   const brief = buildBrief(review, edits);
   const [code, setCode] = useState("");
@@ -45,12 +50,20 @@ export default function Brief({
       {agreed && code && (
         <div role="status" className={`mb-5 rounded-xl px-4 py-3 text-sm ${agreed.code === code ? "bg-teal-soft text-teal-dark" : "bg-amber-soft text-amber-ink"}`}>
           {agreed.code === code
-            ? `The client agreed to this brief: version ${agreed.version}, check code ${agreed.code}.`
-            : `The client agreed to version ${agreed.version} (code ${agreed.code}), but the brief has changed since. Share the new link so they can agree again.`}
+            ? `${agreed.name ?? "The client"} agreed to this brief${agreed.at ? ` on ${when(agreed.at)}` : ""}: version ${agreed.version}, check code ${agreed.code}.`
+            : `${agreed.name ?? "The client"} agreed to version ${agreed.version} (code ${agreed.code}), but the brief has changed since. Share the new link so they can agree again.`}
+          {agreed.receipt && inbox && (
+            <>
+              {" "}
+              <a href={receiptLink(window.location.origin, agreed.receipt, inbox.key)} target="_blank" rel="noreferrer" className="font-medium underline underline-offset-2">
+                Receipt
+              </a>
+            </>
+          )}
         </div>
       )}
       <p className="text-sm text-muted mb-5">
-        Version {version}. Click any field to edit it.
+        Version {version}. Click any field to edit it.{inbox && " The client can agree to it from the read-only link, and you'll see it here."}
       </p>
 
       <input
@@ -148,7 +161,7 @@ export default function Brief({
         </button>
         <button
           type="button"
-          onClick={async () => copy("link", await makeBriefLink(window.location.origin, brief, version))}
+          onClick={async () => copy("link", withInbox(await makeBriefLink(window.location.origin, brief, version), inbox))}
           className="rounded border border-line bg-white px-4 py-2 hover:border-ink"
         >
           {copied === "link" ? "Link copied" : "Copy a read-only link"}
@@ -158,7 +171,7 @@ export default function Brief({
           onClick={async () => {
             // Opened before the link is ready, so pop-up blockers treat it as a click.
             const w = window.open("about:blank", "_blank");
-            const link = await makeBriefLink(window.location.origin, brief, version);
+            const link = withInbox(await makeBriefLink(window.location.origin, brief, version), inbox);
             if (w) w.location.href = link;
             else window.location.href = link;
           }}

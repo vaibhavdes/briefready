@@ -22,6 +22,13 @@ const NUMW = "(?:\\d+|one|two|three|four|five|six|seven|eight|nine|ten|ek|do|tee
 
 const RULES: Rule[] = [
   {
+    // "January ke end tak", "जनवरी के अंत तक", "end of January": a part of a month.
+    re: /(?:\b(?:jan|feb|march|april|may|june|july|aug|sept?|oct|nov|dec)[a-z]*\b|जनवरी|फ़रवरी|फरवरी|मार्च|अप्रैल|मई|जून|जुलाई|अगस्त|सितंबर|अक्टूबर|नवंबर|दिसंबर)\s+(?:ke|ki|के|की)\s+(?:end|starting|start|beech|aakhir|akhir|shuru|अंत|आख़िर|आखिर|शुरू|शुरुआत|बीच)(?:\s+(?:tak|mein|me|se pehle|तक|में|से पहले))?/gi,
+    slot: "deadline",
+    category: "date",
+    label: (q) => `Date: ${q}`,
+  },
+  {
     // Deliverables, every mention (the old pass only kept the first).
     re: /\b(?:website|web ?site|(?:\d+[- ]?pages?|one[- ]page|single[- ]page|simple|small|basic|new|business|company|clinic|personal|static|my|our|a)\s+site|landing page|landing site|portfolio website|online store|online shop|e-?commerce(?: website| site| store)?|shopify store|store|mobile app|android app|app|logo|content plan)\b|वेबसाइट|मोबाइल ऐप|ऐप|लोगो/gi,
     slot: "deliverable",

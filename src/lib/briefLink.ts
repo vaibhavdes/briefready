@@ -36,7 +36,7 @@ export async function makeBriefLink(origin: string, b: ReturnType<typeof buildBr
 
 export function decodeBriefLink(hash: string): BriefPayload | null {
   try {
-    const raw = hash.replace(/^#/, "");
+    const raw = hash.replace(/^#/, "").split("~")[0];
     if (!raw || raw.length > 30_000) return null;
     const r = Payload.safeParse(unpackPlain(raw));
     return r.success ? r.data : null;
@@ -48,7 +48,7 @@ export function decodeBriefLink(hash: string): BriefPayload | null {
 /** Reads both plain and compressed links. */
 export async function readBriefLink(hash: string): Promise<BriefPayload | null> {
   try {
-    const raw = hash.replace(/^#/, "");
+    const raw = hash.replace(/^#/, "").split("~")[0];
     if (!raw || raw.length > 30_000) return null;
     const r = Payload.safeParse(await unpack(raw));
     return r.success ? r.data : null;

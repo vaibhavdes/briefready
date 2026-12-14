@@ -41,6 +41,8 @@ export async function runReview(opts: {
   drafts: Record<number, DraftPoint[]>;
   targets: AiTarget[];
   now?: Date;
+  /** Told about each AI call, for the status page. */
+  onAttempt?: (label: string, ok: boolean, ms: number, note: string) => void;
 }): Promise<RunResult> {
   const t0 = Date.now();
   const last = opts.messages.length - 1;
@@ -64,6 +66,7 @@ export async function runReview(opts: {
   }
 
   for (const target of hit && mode === "ai" ? [] : opts.targets) {
+    const ta = Date.now();
     try {
       const r = await readWithAi({
         target,
@@ -78,9 +81,11 @@ export async function runReview(opts: {
       model = `${target.label}, ${target.model}`;
       notice = undefined;
       remember(key, r.items, model);
+      opts.onAttempt?.(target.label, true, Date.now() - ta, target.model);
       break;
     } catch (e) {
       const kind = e instanceof AiError ? e.kind : "network";
+      opts.onAttempt?.(target.label, false, Date.now() - ta, `${target.model}: ${kind}`);
       notice = NOTICE[kind];
       // A busy or slow service: try the next one. A bad key or model: stop.
       // A busy, unreachable or garbled answer moves on to the next AI; a bad key or model doesn't.

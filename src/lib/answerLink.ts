@@ -31,7 +31,7 @@ export async function makeAnswerLink(origin: string, title: string, lang: Lang, 
 
 export function decodeAnswerLink(hash: string): AnswerPayload | null {
   try {
-    const raw = hash.replace(/^#/, "");
+    const raw = hash.replace(/^#/, "").split("~")[0];
     if (!raw || raw.length > 12_000) return null;
     const r = Payload.safeParse(unpackPlain(raw));
     return r.success ? r.data : null;
@@ -43,7 +43,7 @@ export function decodeAnswerLink(hash: string): AnswerPayload | null {
 /** Reads both plain and compressed links. */
 export async function readAnswerLink(hash: string): Promise<AnswerPayload | null> {
   try {
-    const raw = hash.replace(/^#/, "");
+    const raw = hash.replace(/^#/, "").split("~")[0];
     if (!raw || raw.length > 12_000) return null;
     const r = Payload.safeParse(await unpack(raw));
     return r.success ? r.data : null;

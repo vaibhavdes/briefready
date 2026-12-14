@@ -34,12 +34,15 @@ function pieces(text: string, points: Point[], aside: SetAside[]): Piece[] {
 
 export default function Conversation({
   messages,
+  sources = [],
   points,
   setAside,
   activeId,
   onPick,
 }: {
   messages: { role: string; text: string }[];
+  /** Where each message came from, when it wasn't typed or pasted. */
+  sources?: ("screenshot" | "voice" | undefined)[];
   points: Point[];
   setAside: SetAside[];
   activeId: string | null;
@@ -49,7 +52,12 @@ export default function Conversation({
     <ol className="space-y-3">
       {messages.map((m, i) => (
         <li key={i}>
-          {messages.length > 1 && <p className="mb-1 text-xs font-medium text-muted">{i === 0 ? "Request" : `Reply ${i}`}</p>}
+          {(messages.length > 1 || sources[i]) && (
+            <p className="mb-1 text-xs font-medium text-muted">
+              {messages.length > 1 ? (i === 0 ? "Request" : `Reply ${i}`) : ""}
+              {sources[i] && `${messages.length > 1 ? ", " : ""}${sources[i] === "screenshot" ? "read from a screenshot" : "written down from a voice note"}`}
+            </p>
+          )}
           <div className={`rounded-2xl bg-white px-4 py-3 ${i === 0 ? "rounded-tl-[4px]" : "rounded-tl-[4px] ring-1 ring-teal-soft"}`}>
             <p className="font-serif text-[18px] leading-[1.75] whitespace-pre-wrap break-words">
               {pieces(

@@ -11,15 +11,17 @@ import type { Lang } from "@/lib/engine/types";
 import { EXAMPLES } from "@/lib/examples";
 import { DEFAULT_SETTINGS, PROVIDERS, type AiSettings } from "@/lib/providers";
 import type { ProjectType, SlotId } from "@/lib/types";
-import Brief from "./Brief";
+import Brief, { type Agreed } from "./Brief";
+import { createInbox, newKey, readInbox, seal, unseal, when, type Arrived, type Inbox } from "@/lib/inbox";
 import Conversation from "./Conversation";
 import Questions, { NO_QE, selected, type QuestionEdits } from "./Questions";
 import DecisionBoard from "./Readiness";
 import Review from "./Review";
+import MediaInput, { pastedImages, type Source } from "./MediaInput";
 import Settings from "./Settings";
 
 type Step = "review" | "brief" | "questions";
-type Msg = { role: "request" | "reply"; text: string };
+type Msg = { role: "request" | "reply"; text: string; from?: Source };
 type Change = ReturnType<typeof diff>;
 type Snapshot = { messages: Msg[]; result: RunResult; version: number; change: Change | null; sentType: ProjectType | null };
 type Saved = {
@@ -38,8 +40,15 @@ type Saved = {
   /** The project type sent with the last review, so a reload reproduces it. */
   sentType: ProjectType | null;
   /** The client's agreement to one exact version of the brief. */
-  agreed: { version: number; code: string } | null;
+  agreed: Agreed | null;
+  /** Where the client's answers and sign-off arrive, when the server store is on. */
+  inbox?: Inbox | null;
+  /** The last mailbox message already dealt with. */
+  seen?: number;
+  /** An encrypted copy on the server, to open this review on another device. */
+  cloud?: { id: string; key: string; w: string } | null;
 };
+type Cloud = NonNullable<Saved["cloud"]>;
 
 const EMPTY: Saved = { v: 3, messages: [], result: null, overrides: {}, dismissed: [], edits: NO_EDITS, qe: NO_QE, lang: null, projectType: null, version: 1, change: null, history: [], sentType: null, agreed: null };
 const SESSION_KEY = "briefready:v3";
@@ -106,6 +115,13 @@ export default function BriefReady() {
   const [settings, setSettings] = useState<AiSettings>(() => load(SETTINGS_KEY, DEFAULT_SETTINGS, (x) => x.provider in PROVIDERS));
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [sharedKey, setSharedKey] = useState(false);
+  const [media, setMedia] = useState(false);
+  const [store, setStore] = useState(false);
+  const [arrived, setArrived] = useState<(Arrived & { problem?: string })[]>([]);
+  const [cloudLink, setCloudLink] = useState<"" | "making" | "failed" | string>("");
+  // Where the text in each box came from, when it wasn't typed: shown until it is reviewed.
+  const [from, setFrom] = useState<{ input?: { from: Source; note: string }; reply?: { from: Source; note: string } }>({});
+  const [pasted, setPasted] = useState<{ box: "input" | "reply"; files: File[]; n: number } | null>(null);
   const abort = useRef<AbortController | null>(null);
   // Guards against a double click: state updates only after the next render, a ref at once.
   const inFlight = useRef(false);
@@ -116,7 +132,11 @@ export default function BriefReady() {
   useEffect(() => {
     fetch("/api/analyze")
       .then((r) => r.json())
-      .then((d) => setSharedKey(Boolean(d.sharedKey)))
+      .then((d) => {
+        setSharedKey(Boolean(d.sharedKey));
+        setMedia(Boolean(d.media));
+        setStore(Boolean(d.store));
+      })
       .catch(() => {});
   }, []);
 
@@ -129,11 +149,141 @@ export default function BriefReady() {
       // Storage full or blocked: the review still works, it just won't survive a refresh.
     }
   }
+  // For updates that arrive later (the mailbox, the server copy), so they never undo newer changes.
+  function patch(fn: (x: Saved) => Saved) {
+    setS((x) => {
+      const next = fn(x);
+      try {
+        localStorage.setItem(SESSION_KEY, JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+  }
 
   const final = useMemo(
     () => (s.result ? finalise(s.result.review, s.overrides, { projectType: s.projectType ?? undefined, lang: s.lang ?? undefined, dismissed: s.dismissed }) : null),
     [s.result, s.overrides, s.projectType, s.lang, s.dismissed],
   );
+
+  // Everything the timers below need, always current.
+  const latest = useRef({ s, final });
+  useEffect(() => {
+    latest.current = { s, final };
+  });
+
+  // Each review gets a mailbox, so the client's answers and sign-off come straight back.
+  const hasResult = Boolean(s.result);
+  useEffect(() => {
+    if (!store || !hasResult || s.inbox) return;
+    let live = true;
+    createInbox().then((inbox) => live && inbox && patch((x) => (x.result && !x.inbox ? { ...x, inbox, seen: 0 } : x)));
+    return () => {
+      live = false;
+    };
+  }, [store, hasResult, s.inbox]);
+
+  // Checks the mailbox when the page is open: on focus and every 15 seconds.
+  const inboxId = s.inbox?.id;
+  useEffect(() => {
+    if (!inboxId) return;
+    let stop = false;
+    async function check() {
+      const { s: cur, final: fin } = latest.current;
+      if (stop || !cur.inbox || document.visibilityState === "hidden") return;
+      const evs = await readInbox(cur.inbox, cur.seen ?? 0);
+      if (stop || !evs?.length) return;
+      const code = fin ? await briefCode(briefPayload(buildBrief(fin, cur.edits), cur.version)) : "";
+      const agreed = evs.filter((e) => e.t === "agreed");
+      const ok = agreed.filter((e) => e.t === "agreed" && e.code === code).at(-1);
+      if (ok && ok.t === "agreed") patch((x) => ({ ...x, agreed: { version: ok.version, code: ok.code, name: ok.name, at: ok.at, receipt: ok.receipt } }));
+      const notes = evs.map((e) =>
+        e.t === "agreed" && e.code !== code
+          ? { ...e, problem: `${e.name} agreed to version ${e.version} (code ${e.code}), but the brief has changed since. Send them the new link.` }
+          : e,
+      );
+      setArrived((a) => [...a.filter((x) => !notes.some((n) => n.n === x.n)), ...notes]);
+      const last = Math.max(...evs.map((e) => e.n));
+      // Answers wait for you to add them; a sign-off is recorded straight away.
+      const firstAnswer = evs.find((e) => e.t === "answers");
+      patch((x) => ({ ...x, seen: Math.max(x.seen ?? 0, firstAnswer ? firstAnswer.n - 1 : last) }));
+    }
+    check();
+    const t = setInterval(check, 15_000);
+    const onFocus = () => check();
+    window.addEventListener("focus", onFocus);
+    return () => {
+      stop = true;
+      clearInterval(t);
+      window.removeEventListener("focus", onFocus);
+    };
+  }, [inboxId]);
+
+  // Keeps the server copy up to date, a few seconds after each change.
+  useEffect(() => {
+    if (!s.cloud || !s.result) return;
+    const cloud = s.cloud;
+    const t = setTimeout(async () => {
+      try {
+        const { cloud: _c, ...rest } = latest.current.s;
+        void _c;
+        await fetch(`/api/saved/${cloud.id}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ w: cloud.w, d: await seal(cloud.key, rest) }) });
+      } catch {
+        // The copy in this browser is still there; the next change tries again.
+      }
+    }, 2500);
+    return () => clearTimeout(t);
+  }, [s]);
+
+  // Opening a link to a review saved from another device.
+  useEffect(() => {
+    const m = window.location.hash.match(/^#open=([A-Za-z0-9_-]{22})\.([A-Za-z0-9_-]{43})\.([A-Za-z0-9_-]{22})$/);
+    if (!m) return;
+    const cloud: Cloud = { id: m[1], key: m[2], w: m[3] };
+    history.replaceState(null, "", window.location.pathname);
+    fetch(`/api/saved/${cloud.id}`)
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error("gone"))))
+      .then(async ({ d }) => {
+        const x = { ...EMPTY, ...(await unseal<Saved>(cloud.key, d)) };
+        if (x.v !== 3 || !x.result) throw new Error("bad");
+        const cur = latest.current.s;
+        if (cur.result && cur.cloud?.id !== cloud.id && !window.confirm("Open the review from the link? It replaces the review saved in this browser.")) return;
+        const review = reviewThread({ messages: x.messages, projectType: x.sentType ?? null, ai: x.result.drafts ?? {} });
+        save({ ...x, result: { ...x.result, review }, cloud });
+        setOpen(true);
+        setStep("review");
+      })
+      .catch(() => setError("That review link has expired or doesn't work. Copies on the server are kept for 30 days after the last change."));
+    // Runs once, on load.
+  }, []);
+
+  async function shareCopy() {
+    if (!s.result) return;
+    setCloudLink("making");
+    try {
+      let cloud = s.cloud;
+      if (!cloud) {
+        const key = newKey();
+        const { cloud: _c, ...rest } = s;
+        void _c;
+        const res = await fetch("/api/saved", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ d: await seal(key, rest) }) });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error);
+        cloud = { id: data.id, key, w: data.w };
+        patch((x) => ({ ...x, cloud }));
+      }
+      setCloudLink(`${window.location.origin}/#open=${cloud.id}.${cloud.key}.${cloud.w}`);
+    } catch {
+      setCloudLink("failed");
+    }
+  }
+
+  async function stopSharing() {
+    const c = s.cloud;
+    if (!c) return;
+    await fetch(`/api/saved/${c.id}?w=${c.w}`, { method: "DELETE" }).catch(() => {});
+    patch((x) => ({ ...x, cloud: null }));
+    setCloudLink("");
+  }
 
   function failMessage(e: unknown) {
     if (e instanceof DOMException && e.name === "AbortError") return "The review took too long and was stopped. Try again; with no answer from the AI it falls back to rules in a few seconds.";
@@ -152,7 +302,7 @@ export default function BriefReady() {
     abort.current = new AbortController();
     const timer = setTimeout(() => abort.current?.abort(), 60_000);
     try {
-      const messages: Msg[] = [{ role: "request", text: t }];
+      const messages: Msg[] = [{ role: "request", text: t, ...(from.input && { from: from.input.from }) }];
       const result = await post({ messages, projectType: chosenType === "auto" ? null : chosenType, ai: settings }, abort.current.signal);
       const sentType = chosenType === "auto" ? null : chosenType;
       save({ ...EMPTY, messages, result, projectType: sentType, sentType });
@@ -162,6 +312,7 @@ export default function BriefReady() {
       setActiveId(null);
       setSlotFilter(null);
       keep({ input: "", reply: "" });
+      setFrom({});
       window.scrollTo({ top: 0 });
     } catch (e) {
       setError(failMessage(e));
@@ -172,9 +323,9 @@ export default function BriefReady() {
     }
   }
 
-  async function addReply() {
+  async function addReply(text = reply, fromInbox?: number) {
     if (inFlight.current || !s.result || !final) return;
-    const t = reply.trim();
+    const t = text.trim();
     if (t.length < 1) return setError("Paste the client's reply first.");
     if (t.length > MAX_TEXT) return setError(`That reply is ${t.length.toLocaleString()} characters. Paste up to ${MAX_TEXT.toLocaleString()}.`);
     if (s.messages.some((m) => m.text.trim() === t)) return setError("That reply is already in the conversation.");
@@ -202,13 +353,27 @@ export default function BriefReady() {
     abort.current = new AbortController();
     const timer = setTimeout(() => abort.current?.abort(), 60_000);
     try {
-      const messages: Msg[] = [...s.messages, { role: "reply", text: t }];
+      const messages: Msg[] = [...s.messages, { role: "reply", text: t, ...(!fromInbox && from.reply && { from: from.reply.from }) }];
       const projectType = s.projectType ?? s.result.review.projectType;
       const result = await post({ messages, projectType, ai: settings, drafts: s.result.drafts }, abort.current.signal);
       const after = finalise(result.review, s.overrides, { projectType, lang: s.lang ?? undefined, dismissed: s.dismissed });
       const snapshot: Snapshot = { messages: s.messages, result: s.result, version: s.version, change: s.change, sentType: s.sentType };
-      save({ ...s, messages, result, projectType, sentType: projectType, version: s.version + 1, change: diff(final, after), history: [...s.history, snapshot].slice(-5) });
-      setReply("");
+      save({
+        ...s,
+        messages,
+        result,
+        projectType,
+        sentType: projectType,
+        version: s.version + 1,
+        change: diff(final, after),
+        history: [...s.history, snapshot].slice(-5),
+        ...(fromInbox && { seen: Math.max(s.seen ?? 0, fromInbox) }),
+      });
+      if (fromInbox) setArrived((a) => a.filter((x) => x.n !== fromInbox));
+      else {
+        setReply("");
+        setFrom((f) => ({ ...f, reply: undefined }));
+      }
       setStep("review");
       setActiveId(null);
       setSlotFilter(null);
@@ -248,6 +413,29 @@ export default function BriefReady() {
     setOpen(false);
   }
 
+  const [copiedCloud, setCopiedCloud] = useState(false);
+  const copyText = (t: string) =>
+    navigator.clipboard.writeText(t).then(() => {
+      setCopiedCloud(true);
+      setTimeout(() => setCopiedCloud(false), 2500);
+    });
+  const ownSarvam = settings.provider === "sarvam" && settings.apiKey ? settings.apiKey : undefined;
+  const canRead = media || Boolean(ownSarvam);
+  const addTo = (box: "input" | "reply") => (text: string, src: Source, note: string) => {
+    const cur = box === "input" ? input : reply;
+    const next = cur.trim() ? `${cur.trimEnd()}\n\n${text}` : text;
+    if (box === "input") setInput(next);
+    else setReply(next);
+    setFrom((f) => ({ ...f, [box]: { from: src, note } }));
+  };
+  const onPaste = (box: "input" | "reply") => (e: React.ClipboardEvent) => {
+    const files = pastedImages(e);
+    if (files.length && canRead) {
+      e.preventDefault();
+      setPasted((p) => ({ box, files, n: (p?.n ?? 0) + 1 }));
+    }
+  };
+
   const usingAi = Boolean(settings.apiKey) || (settings.provider !== "custom" && sharedKey);
   const aiLabel = usingAi ? (settings.apiKey ? PROVIDERS[settings.provider].label : "AI on") : "AI off";
   const brief = final ? buildBrief(final, s.edits) : null;
@@ -276,7 +464,10 @@ export default function BriefReady() {
           <section>
             <h1 className="max-w-[16ch] text-[2.4rem] font-semibold leading-[1.06] tracking-[-0.025em] sm:text-[3.2rem]">Find out what the client actually asked for.</h1>
             <p className="mt-4 max-w-[54ch] text-[17px] text-muted">
-              Paste a WhatsApp message, email or call notes in English, Hinglish or Hindi. See what&apos;s agreed, what&apos;s vague and what&apos;s missing, then send the right questions back.
+              {canRead
+                ? "Paste a WhatsApp message, email or call notes, or add a screenshot or voice note, in English, Hinglish or Hindi."
+                : "Paste a WhatsApp message, email or call notes in English, Hinglish or Hindi."}{" "}
+              See what&apos;s agreed, what&apos;s vague and what&apos;s missing, then send the right questions back.
             </p>
 
             <form
@@ -294,12 +485,23 @@ export default function BriefReady() {
                   id="request"
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
+                  onPaste={onPaste("input")}
                   onKeyDown={(e) => e.key === "Enter" && (e.metaKey || e.ctrlKey) && review()}
                   rows={6}
                   aria-describedby="request-help"
-                  placeholder="Paste the WhatsApp message, email or call notes here"
+                  placeholder={canRead ? "Paste the WhatsApp message, email or call notes here, or add a screenshot or voice note" : "Paste the WhatsApp message, email or call notes here"}
                   className="w-full resize-y rounded-xl bg-transparent px-3 py-2.5 font-serif text-[19px] leading-relaxed placeholder:text-muted/70 focus:outline-none"
                 />
+                {from.input && input.trim() && (
+                  <p role="status" className="mx-2 mb-2 rounded-lg bg-amber-soft px-3 py-2 text-sm text-amber-ink">
+                    {from.input.note}
+                  </p>
+                )}
+                {canRead && (
+                  <div className="border-t border-mist px-0.5 py-1">
+                    <MediaInput onText={addTo("input")} disabled={Boolean(busy)} ownKey={ownSarvam} pasted={pasted?.box === "input" ? pasted : null} />
+                  </div>
+                )}
                 <div className="flex flex-wrap items-center justify-between gap-2 border-t border-mist px-2 pt-2">
                   <label className="flex items-center gap-2 text-sm text-muted">
                     Project
@@ -350,7 +552,8 @@ export default function BriefReady() {
             )}
 
             <p className="mt-6 max-w-[62ch] text-sm text-muted">
-              Nothing is saved on a server, and phone numbers and emails are hidden before the AI reads the message.{" "}
+              Your review stays in this browser.{store && " Answers, sign-offs and copies for another device are encrypted before they reach BriefReady's server, which can't read them."}
+              {canRead && " Screenshots and voice notes are read by Sarvam AI."} Phone numbers and emails are hidden before the AI reads the message.{" "}
               <a href="/accuracy" className="underline underline-offset-2 hover:text-ink">
                 How accurate is it?
               </a>
@@ -395,6 +598,7 @@ export default function BriefReady() {
               <div className="max-h-[42vh] overflow-auto pr-1">
                 <Conversation
                   messages={final.messages}
+                  sources={s.messages.map((m) => m.from)}
                   points={final.points}
                   setAside={final.setAside}
                   activeId={activeId}
@@ -409,6 +613,27 @@ export default function BriefReady() {
                 Click a highlight to see why.
                 {final.masked > 0 && ` ${final.masked} contact detail${final.masked > 1 ? "s were" : " was"} hidden.`}
               </p>
+              {store && (
+                <div className="mt-2 text-sm">
+                  {cloudLink && cloudLink !== "making" && cloudLink !== "failed" ? (
+                    <div className="rounded-lg bg-white px-3 py-2">
+                      <p className="text-xs text-muted">Open this link on your phone or another computer. It stays in step with this one for 30 days after the last change.</p>
+                      <div className="mt-1.5 flex flex-wrap items-center gap-3">
+                        <button type="button" onClick={() => copyText(cloudLink)} className="font-medium text-teal-dark underline underline-offset-2">
+                          {copiedCloud ? "Link copied" : "Copy the link"}
+                        </button>
+                        <button type="button" onClick={stopSharing} className="text-muted underline underline-offset-2 hover:text-ink">
+                          Delete the server copy
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <button type="button" onClick={shareCopy} disabled={cloudLink === "making"} className="text-muted underline underline-offset-2 hover:text-ink">
+                      {cloudLink === "making" ? "Making a link…" : cloudLink === "failed" ? "Couldn't make a link. Try again" : "Open this review on another device"}
+                    </button>
+                  )}
+                </div>
+              )}
 
             </div>
 
@@ -428,11 +653,18 @@ export default function BriefReady() {
                   id="reply"
                   value={reply}
                   onChange={(e) => setReply(e.target.value)}
+                  onPaste={onPaste("reply")}
                   onKeyDown={(e) => e.key === "Enter" && (e.metaKey || e.ctrlKey) && addReply()}
                   rows={3}
                   placeholder="Paste what the client wrote back"
                   className="w-full resize-y rounded-xl bg-transparent px-2 py-1.5 font-serif text-[17px] placeholder:text-muted/70 focus:outline-none"
                 />
+                {from.reply && reply.trim() && (
+                  <p role="status" className="mx-1 mb-2 rounded-lg bg-amber-soft px-3 py-2 text-sm text-amber-ink">
+                    {from.reply.note}
+                  </p>
+                )}
+                {canRead && <MediaInput onText={addTo("reply")} disabled={Boolean(busy)} ownKey={ownSarvam} pasted={pasted?.box === "reply" ? pasted : null} compact />}
                 <div className="flex flex-wrap items-center justify-between gap-2 border-t border-mist px-1 pt-2">
                   {s.history.length > 0 ? (
                     <button type="button" onClick={undoReply} disabled={Boolean(busy)} className="text-sm text-muted underline underline-offset-2 hover:text-ink">
@@ -482,6 +714,45 @@ export default function BriefReady() {
           </aside>
 
           <section className="mt-10 lg:mt-0">
+            {arrived.map((e) => (
+              <div key={e.n} role="status" className={`mb-4 rounded-xl border-l-4 px-4 py-3 ${e.problem ? "border-amber bg-amber-soft text-amber-ink" : "border-teal bg-white"}`}>
+                {e.t === "answers" ? (
+                  <>
+                    <p className="font-semibold">The client sent their answers</p>
+                    <p className="text-xs text-muted">{when(e.at)}</p>
+                    <p className="mt-2 max-h-40 overflow-auto whitespace-pre-wrap font-serif text-[15px]">{e.text}</p>
+                    <div className="mt-2 flex flex-wrap items-center gap-3">
+                      <button type="button" disabled={Boolean(busy)} onClick={() => addReply(e.text, e.n)} className="rounded-lg bg-teal px-4 py-2 text-sm font-medium text-white hover:bg-teal-dark disabled:opacity-60">
+                        {busy === "reply" ? "Updating…" : "Add to the conversation"}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setArrived((a) => a.filter((x) => x.n !== e.n));
+                          patch((x) => ({ ...x, seen: Math.max(x.seen ?? 0, e.n) }));
+                        }}
+                        className="text-sm text-muted underline underline-offset-2 hover:text-ink"
+                      >
+                        Ignore
+                      </button>
+                    </div>
+                  </>
+                ) : (
+                  <div className="flex items-baseline justify-between gap-3">
+                    <p className="text-sm">
+                      {e.problem ?? (
+                        <>
+                          <span className="font-semibold">{e.name} agreed to the brief</span>, version {e.version}, on {when(e.at)}.
+                        </>
+                      )}
+                    </p>
+                    <button type="button" onClick={() => setArrived((a) => a.filter((x) => x.n !== e.n))} className="text-sm text-muted underline underline-offset-2 hover:text-ink">
+                      Hide
+                    </button>
+                  </div>
+                )}
+              </div>
+            ))}
             {s.change && s.messages.length > 1 && <Changes change={s.change} version={s.version} onClose={() => save({ ...s, change: null })} />}
 
             <nav aria-label="Steps" className="grid grid-cols-3 gap-1 rounded-xl bg-white p-1">
@@ -527,7 +798,7 @@ export default function BriefReady() {
               )}
               {step === "brief" && (
                 <>
-                  <Brief review={final} version={s.version} edits={s.edits} setEdits={(edits) => save({ ...s, edits })} agreed={s.agreed} />
+                  <Brief review={final} version={s.version} edits={s.edits} setEdits={(edits) => save({ ...s, edits })} agreed={s.agreed} inbox={s.inbox} />
                   <Next onClick={() => setStep("questions")} label="Next: questions for the client" />
                 </>
               )}
@@ -540,6 +811,7 @@ export default function BriefReady() {
                   detected={final.lang}
                   setLang={(lang) => save({ ...s, lang })}
                   title={brief?.title ?? "Project brief"}
+                  inbox={s.inbox}
                 />
               )}
             </div>

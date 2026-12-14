@@ -3,6 +3,8 @@ import { safeBaseUrl } from "@/lib/net";
 import type { AiTarget } from "@/lib/engine/llm";
 import { runReview } from "@/lib/engine/run";
 import { PROVIDERS } from "@/lib/providers";
+import { record } from "@/lib/server/health";
+import { storeReady } from "@/lib/server/store";
 
 const Draft = z.object({
   status: z.enum(["confirmed", "unclear", "excluded", "optional"]).catch("unclear"),
@@ -81,11 +83,30 @@ export async function POST(request: Request) {
     if (!overLimit(ip)) targets = sharedTargets(ai.provider === "groq" ? ai.model : "");
   }
 
-  const result = await runReview({ messages, projectType, drafts: drafts as never, targets });
-  return Response.json(result);
+  // Only the shared keys are counted on the status page; people's own keys are their business.
+  const shared = !ai.apiKey;
+  const calls: Promise<void>[] = [];
+  const t0 = Date.now();
+  try {
+    const result = await runReview({
+      messages,
+      projectType,
+      drafts: drafts as never,
+      targets,
+      onAttempt: (label, ok, ms, note) => {
+        if (shared && (label === "Sarvam" || label === "Groq")) calls.push(record(label === "Sarvam" ? "sarvam" : "groq", ok, ms, note));
+      },
+    });
+    calls.push(record("review", true, Date.now() - t0, result.mode));
+    await Promise.all(calls);
+    return Response.json(result);
+  } catch (e) {
+    await record("review", false, Date.now() - t0, e instanceof Error ? e.message.slice(0, 60) : "error");
+    return Response.json({ error: "The review didn't finish. Try again." }, { status: 500 });
+  }
 }
 
 // Lets the settings dialog say whether a shared key is available.
 export async function GET() {
-  return Response.json({ sharedKey: Boolean(process.env.GROQ_API_KEY || process.env.SARVAM_API_KEY) });
+  return Response.json({ sharedKey: Boolean(process.env.GROQ_API_KEY || process.env.SARVAM_API_KEY), media: Boolean(process.env.SARVAM_API_KEY), store: storeReady() });
 }

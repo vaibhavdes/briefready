@@ -71,12 +71,13 @@ test("answer link: the client taps answers, and pasting them back updates the br
   await expect(page.getByText(/Zyada enquiries/).first()).toBeVisible();
 });
 
-test("brief link and sign-off: the client agrees, and an edit afterwards is flagged", async ({ page, context }) => {
+test("brief link without a mailbox: the client copies their agreement, and an edit afterwards is flagged", async ({ page, context }) => {
   await reviewExample(page);
   await step(page, "Brief").click();
   await page.getByRole("button", { name: "Copy a read-only link" }).click();
   await expect(page.getByRole("button", { name: "Link copied" })).toBeVisible();
-  const link = await clipboard(page);
+  // Without the mailbox part, the brief falls back to copy and paste.
+  const link = (await clipboard(page)).split("~")[0];
   expect(link).toMatch(/\/brief#z/);
 
   const client = await context.newPage();
@@ -103,15 +104,15 @@ test("brief link and sign-off: the client agrees, and an edit afterwards is flag
 
 test("a typed message survives a refresh", async ({ page }) => {
   await page.goto("/");
-  await page.getByLabel("The client's message").fill("Need a logo for my salon, budget 5k");
+  await page.getByLabel("The client's message", { exact: true }).fill("Need a logo for my salon, budget 5k");
   await page.waitForTimeout(800);
   await page.reload();
-  await expect(page.getByLabel("The client's message")).toHaveValue("Need a logo for my salon, budget 5k");
+  await expect(page.getByLabel("The client's message", { exact: true })).toHaveValue("Need a logo for my salon, budget 5k");
 });
 
 test("a message that isn't a request gets a plain explanation", async ({ page }) => {
   await page.goto("/");
-  await page.getByLabel("The client's message").fill("hi");
+  await page.getByLabel("The client's message", { exact: true }).fill("hi");
   await page.getByRole("button", { name: "Review message" }).click();
   await expect(page.getByText(/doesn.t read like a project request|too short|Paste/).first()).toBeVisible();
 });

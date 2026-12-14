@@ -42,7 +42,16 @@ const TIME_WORDS = /\d|\b(?:today|tonight|tomorrow|day|days|week|weeks|weekend|m
 const GOAL_WORDS = /\b(?:to|so that|so we|taaki|in order|more|increase|grow|sell|selling|leads?|enquir\w*|bookings?|attract|reach|awareness|showcase|trust|bech\w*|badhana|zyada)\b|बढ़|ज़्यादा|ताकि/i;
 const SAME = /^(?:same|wahi|vahi|as before|as discussed|unchanged|no change)\b|\bsame (?:budget|date|deadline|pages?)\b|\b(?:budget|date) (?:same|wahi)\b/i;
 
-const HAVE = /\b(?:already (?:have|got)|we have|i have|have (?:our|my) own|existing|hamare paas|humare paas|mere paas|hai already)\b[^,;.!?\n]*$/i;
+const HAVE = /(?:\b(?:already (?:have|got)|we have|i have|have (?:our|my) own|existing|hamare paas|humare paas|hamara|humara|mere paas|apna|hai already)\b|हमारे पास|हमारा|मेरे पास|मेरा अपना)[^,;.!?।\n]*$/i;
+// "logo pehle se hai", "logo हमारे पास पहले से है": said after the thing.
+const HAVE_AFTER = /^\s*(?:(?:already|pehle se|pahle se|पहले से)\s*(?:hi\s*)?(?:hai|he|hain|bana hua|ready|है|हैं|बना हुआ)|(?:hai|है)\s+(?:hamare|humare|mere|हमारे|मेरे)\s*(?:paas|पास)|(?:हमारे|मेरे)\s+पास\s+(?:पहले से\s+)?(?:है|हैं))/i;
+// A laugh or an eye-roll next to a number or a date: it may not be meant.
+const JOKE = /😂|🤣|😜|🙄|😝|\b(?:lol|lmao|rofl|haha+|hehe+|jk|just kidding|kidding|mazak|mazaak|as if|yeah right)\b|मज़ाक|मजाक|^\s*haan haan\b/i;
+// A short yes or no from the client, right after a question of yours in a chat.
+const SHORT_YES = /^(?:ok(?:ay)?|k|yes|yeah|yep|sure|done|fine|haan|han|ha|haan ji|ji|ji haan|bilkul|theek hai|thik hai|thik h|chalega|kar do|karo|add karo|add kar do|daal do|please do|go ahead|हाँ|हां|जी|जी हाँ|ठीक है|चलेगा|बिल्कुल|कर दो)(?=$|[\s,.!👍🙏])/i;
+const SHORT_NO = /^(?:no|nope|nah|not needed|not now|skip(?: it)?|nahi|nahin|na|mat karo|rehne do|zarurat nahi|nahi chahiye|नहीं|ना|रहने दो|नहीं चाहिए|ज़रूरत नहीं)(?=$|[\s,.!🙏])/i;
+const SPEAKER_PREFIX = /^\s*(?:\[[^\]\n]{1,24}\]\s*|\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4},?\s*\d{1,2}[:.]\d{2}\s*(?:[ap]\.?m\.?)?\s*[-–]\s*)?[^:\n\d][^:\n]{0,28}?:\s+/i;
+
 const QUESTION_START = /^\s*(should|do|does|is|are|shall|would it|kya|will it|can we|could we|do you think)\b/i;
 
 function typeOf(text: string): ProjectType {
@@ -78,7 +87,9 @@ export function reviewThread(input: ReviewInput): ThreadReview {
     messages.push({ id: `m${i}`, role: m.role, text: r.text });
   }
   const texts = messages.map((m) => m.text);
-  const projectType = input.projectType ?? typeOf(texts.join("\n"));
+  // "Logo already hai" doesn't make it a logo job.
+  const owned = /[^.,;!?।\n]*(?:\balready (?:have|got)\b|\balready hai\b|\bpehle se\b|\bpahle se\b|पहले से|\bhamare paas\b|\bhumare paas\b|हमारे पास|\bwe have\b|\bexisting\b)[^.,;!?।\n]*/gi;
+  const projectType = input.projectType ?? (typeOf(texts.join("\n").replace(owned, " ")) !== "other" ? typeOf(texts.join("\n").replace(owned, " ")) : typeOf(texts.join("\n")));
   const slotIds = new Set(checklist(projectType).map((s) => s.id));
 
   const points: Point[] = [];
@@ -91,6 +102,8 @@ export function reviewThread(input: ReviewInput): ThreadReview {
   const premiumHits: (Hit & { m: number })[] = [];
   const heavyHits: (Hit & { m: number; w: number })[] = [];
   let asksPrice = false;
+  // Conflicts the client already answered with a trade-off.
+  const settled = new Set<"time" | "budget">();
 
   for (const [m, msg] of messages.entries()) {
     const text = msg.text;
@@ -115,6 +128,14 @@ export function reviewThread(input: ReviewInput): ThreadReview {
     // 1. Facts from rules, and the answers from an answer link.
     for (const a of answered) {
       const ans = text.slice(a.a.start, a.a.end);
+      if (a.trade) {
+        const t = TRADE_SAYS[a.trade];
+        const p = add({ status: "unclear", slot: t.slot, category: "other", text: t.text, quote: ans, ...a.a, reason: t.text, note: "trade-off", source: "rules" });
+        if (t.replaces && a.ref) a.ref.replacedBy = p.id;
+        if (a.trade === "phase") settled.add("time");
+        if (a.trade === "cut") settled.add("budget");
+        continue;
+      }
       const label = a.slot ? slotDef(projectType, a.slot).label : "Answer";
       if (a.verdict && a.ref) {
         const p = add({
@@ -140,11 +161,45 @@ export function reviewThread(input: ReviewInput): ThreadReview {
       if (answered.some((a) => overlap(a.a, f) && (a.slot === f.slot || a.verdict))) continue;
       const lead = text.slice(clauseAround(text, f.start, f.end).start, f.start);
       // "We already have a logo" is something the client brings, not work to do.
-      if (f.slot === "deliverable" && HAVE.test(lead)) continue;
+      if (f.slot === "deliverable" && (HAVE.test(lead) || HAVE_AFTER.test(text.slice(f.end, clauseAround(text, f.start, f.end).end)))) continue;
       add({ status: "confirmed", slot: f.slot, category: f.category, text: f.text, quote: f.quote, start: f.start, end: f.end, source: "rules" });
       // For a store, payment and delivery are the setup question.
       if (projectType === "store" && f.slot === "features" && /payment|upi|\bcod\b|cash on delivery|delivery/i.test(f.quote)) {
         add({ status: "confirmed", slot: "platform", category: "constraint", text: `Payments and delivery: ${f.quote}`, quote: f.quote, start: f.start, end: f.end, source: "rules" });
+      }
+    }
+
+    // 1b. In a chat, "ok" or "nahi" right after your own question answers it:
+    //   Me: Should I add online booking?   Client: ok
+    for (const a of aside.filter((x) => x.why === "not-client" && /\?\s*$/.test(x.quote))) {
+      const next = aside.filter((x) => x.start > a.end).sort((x, y) => x.start - y.start)[0];
+      const gap = text.slice(a.end, next ? next.start : text.length);
+      const lineAt = gap.search(/\S/);
+      if (lineAt === -1) continue;
+      const rawLine = gap.slice(lineAt).split("\n")[0];
+      const prefix = rawLine.match(SPEAKER_PREFIX)?.[0] ?? "";
+      const body = rawLine.slice(prefix.length);
+      const yes = body.match(SHORT_YES);
+      const no = body.match(SHORT_NO);
+      const word = (no ?? yes)?.[0];
+      if (!word || body.trim().length > 60) continue;
+      const start = a.end + lineAt + prefix.length + body.indexOf(word);
+      const span = { start, end: start + word.length };
+      const asked = a.quote.trim();
+      const things = findFacts(asked).filter((f) => f.slot && f.slot !== "budget" && f.slot !== "deadline" && f.slot !== "scope" && slotIds.has(f.slot));
+      for (const f of things) {
+        add({
+          status: no ? "excluded" : "confirmed",
+          slot: f.slot,
+          category: f.category,
+          text: no ? `Not wanted: ${f.quote}` : f.text,
+          quote: word,
+          ...span,
+          note: "answer in chat",
+          reason: `${no ? "No" : "Yes"} to your question "${asked}"`,
+          source: "rules",
+          term: f.quote,
+        });
       }
     }
 
@@ -255,9 +310,9 @@ export function reviewThread(input: ReviewInput): ThreadReview {
       if (usedWish.some((u) => overlap(u, w))) continue;
       usedWish.push(w);
       const cands = active().filter((p) => p.status === "confirmed" && p.slot !== "budget");
-      const afterP = cands.filter((p) => p.start >= w.end && p.start - w.end <= 14 && !/[,;.:!?\n]/.test(text.slice(w.end, p.start))).sort((a, b) => a.start - b.start)[0];
+      const afterP = cands.filter((p) => p.start >= w.end && p.start - w.end <= 14 && !/[,;.:!?।\n]/.test(text.slice(w.end, p.start))).sort((a, b) => a.start - b.start)[0];
       const beforeP = cands
-        .filter((p) => p.end <= w.start && w.start - p.end <= 30 && !/[,;.:!?\n]|\band\b|\baur\b/i.test(text.slice(p.end, w.start)))
+        .filter((p) => p.end <= w.start && w.start - p.end <= 30 && !/[,;.:!?।\n]|\band\b|\baur\b|और/i.test(text.slice(p.end, w.start)))
         .sort((a, b) => b.end - a.end)[0];
       const p = afterP ?? beforeP;
       const cue = text.slice(w.start, w.end);
@@ -355,6 +410,17 @@ export function reviewThread(input: ReviewInput): ThreadReview {
     }
     vague.push(...vagueHere);
 
+    // 7b. Said as a joke: "haan haan, sab 5k mein ho jayega 😂", "by tomorrow lol".
+    for (const sn of sentences(text)) {
+      const sent = text.slice(sn.start, sn.end);
+      if (isAside(sn) || !JOKE.test(sent)) continue;
+      const cue = sent.match(JOKE)![0].trim();
+      for (const p of active().filter((x) => x.status === "confirmed" && x.slot !== "deliverable" && x.start >= sn.start && x.end <= sn.end)) {
+        p.status = "unclear";
+        p.reason = `Said with "${cue}", so it may not be meant seriously. Check before you count on it.`;
+      }
+    }
+
     // 8. Self-corrections inside one message: "Actually, one page. Max 10k."
     for (const c of hits(L.CORRECTION)) {
       const later = active().filter((p) => p.start >= c.start && p.slot && (SINGLE.has(p.slot) || p.slot === "deliverable"));
@@ -411,6 +477,33 @@ export function reviewThread(input: ReviewInput): ThreadReview {
     }
   }
 
+  // 9b. Two different figures for one thing in the same message. In a chat
+  // the client's later line is the newer word; anywhere else, ask which is right.
+  for (const [m, text] of texts.entries()) {
+    for (const slot of ["budget", "scope"] as SlotId[]) {
+      const val = (p: Point) => (slot === "budget" ? rupees(p.quote) : pageCount(p.quote));
+      const ps = activeAll()
+        .filter((p) => p.m === m && p.slot === slot && p.status === "confirmed" && val(p) !== null)
+        .sort((a, b) => a.start - b.start);
+      const vals = ps.map((p) => val(p)!);
+      if (new Set(vals).size < 2) continue;
+      // "$1500 or ₹1.2 lakh" is one budget in two currencies.
+      if (Math.max(...vals) / Math.max(1, Math.min(...vals)) <= 1.2) continue;
+      const lineStart = (p: Point) => text.lastIndexOf("\n", p.start);
+      const chatLines = ps.every((p) => SPEAKER_PREFIX.test(text.slice(lineStart(p) + 1, p.start + 1))) && new Set(ps.map(lineStart)).size === ps.length;
+      if (chatLines) {
+        const last = ps.at(-1)!;
+        for (const p of ps.slice(0, -1)) replace(p, last);
+        last.note = "changed in the chat";
+        continue;
+      }
+      for (const p of ps) {
+        p.status = "unclear";
+        p.reason = `Two different ${slot === "budget" ? "budgets" : "sizes"} in one message: ${ps.map((x) => `"${x.quote}"`).join(" and ")}. Ask which one is right.`;
+      }
+    }
+  }
+
   // 10. Things that can't all be true.
   const conflicts: Conflict[] = [];
   const span = (h: { m: number; start: number; end: number }) => ({ m: h.m, start: h.start, end: h.end, quote: texts[h.m].slice(h.start, h.end) });
@@ -451,7 +544,7 @@ export function reviewThread(input: ReviewInput): ThreadReview {
       conflicts.push({ id: id("c"), kind: "count", slot: "scope", text: `Says ${pages} page${pages > 1 ? "s" : ""} but lists ${parts.length}.`, a: span(p), b: { m: p.m, start: ls, end: listEnd, quote: text.slice(ls, listEnd) } });
     }
   }
-  for (const p of act.filter((x) => x.slot === "deadline" && x.status !== "excluded")) {
+  for (const p of act.filter((x) => x.slot === "deadline" && x.status !== "excluded" && !settled.has("time"))) {
     const days = daysUntil(p.quote, now);
     if (days === null || !heaviest) continue;
     if ((days <= 3 && weight >= 2) || (days <= 7 && weight >= 4) || (days <= 45 && weight >= 7)) {
@@ -459,7 +552,7 @@ export function reviewThread(input: ReviewInput): ThreadReview {
       break;
     }
   }
-  for (const p of act.filter((x) => x.slot === "budget" && x.status !== "excluded" && !/\bper\b|\ba month\b/i.test(x.quote))) {
+  for (const p of act.filter((x) => x.slot === "budget" && x.status !== "excluded" && !settled.has("budget") && !/\bper\b|\ba month\b/i.test(x.quote))) {
     const inr = rupees(p.quote);
     if (inr === null || !heaviest && weight < 3) continue;
     if ((inr < 15000 && weight >= 3) || (inr < 50000 && weight >= 7) || (inr < 150000 && weight >= 12)) {
@@ -552,9 +645,25 @@ function mergeAdjacent<T extends { m: number; start: number; end: number }>(hs: 
 const ANSWER = /^\s*(?:answer|jawab|javab|उत्तर)\s*[:：-]\s*(.+?)\s*$/i;
 const QLINE = /^\s*\d+[.)]\s+(.+?)\s*$/;
 const LATER = /^(?:later|a later phase|leave it out|leave it out for now|baad mein|chhod do|abhi chhod do|बाद में|छोड़ दें|अभी छोड़ दें|no|nahi|नहीं)$/i;
-const YES = /^(?:part of this job|include it|abhi chahiye|include karo|अभी चाहिए|शामिल करें|yes|haan|हाँ)$/i;
+const YES = /^(?:part of this job|include it|abhi chahiye|include karo|अभी चाहिए|शामिल करें|yes|haan|हाँ|yes, firm|haan, pakki|हाँ, पक्की)$/i;
+// Answers to "doesn't add up" and "is that firm?" questions: each is a trade-off, not a value.
+const TRADE: [RegExp, "moveDate" | "phase" | "budgetUp" | "cut" | "flexible"][] = [
+  [/^(?:move the date|date aage kar sakte hain|तारीख आगे कर सकते हैं)$/i, "moveDate"],
+  [/^(?:some features later|kuch features baad mein|कुछ फ़ीचर बाद में)$/i, "phase"],
+  [/^(?:budget can go up|budget badh sakta hai|बजट बढ़ सकता है)$/i, "budgetUp"],
+  [/^(?:cut the scope|kaam kam karo|काम कम करें)$/i, "cut"],
+  [/^(?:no, flexible|nahi, thoda aage-peeche chalega|नहीं, थोड़ा आगे-पीछे चलेगा)$/i, "flexible"],
+];
+type Trade = (typeof TRADE)[number][1];
+const TRADE_SAYS: Record<Trade, { slot: SlotId; text: string; replaces: boolean }> = {
+  moveDate: { slot: "deadline", text: "The date can move. Agree a new one with the client.", replaces: true },
+  flexible: { slot: "deadline", text: "The date is flexible. Agree a target date with the client.", replaces: true },
+  phase: { slot: "features", text: "Some features can come in a later phase. Agree which ones.", replaces: false },
+  budgetUp: { slot: "budget", text: "The budget can go up. Agree the new figure.", replaces: true },
+  cut: { slot: "features", text: "The client is open to less work. Agree what to leave out.", replaces: false },
+};
 
-type Answer = { slot: SlotId | null; q: Span; a: Span; ref?: Point; verdict?: "yes" | "no" };
+type Answer = { slot: SlotId | null; q: Span; a: Span; ref?: Point; verdict?: "yes" | "no"; trade?: Trade };
 
 function answerLines(text: string, type: ProjectType, earlier: Point[]): Answer[] {
   const out: Answer[] = [];
@@ -584,6 +693,7 @@ function answerLines(text: string, type: ProjectType, earlier: Point[]): Answer[
       a: { start: aStart, end: aStart + am[1].length },
       ref,
       verdict: ref && LATER.test(ans) ? "no" : ref && YES.test(ans) ? "yes" : undefined,
+      trade: TRADE.find(([re]) => re.test(ans))?.[1],
     });
     i = j;
   }
