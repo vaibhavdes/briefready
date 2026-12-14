@@ -14,11 +14,9 @@ Built by Vaibhav Kurkute (team FreshFly) for CodeElitePune 2026.
 4. Back in BriefReady, paste this under the conversation as the client's reply and click **Update the brief**:
    `Budget 18k final. Photos aur content main bhej dunga. Domain nahi hai, aap le lo.`
    A note says what the reply settled and changed, and the brief is now version 2.
-5. **Brief.** Click **Copy a read-only link** and open it. Type a name and click **I agree to version 2**. Back in BriefReady, the brief shows who agreed and when, with a receipt.
-
 Clients often reply with a screenshot or a voice note. Under the message box, **Add screenshots**, **Voice note** and **Record** turn them into text you check before the review.
 
-No login. Your review stays in your browser. What the client sends back through a link, and a copy you open on another device, is encrypted in the browser before it reaches the server, which can't read it.
+No login. Nothing is stored on a server: your last review stays in your browser until you delete it.
 
 ## Features
 
@@ -34,17 +32,16 @@ No login. Your review stays in your browser. What the client sends back through 
 - **Questions the client asked** ("Should we include a blog?", "Rate batao") are noticed and not treated as decisions.
 - **Reply loop.** Paste the client's reply; the review covers the whole conversation. Versioned brief, a note of what changed, undo.
 - **Screenshots and voice notes.** Add one or more chat screenshots (or paste one), a voice note of any length, or record one. Sarvam AI reads them: screenshots with its document reader, voice with its speech-to-text, which writes Hindi words in Devanagari and English words in English. In a chat screenshot, bubbles on the left are marked *Client* and on the right *Me*. The text goes into the box for you to check before the review, and the conversation shows where it came from.
-- **Answer link.** The questions travel inside the link itself, after the `#`. The client taps answers on their phone and taps *Send*: the answers come straight back to BriefReady, ready to add with one click. Copying them into the chat still works.
+- **Answer link.** The questions travel inside the link itself, after the `#`. The client taps answers on their phone and sends them back in the chat. BriefReady reads them as a reply.
 - **Your questions, answered in the chat.** In a pasted chat, a short "ok", "haan" or "nahi" right after your own question ("Blog bhi chahiye?") counts as the client's answer to it, quoting their word.
 - **Trade-offs.** When the client answers "Some features later" or "Budget can go up" to a *doesn't add up* question, the brief says what to agree next instead of treating the answer as a date or a figure.
 - **Editable brief.** Values are written out cleanly ("20k tak" becomes "Up to ₹20,000") with the client's words kept as proof. Every field is tagged *Client said*, *You added* or *To be confirmed*. *Not included* is filled from what the client said no to. Copy it as Markdown or plain text, share it as a read-only link (the brief lives inside the link, nothing is stored), or print it and save it as a PDF.
 - **Ranked questions** in English, Hinglish or Hindi, as a chat message, an email or straight to WhatsApp.
-- **Client sign-off with a receipt.** The client opens the shared brief, types their name and agrees to that version. You see it within seconds. The receipt page shows the name, the version, a check code worked out from every word of the brief, and the time from the server's clock. If the brief changes afterwards, BriefReady says so. Without the server store, the client copies an agreement message instead, which works the same when pasted back. This records agreement; it isn't a legal e-signature.
-- **Open on another device.** A link opens the review on your phone or another computer, and both stay in step for 30 days after the last change. You can delete the server copy at any time.
-- **Status page.** `/status` checks each part live (the rules on a known message, Sarvam, Groq, the store) and shows the last 24 hours of real use: how many calls, how many worked, typical and slowest time. Script errors in visitors' browsers are counted too, without anything they typed.
+- **Client sign-off.** The client opens the shared brief and taps *I agree*. Their message names the version and a check code. Pasted back into BriefReady, it shows the client agreed to this exact brief, and warns if the brief changes afterwards.
+- **Status page.** `/status` checks each part live (the rules on a known message, Sarvam, Groq) and shows the last 24 hours of real use: how many calls, how many worked, typical and slowest time. Script errors in visitors' browsers are counted too, without anything they typed.
 - **Feature follow-ups.** Once the client agrees to online payments, login, bookings, tracking or uploads, it adds the follow-up that changes the price (which payment gateway, who pays its fee; OTP or email login …). These go away once a reply answers them.
 - **Readings that don't take words at face value.** "Haan haan, sab 5k mein ho jayega 😂" or "by tomorrow lol" is marked as possibly not meant. Two different budgets in one message are flagged; in a chat, the client's later line replaces the earlier one. "Logo pehle se hai" or "हमारे पास logo है" is something the client already has, not work to do.
-- **Privacy.** Phone numbers, emails, UPI IDs and names in greetings and signatures are hidden before anything goes to the AI. Answers, sign-offs and copies for another device are sealed with AES-GCM in the browser; the key lives only in the link after the `#`, which browsers never send to a server.
+- **Privacy.** Phone numbers, emails, UPI IDs and names in greetings and signatures are hidden before anything goes to the AI.
 - **Works without AI.** If no AI is available or it is busy, the same rules run, and the page says so. The same message reviewed again reuses the earlier AI answer.
 
 ## How it works
@@ -80,13 +77,11 @@ The AI reads; code decides. The AI can suggest a point but cannot confirm it. It
 | `src/lib/engine/finalise.ts` | The freelancer's corrections, slot states, what changed between versions |
 | `src/lib/engine/llm.ts`, `run.ts` | AI client (any OpenAI-compatible API) and the fallback order |
 | `src/lib/answerLink.ts`, `briefLink.ts`, `linkCodec.ts` | Answer link, brief link and sign-off code, packed into the link itself |
-| `src/lib/inbox.ts` | Encryption in the browser, and the mailbox the client's answers and sign-off go to |
 | `src/lib/media.ts`, `src/components/MediaInput.tsx` | Screenshot text to chat lines, voice notes cut into pieces, recording |
 | `src/app/api/analyze/route.ts` | The review: validation, rate limit, provider choice |
 | `src/app/api/read/` | Screenshots and voice notes, sent to Sarvam and not kept |
-| `src/app/api/inbox/`, `saved/`, `receipt/` | Encrypted mailboxes, copies for another device, sign-off receipts |
-| `src/lib/server/` | Store (Upstash Redis, or memory for tests), rate limits, health numbers, status checks |
-| `src/app/answer/`, `brief/`, `receipt/`, `accuracy/`, `status/` | The client's pages, the receipt, the accuracy page and the status page |
+| `src/lib/server/` | Rate limits, health numbers, status checks |
+| `src/app/answer/`, `brief/`, `accuracy/`, `status/` | The client's pages, the accuracy page and the status page |
 | `eval/` | Labelled cases, scorer, recorded AI answers, stress test |
 
 The engine has no server-only code, so the browser runs it too. Marking a point as clear, or reopening a saved review, works out the result again on the spot.
@@ -126,7 +121,7 @@ Honest limits:
 
 ```bash
 npm test               # 478 tests: every Round 2 bug, masking, quotes, chats, rules, replies, screenshots, voice cutting, sealed links, and checks run on all 50 eval messages
-npm run build && npm run e2e   # 15 browser tests in Chrome: review, reply, answers sent from the link, named sign-off and receipt, another device, screenshot, status, phone size
+npm run build && npm run e2e   # browser tests in Chrome: review, reply, answer link, brief link, sign-off, screenshot, status, phone size
 npm run e2e:live       # the same browser tests against the live site
 npm run eval:all       # every engine on both sets → eval/results/summary.json
 npm run eval:check     # CI gate: fails if a score drops below its floor or anything is wrongly confirmed
@@ -162,7 +157,7 @@ cp .env.example .env.local   # optional: a Sarvam or Groq key turns on the AI re
 npm run dev
 ```
 
-Open http://localhost:3000. Without any key it runs the rules-only review. In development the mailbox and copies use memory, so the whole flow works without Upstash.
+Open http://localhost:3000. Without any key it runs the rules-only review.
 
 ## What changed after Round 2
 
@@ -170,12 +165,12 @@ The three improvements promised in Round 2:
 
 1. **Client reply loop.** Paste the client's reply; the review covers the whole conversation. Answered points move to Confirmed with the reply as proof. The brief gets a new version with a note of what changed, and only the open questions remain. The answer link makes replies easy to read back. A vague answer ("whatever you think", "aap dekh lo") never confirms anything.
 2. **Hinglish and Hindi.** Word lists in both, spelling variants, Hindi word order for "no" ("nahi chahiye"), Indian money and dates, Devanagari, and questions written back in the client's language. Quotes are still checked word for word. "Kal tak", "20 hazaar tak" and "nahi chahiye" are read the same in a WhatsApp export as in a typed message.
-3. **Measured accuracy.** 50 labelled messages, a scorer, a locked test set, the Round 2 engine and the AI alone as baselines, recorded AI answers, a CI gate, and the Accuracy page. Contradictions such as "simple" with a long feature list, or one month for an app with payments, are now caught without AI. 478 unit tests and 15 browser tests of the whole flow run on every push, including checks on all 50 messages: every quote is exact, and every number in the brief was written by the client. The status page measures the live site the same way: every part checked, and real use counted.
+3. **Measured accuracy.** 50 labelled messages, a scorer, a locked test set, the Round 2 engine and the AI alone as baselines, recorded AI answers, a CI gate, and the Accuracy page. Contradictions such as "simple" with a long feature list, or one month for an app with payments, are now caught without AI. 478 unit tests and browser tests of the whole flow run on every push, including checks on all 50 messages: every quote is exact, and every number in the brief was written by the client. The status page measures the live site the same way: every part checked, and real use counted.
 
 Within these three:
-- the reply loop now takes replies as screenshots and voice notes, brings the client's answers and sign-off straight back, and records the sign-off with a receipt;
+- the reply loop now takes the client's reply as a screenshot or a voice note, reads a short "ok" or "nahi" to your own question in a chat, and handles trade-off answers ("Some features later", "Budget can go up");
 - Hindi and Hinglish voice notes are written down by Sarvam, and Hindi readings were fixed ("हमारे पास logo है", "हो तो अच्छा", "January के अंत तक");
-- readings that the accuracy checks found weak are fixed and tested: jokes, two figures in one message, "ok" to your own question in a chat, and trade-off answers.
+- readings found weak in testing are fixed and tested: jokes ("5k mein ho jayega 😂") and two different figures in one message.
 
 The five things our Round 2 submission said didn't work yet:
 
@@ -211,6 +206,6 @@ Also new:
 
 ## Tech
 
-Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, Zod, chrono-node, Vitest, Playwright, GitHub Actions. Deployed on Vercel, with Upstash Redis for the encrypted mailboxes, copies and health numbers (optional: without it, links fall back to copy and paste). Sarvam AI for reviews, screenshots and voice notes; Groq as the fallback for reviews.
+Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, Zod, chrono-node, Vitest, Playwright, GitHub Actions. Deployed on Vercel. No database. Sarvam AI for reviews, screenshots and voice notes; Groq as the fallback for reviews.
 
 AI tools used while building: Claude (Anthropic) helped write code, tests and docs. The app itself uses Sarvam AI first and Groq as the fallback.

@@ -105,7 +105,7 @@ async function Report() {
       </ul>
       <p className="mt-4 text-sm text-muted">
         The AI checks run at most every 5 to 10 minutes. Refresh the page to check again.
-        {!storeReady() && " Without the store, the numbers cover only the server that answered this page."}
+        {!storeReady() && " The numbers cover the server that answered this page."}
       </p>
     </main>
   );

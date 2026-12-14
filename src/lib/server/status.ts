@@ -106,8 +106,9 @@ function pct(xs: number[], p: number) {
 
 export async function statusReport(): Promise<{ at: number; parts: PartStatus[] }> {
   const day = Date.now() - 86_400_000;
+  // Parts that aren't set up on this site aren't shown.
   const parts = await Promise.all(
-    PARTS.map(async (part): Promise<PartStatus> => {
+    PARTS.filter((p) => p !== "store" || storeReady()).map(async (part): Promise<PartStatus> => {
       const [[state0, check], calls] = await Promise.all([live(part), recent(part)]);
       const today = calls.filter((c) => c.at > day);
       const oks = today.filter((c) => c.ok);
