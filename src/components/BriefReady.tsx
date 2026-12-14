@@ -470,9 +470,9 @@ export default function BriefReady() {
             <h1 className="max-w-[16ch] text-[2.4rem] font-semibold leading-[1.06] tracking-[-0.025em] sm:text-[3.2rem]">Find out what the client actually asked for.</h1>
             <p className="mt-4 max-w-[54ch] text-[17px] text-muted">
               {canRead
-                ? "Paste a WhatsApp message, email or call notes, or add a screenshot or voice note, in English, Hinglish or Hindi."
-                : "Paste a WhatsApp message, email or call notes in English, Hinglish or Hindi."}{" "}
-              See what&apos;s agreed, what&apos;s vague and what&apos;s missing, then send the right questions back.
+                ? "Paste the client's WhatsApp message, email or your call notes, or add a screenshot or voice note."
+                : "Paste the client's WhatsApp message, email or your call notes."}{" "}
+              English, Hinglish or Hindi. You&apos;ll see what&apos;s agreed, what&apos;s vague and what&apos;s missing, and get the questions to send back.
             </p>
 
             <form
@@ -557,8 +557,10 @@ export default function BriefReady() {
             )}
 
             <p className="mt-6 max-w-[62ch] text-sm text-muted">
-              Your review stays in this browser.{store && " Answers, sign-offs and copies for another device are encrypted before they reach BriefReady's server, which can't read them."}
-              {canRead && " Screenshots and voice notes are read by Sarvam AI."} Phone numbers and emails are hidden before the AI reads the message.{" "}
+              {usingAi ? "The message is sent to an AI to review, with phone numbers and emails hidden first. " : "The message is checked by rules only; no AI sees it. "}
+              {canRead && "Screenshots and voice notes go to Sarvam AI as they are, to be turned into text. "}
+              Your reviews are saved only in this browser.
+              {store && " What the client sends back through your links is encrypted, and BriefReady's server can't read it."}{" "}
               <a href="/accuracy" className="underline underline-offset-2 hover:text-ink">
                 How accurate is it?
               </a>

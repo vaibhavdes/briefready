@@ -18,7 +18,7 @@ Built by Vaibhav Kurkute (team FreshFly) for CodeElitePune 2026.
 
 Clients often reply with a screenshot or a voice note. Under the message box, **Add screenshots**, **Voice note** and **Record** turn them into text you check before the review.
 
-No login. Your review stays in your browser. What the client sends back through a link, and a copy you open on another device, is encrypted in the browser before it reaches the server, which can't read it.
+No login. The message goes to the AI with phone numbers and emails hidden first; your reviews are saved only in your browser. What the client sends back through a link, and a copy you open on another device, is encrypted in the browser before it reaches the server, which can't read it.
 
 ## Features
 
