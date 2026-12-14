@@ -45,6 +45,7 @@ const SAME = /^(?:same|wahi|vahi|as before|as discussed|unchanged|no change)\b|\
 const HAVE = /(?:\b(?:already (?:have|got)|we have|i have|have (?:our|my) own|existing|hamare paas|humare paas|hamara|humara|mere paas|apna|hai already)\b|हमारे पास|हमारा|मेरे पास|मेरा अपना)[^,;.!?।\n]*$/i;
 // "logo pehle se hai", "logo हमारे पास पहले से है": said after the thing.
 const HAVE_AFTER = /^\s*(?:(?:already|pehle se|pahle se|पहले से)\s*(?:hi\s*)?(?:hai|he|hain|bana hua|ready|है|हैं|बना हुआ)|(?:hai|है)\s+(?:hamare|humare|mere|हमारे|मेरे)\s*(?:paas|पास)|(?:हमारे|मेरे)\s+पास\s+(?:पहले से\s+)?(?:है|हैं))/i;
+const OWNED = /\balready (?:have|got)\b|\balready hai\b|\bpehle se\b|\bpahle se\b|पहले से|\bhamare paas\b|\bhumare paas\b|हमारे पास|\bwe have\b|\bexisting\b/i;
 // A laugh or an eye-roll next to a number or a date: it may not be meant.
 const JOKE = /😂|🤣|😜|🙄|😝|\b(?:lol|lmao|rofl|haha+|hehe+|jk|just kidding|kidding|mazak|mazaak|as if|yeah right)\b|मज़ाक|मजाक|^\s*haan haan\b/i;
 // A short yes or no from the client, right after a question of yours in a chat.
@@ -88,8 +89,13 @@ export function reviewThread(input: ReviewInput): ThreadReview {
   }
   const texts = messages.map((m) => m.text);
   // "Logo already hai" doesn't make it a logo job.
-  const owned = /[^.,;!?।\n]*(?:\balready (?:have|got)\b|\balready hai\b|\bpehle se\b|\bpahle se\b|पहले से|\bhamare paas\b|\bhumare paas\b|हमारे पास|\bwe have\b|\bexisting\b)[^.,;!?।\n]*/gi;
-  const projectType = input.projectType ?? (typeOf(texts.join("\n").replace(owned, " ")) !== "other" ? typeOf(texts.join("\n").replace(owned, " ")) : typeOf(texts.join("\n")));
+  const all = texts.join("\n");
+  const withoutOwned = all
+    .split(/(?<=[.,;!?।\n])/)
+    .filter((c) => !OWNED.test(c))
+    .join(" ");
+  const ownedType = withoutOwned.length < all.length ? typeOf(withoutOwned) : "other";
+  const projectType = input.projectType ?? (ownedType !== "other" ? ownedType : typeOf(all));
   const slotIds = new Set(checklist(projectType).map((s) => s.id));
 
   const points: Point[] = [];
