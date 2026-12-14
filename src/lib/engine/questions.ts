@@ -229,7 +229,10 @@ export function buildThreadQuestions(
     let t: T;
     if (kind === "vague" && lang === "en") {
       const def = p.slot ? defs.find((d) => d.id === p.slot) : null;
-      t = def ? { text: def.clarify.text.replace("{quote}", `"${p.quote}"`), options: def.clarify.options } : { text: `You wrote "${p.quote}". Could you say a bit more about what you mean?`, options: [] };
+      // "simple": the client can still tap a size instead of typing one.
+      const opts = def?.clarify.options.length ? def.clarify.options : p.slot === "scope" ? ask("scope").options : [];
+      t = def ? { text: def.clarify.text.replace("{quote}", `"${p.quote}"`), options: opts } : { text: `You wrote "${p.quote}". Could you say a bit more about what you mean?`, options: [] };
+      if (p.text.startsWith("Open-ended list")) t = { text: `You wrote "${p.quote}". Apart from what you listed, which other features do you need?`, options: [] };
     } else t = CLARIFY[lang][kind](p.quote, p.slot);
     push(p.slot, t, groupOf(p.slot), 0);
   }

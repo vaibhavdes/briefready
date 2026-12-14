@@ -795,7 +795,7 @@ export default function BriefReady() {
                     slotFilter={slotFilter}
                     onClearFilter={() => setSlotFilter(null)}
                     onPick={setActiveId}
-                    onSet={(p, status) => save({ ...s, overrides: { ...s.overrides, [pointKey(p)]: status } })}
+                    onSet={(ps, status) => save({ ...s, overrides: { ...s.overrides, ...Object.fromEntries(ps.map((p) => [pointKey(p), status])) } })}
                     onDismissConflict={(k) => save({ ...s, dismissed: [...s.dismissed, k] })}
                   />
                   {!final.notARequest && <Next onClick={() => setStep("brief")} label="Next: the brief" />}

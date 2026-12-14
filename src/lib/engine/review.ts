@@ -170,7 +170,7 @@ export function reviewThread(input: ReviewInput): ThreadReview {
       if (f.slot === "deliverable" && (HAVE.test(lead) || HAVE_AFTER.test(text.slice(f.end, clauseAround(text, f.start, f.end).end)))) continue;
       add({ status: "confirmed", slot: f.slot, category: f.category, text: f.text, quote: f.quote, start: f.start, end: f.end, source: "rules" });
       // For a store, payment and delivery are the setup question.
-      if (projectType === "store" && f.slot === "features" && /payment|upi|\bcod\b|cash on delivery|delivery/i.test(f.quote)) {
+      if (projectType === "store" && f.slot === "features" && /payment|upi|\bcod\b|cash on delivery|delivery|razorpay|paytm|phonepe|stripe|paypal|cashfree|instamojo/i.test(f.quote)) {
         add({ status: "confirmed", slot: "platform", category: "constraint", text: `Payments and delivery: ${f.quote}`, quote: f.quote, start: f.start, end: f.end, source: "rules" });
       }
     }
@@ -230,6 +230,8 @@ export function reviewThread(input: ReviewInput): ThreadReview {
       if (here().some((p) => overlap(p, pos) && (p.slot === slot || slot === null))) continue;
       // The AI restating a fact under another heading ("website" as the goal) adds nothing.
       if (here().some((p) => p.start <= pos.start && p.end >= pos.end)) continue;
+      // Nor does a fact with a word or two around it ("around 80 products" for "80 products").
+      if (here().some((p) => p.source === "rules" && pos.start <= p.start && pos.end >= p.end && pos.end - pos.start - (p.end - p.start) <= 12)) continue;
       // A longer quote wrapped around a fact the rules already found ("ek website chahiye apne gym ke liye")
       // repeats that fact under another heading.
       if (slot === "audience" && !/\d/.test(q) && here().some((p) => p.status === "confirmed" && p.slot === "deliverable" && pos.start <= p.start && pos.end >= p.end)) continue;
@@ -400,8 +402,9 @@ export function reviewThread(input: ReviewInput): ThreadReview {
     }
     vagueHere.sort((a, b) => a.start - b.start);
     for (const h of vagueHere) {
+      // "blog etc" keeps the blog; the "etc" gets its own question.
       const near = active().filter(
-        (p) => p.status === "confirmed" && p.slot === h.slot && sameClause(h, p) && (overlap(p, h) || Math.min(Math.abs(p.start - h.end), Math.abs(h.start - p.end)) <= 20),
+        (p) => p.status === "confirmed" && p.slot === h.slot && h.kind !== "open-ended" && sameClause(h, p) && (overlap(p, h) || Math.min(Math.abs(p.start - h.end), Math.abs(h.start - p.end)) <= 20),
       );
       for (const p of near) {
         p.status = "unclear";
@@ -473,12 +476,18 @@ export function reviewThread(input: ReviewInput): ThreadReview {
     if (p.text.startsWith("Left to you") || p.text.startsWith("Not decided")) continue;
     if (activeAll().some((e) => e.m < p.m && e.slot === p.slot && e.status === "confirmed")) points.splice(points.indexOf(p), 1);
   }
+  // A store's payment points follow their twin: when a reply changes how payment works, the old ones go.
+  for (const p of points) {
+    if (p.replacedBy || p.slot !== "features") continue;
+    const twin = points.find((x) => x.m === p.m && x.start === p.start && x.end === p.end && x.slot === "platform" && x.replacedBy);
+    if (twin) p.replacedBy = twin.replacedBy;
+  }
   for (const p of points.filter((x) => x.status === "excluded" && !x.replacedBy)) {
-    const t = terms.get(p.id) ?? "";
+    const t = alias(terms.get(p.id) ?? "");
     for (const e of activeAll()) {
       if (e.id === p.id || e.status === "excluded" || (e.m === p.m && e.start >= p.start)) continue;
       if (e.m > p.m) continue;
-      const et = terms.get(e.id) ?? "";
+      const et = alias(terms.get(e.id) ?? "");
       if (et.length >= 3 && t.length >= 3 && (et === t || t.includes(et) || et.includes(t))) replace(e, p);
     }
   }
@@ -514,7 +523,12 @@ export function reviewThread(input: ReviewInput): ThreadReview {
   const conflicts: Conflict[] = [];
   const span = (h: { m: number; start: number; end: number }) => ({ m: h.m, start: h.start, end: h.end, quote: texts[h.m].slice(h.start, h.end) });
   const act = activeAll();
-  const liveHeavy = dedupeHeavy(heavyHits.filter((h) => !points.some((p) => p.replacedBy && p.m === h.m && overlap(p, h))));
+  // Payment words are one feature ("payment via UPI" is not two), and a store already includes checkout.
+  const PAY = /^(?:payments?|pay online|online payments?|payment gateway|checkout|upi)$/i;
+  const liveHeavy = dedupeHeavy(
+    heavyHits.filter((h) => !points.some((p) => p.replacedBy && p.m === h.m && overlap(p, h))).filter((h) => !(projectType === "store" && PAY.test(h.term))),
+    (t) => (PAY.test(t) ? "payment" : t),
+  );
   let weight = liveHeavy.reduce((a, h) => a + h.w, 0);
   if (projectType === "app") weight += 3;
   if (projectType === "store") weight += 2;
@@ -550,7 +564,9 @@ export function reviewThread(input: ReviewInput): ThreadReview {
       conflicts.push({ id: id("c"), kind: "count", slot: "scope", text: `Says ${pages} page${pages > 1 ? "s" : ""} but lists ${parts.length}.`, a: span(p), b: { m: p.m, start: ls, end: listEnd, quote: text.slice(ls, listEnd) } });
     }
   }
-  for (const p of act.filter((x) => x.slot === "deadline" && x.status !== "excluded" && !settled.has("time"))) {
+  // A new date given in a reply, replacing an earlier one, is the client's answer to "is that enough time?".
+  const redated = (p: Point) => p.m > 0 && points.some((e) => e.replacedBy === p.id && e.slot === "deadline");
+  for (const p of act.filter((x) => x.slot === "deadline" && x.status !== "excluded" && !settled.has("time") && !redated(x))) {
     const days = daysUntil(p.quote, now);
     if (days === null || !heaviest) continue;
     if ((days <= 3 && weight >= 2) || (days <= 7 && weight >= 4) || (days <= 45 && weight >= 7)) {
@@ -616,15 +632,21 @@ function vagueLabel(h: VagueHit): string {
   }
 }
 
+/** Two names for one thing: "COD" and "cash on delivery". */
+function alias(t: string) {
+  return t.replace(/\bcod\b/g, "cash on delivery").replace(/\bupi payments?\b/g, "upi");
+}
+
 function listText(xs: string[]) {
-  const u = [...new Set(xs.map((x) => x.toLowerCase()))];
+  // Lower case for the sentence, except short names like UPI or OTP.
+  const u = [...new Set(xs.map((x) => (/^[A-Z]{2,5}$/.test(x.trim()) ? x.trim() : x.toLowerCase())))];
   return u.length <= 1 ? u.join("") : `${u.slice(0, -1).join(", ")} and ${u.at(-1)}`;
 }
 
-function dedupeHeavy<T extends { m: number; start: number; end: number; term: string }>(hs: T[]): T[] {
+function dedupeHeavy<T extends { m: number; start: number; end: number; term: string }>(hs: T[], family: (t: string) => string = (t) => t): T[] {
   const seen = new Set<string>();
   return hs.filter((h) => {
-    const k = h.term.toLowerCase();
+    const k = family(h.term.toLowerCase());
     if (seen.has(k)) return false;
     seen.add(k);
     return true;

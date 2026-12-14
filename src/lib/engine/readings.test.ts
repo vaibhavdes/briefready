@@ -112,3 +112,78 @@ describe("answers that trade one thing for another", () => {
     expect(live(firm).find((x) => x.slot === "deadline")?.status).toBe("confirmed");
   });
 });
+
+describe("one thing, said once", () => {
+  const store = "Need an online store website for my clothing brand. 200 products. Payment via UPI and cash on delivery. Budget 50k, need it in 3 weeks.";
+
+  it("reads 'online store website' as one deliverable", () => {
+    expect(live(review(store)).filter((p) => p.slot === "deliverable").map((p) => p.quote)).toEqual(["online store website"]);
+  });
+
+  it("lists payment methods under payments, not again under features, and as one checklist line", async () => {
+    const { finalise } = await import("./finalise");
+    const { buildBrief, NO_EDITS } = await import("../brief");
+    const b = buildBrief(finalise(review(store)), NO_EDITS);
+    const field = (k: string) => b.fields.find((f) => f.key === k)!;
+    expect(field("platform").quotes).toEqual(["Payment", "UPI", "cash on delivery"]);
+    expect(field("features").quotes).toEqual([]);
+    expect(field("features").value).toBe("Online payment (see Payments and delivery)");
+    expect(b.rows.map((r) => r.text)).toEqual(["Online store website", "200 products", "Payment: UPI, cash on delivery"]);
+    const gone = buildBrief(finalise(review(store)), { ...NO_EDITS, removed: [b.rows[2].id] });
+    expect(gone.rows.map((r) => r.text)).toEqual(["Online store website", "200 products"]);
+  });
+
+  it("keeps short names like UPI in capitals when it lists them", () => {
+    const r = review("Need a mobile app with UPI, login and order tracking, by tomorrow.");
+    const time = r.conflicts.find((c) => c.kind === "time");
+    expect(time?.text).toMatch(/UPI/);
+    expect(time?.text).not.toMatch(/\bupi\b/);
+  });
+});
+
+describe("small readings a freelancer would notice", () => {
+  it("'blog etc' keeps the blog and asks about the rest once", () => {
+    const r = review("We need a website with a contact form. We also want a blog etc.");
+    expect(find(r, /^blog$/)[0].status).toBe("confirmed");
+    expect(find(r, /^etc$/)[0].status).toBe("unclear");
+  });
+
+  it("keeps a domain name whole", () => {
+    expect(find(review("Website please. We already have the domain (sharmaassociates.in). Budget 20k."), /domain/)[0].quote).toBe("We already have the domain (sharmaassociates.in)");
+  });
+
+  it("gives 'simple' tap answers for the size", async () => {
+    const { finalise } = await import("./finalise");
+    const q = finalise(review("Need a simple website for my cafe")).questions.find((x) => x.text.includes('"simple"'));
+    expect(q?.options).toContain("1 page");
+  });
+});
+
+describe("a store reply that changes its mind", () => {
+  const thread = [
+    "Need an online store website for my clothing brand. 200 products. Payment via UPI and cash on delivery. Budget 50k, need it in 3 weeks.",
+    "Actually COD nahi chahiye, sirf UPI. Products 150 hi honge. Photos main dunga, text aap likh do. Date thodi aage ja sakti hai, 5 weeks ok.",
+  ];
+  it("updates the brief: UPI only, COD out, 150 products, no old time warning", async () => {
+    const { finalise } = await import("./finalise");
+    const { buildBrief, NO_EDITS } = await import("../brief");
+    const f = finalise(review(...thread));
+    const b = buildBrief(f, NO_EDITS);
+    const v = (k: string) => b.fields.find((x) => x.key === k)!.value;
+    expect(v("platform")).toBe("UPI");
+    expect(v("outOfScope")).toBe("COD");
+    expect(v("scope")).toBe("150 products");
+    expect(b.rows.map((r) => r.text)).toEqual(["Online store website", "150 products", "Payment: UPI"]);
+    expect(f.conflicts.filter((c) => c.kind === "time")).toEqual([]);
+  });
+});
+
+describe("store price check", () => {
+  it("doesn't call ₹40–45k low for a store just because it takes UPI", () => {
+    const r = review("Need an online store website, around 80 products, payment through UPI or Razorpay and COD also. Budget 40-45k.");
+    expect(r.conflicts.filter((c) => c.kind === "budget")).toEqual([]);
+  });
+  it("still flags ₹8k for a store", () => {
+    expect(review("Need an online store with payment and login. Budget 8k.").conflicts.some((c) => c.kind === "budget")).toBe(true);
+  });
+});

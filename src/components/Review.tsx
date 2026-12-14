@@ -28,6 +28,26 @@ function tag(p: Point) {
   return KIND[p.category];
 }
 
+// One quote can settle two decisions ("UPI" is a feature and, for a store, how payment works).
+// It's shown once, naming both, and an action on it applies to both.
+type Item = { p: Point; all: Point[]; tag: string };
+function merge(points: Point[], tagOf: (p: Point) => string, slotName: (p: Point) => string): Item[] {
+  const out: Item[] = [];
+  const at = new Map<string, Item>();
+  for (const p of points) {
+    const key = `${p.m}:${p.start}:${p.end}:${p.status}`;
+    const it = at.get(key);
+    if (it) it.all.push(p);
+    else {
+      const item = { p, all: [p], tag: "" };
+      at.set(key, item);
+      out.push(item);
+    }
+  }
+  for (const it of out) it.tag = it.all.length === 1 ? tagOf(it.p) : [...new Set(it.all.map(slotName))].join(", ");
+  return out;
+}
+
 export default function Review({
   review,
   activeId,
@@ -42,7 +62,7 @@ export default function Review({
   slotFilter: SlotId | null;
   onClearFilter: () => void;
   onPick: (id: string) => void;
-  onSet: (p: Point, s: Status | "removed") => void;
+  onSet: (ps: Point[], s: Status | "removed") => void;
   onDismissConflict: (key: string) => void;
 }) {
   const defs = checklist(review.projectType);
@@ -57,6 +77,15 @@ export default function Review({
   const filterDef = slotFilter ? defs.find((d) => d.id === slotFilter) : null;
   const byId = new Map(review.points.map((p) => [p.id, p]));
   const label = (m: number) => (m === 0 ? "request" : `reply ${m}`);
+  const slotName = (p: Point) => defs.find((d) => d.id === p.slot)?.label ?? KIND[p.category];
+  // "80 products" says more as "Products" than as "Deliverable".
+  const tagged = (p: Point) => (p.slot === "scope" && tag(p) === KIND[p.category] ? slotName(p) : tag(p));
+  const rowsOf = (ps: Point[], tagOf: (p: Point) => string = tagged) => merge(ps, tagOf, slotName);
+  const set = (it: Item, s: Status | "removed") => onSet(it.all, s);
+  const isActive = (it: Item) => it.all.some((p) => p.id === activeId);
+  const okRows = rowsOf(confirmed);
+  const uncRows = rowsOf(unclear);
+  const outRows = rowsOf(excluded, () => "Out of scope");
 
   if (review.notARequest) {
     return (
@@ -105,14 +134,14 @@ export default function Review({
       )}
 
       {(!slotFilter || confirmed.length > 0) && (
-        <Group state="confirmed" title="Confirmed" count={confirmed.length}>
+        <Group state="confirmed" title="Confirmed" count={okRows.length}>
           {confirmed.length === 0 && <Empty>Nothing is specific enough to confirm yet.</Empty>}
           {confirmed.length > 0 && (
             <Rows>
-          {confirmed.map((p) => (
-            <Row key={p.id} p={p} tag={tag(p)} from={review.messages.length > 1 ? label(p.m) : null} active={activeId === p.id} onPick={onPick}>
-              <Action onClick={() => onSet(p, "unclear")}>Mark as unclear</Action>
-              <Action onClick={() => onSet(p, "removed")}>Remove</Action>
+          {okRows.map((it) => (
+            <Row key={it.p.id} p={it.p} tag={it.tag} from={review.messages.length > 1 ? label(it.p.m) : null} active={isActive(it)} onPick={onPick}>
+              <Action onClick={() => set(it, "unclear")}>Mark as unclear</Action>
+              <Action onClick={() => set(it, "removed")}>Remove</Action>
             </Row>
           ))}
             </Rows>
@@ -121,15 +150,15 @@ export default function Review({
       )}
 
       {(!slotFilter || unclear.length > 0) && (
-        <Group state="unclear" title="Unclear" count={unclear.length}>
+        <Group state="unclear" title="Unclear" count={uncRows.length}>
           {unclear.length === 0 && <Empty>Nothing vague or half-decided found.</Empty>}
           {unclear.length > 0 && (
             <Rows>
-          {unclear.map((p) => (
-            <Row key={p.id} p={p} tag={tag(p)} from={review.messages.length > 1 ? label(p.m) : null} active={activeId === p.id} onPick={onPick}>
-              <Action onClick={() => onSet(p, "confirmed")}>It&apos;s clear enough</Action>
-              {p.status === "optional" && <Action onClick={() => onSet(p, "excluded")}>Not wanted</Action>}
-              <Action onClick={() => onSet(p, "removed")}>Remove</Action>
+          {uncRows.map((it) => (
+            <Row key={it.p.id} p={it.p} tag={it.tag} from={review.messages.length > 1 ? label(it.p.m) : null} active={isActive(it)} onPick={onPick}>
+              <Action onClick={() => set(it, "confirmed")}>It&apos;s clear enough</Action>
+              {it.p.status === "optional" && <Action onClick={() => set(it, "excluded")}>Not wanted</Action>}
+              <Action onClick={() => set(it, "removed")}>Remove</Action>
             </Row>
           ))}
             </Rows>
@@ -154,14 +183,14 @@ export default function Review({
       {excluded.length > 0 && (
         <section aria-labelledby="h-out">
           <h3 id="h-out" className="text-lg font-semibold">
-            Not wanted <span className="font-normal text-muted">{excluded.length}</span>
+            Not wanted <span className="font-normal text-muted">{outRows.length}</span>
           </h3>
           <p className="mb-3 text-sm text-muted">The client said no to these. They go into &ldquo;Not included&rdquo; in the brief, which protects you from scope creep later.</p>
           <Rows>
-          {excluded.map((p) => (
-            <Row key={p.id} p={p} tag="Out of scope" from={review.messages.length > 1 ? label(p.m) : null} active={activeId === p.id} onPick={onPick}>
-              <Action onClick={() => onSet(p, "confirmed")}>Wanted after all</Action>
-              <Action onClick={() => onSet(p, "removed")}>Remove</Action>
+          {outRows.map((it) => (
+            <Row key={it.p.id} p={it.p} tag={it.tag} from={review.messages.length > 1 ? label(it.p.m) : null} active={isActive(it)} onPick={onPick}>
+              <Action onClick={() => set(it, "confirmed")}>Wanted after all</Action>
+              <Action onClick={() => set(it, "removed")}>Remove</Action>
             </Row>
           ))}
           </Rows>
@@ -251,12 +280,12 @@ function Row({ p, tag, from, active, onPick, children }: { p: Point; tag: string
         ) : (
           <span className="font-medium">{label.charAt(0).toUpperCase() + label.slice(1)}</span>
         )}
-        <span className="ml-auto flex flex-wrap items-baseline gap-x-4 gap-y-1 text-xs">
+        <span className="ml-auto flex flex-wrap items-baseline justify-end gap-x-4 gap-y-1 text-xs">
           <span className="text-muted">
             {tag}
             {from && ` · ${from}`}
           </span>
-          {children}
+          <span className="flex gap-x-4">{children}</span>
         </span>
       </div>
       {!same && (

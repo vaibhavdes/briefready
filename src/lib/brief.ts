@@ -49,6 +49,9 @@ function readable(p: Point) {
       return v;
     }
   }
+  // "Products 150" → "150 products".
+  const flip = p.slot === "scope" && t.match(/^(products?|items)\s+(\d[\d,]*\+?)$/i);
+  if (flip) return `${flip[2]} ${flip[1].toLowerCase().replace(/^product$/, "products")}`;
   return t.charAt(0).toUpperCase() + t.slice(1);
 }
 
@@ -81,11 +84,17 @@ export function buildBrief(r: Final, edits: Edits) {
     };
   };
 
+  // For a store, "UPI" settles how payment works; it isn't listed again under features.
+  const paySpan = (p: Point) => `${p.m}:${p.start}:${p.end}`;
+  const payment = new Set(active.filter((p) => p.slot === "platform" && p.category === "constraint" && p.text.startsWith("Payments and delivery")).map(paySpan));
   const fields: BriefField[] = checklist(r.projectType).map((def) => {
-    const mine = active.filter((p) => p.slot === def.id);
+    const mine = active.filter((p) => p.slot === def.id && !(def.id === "features" && payment.has(paySpan(p))));
     const yes = mine.filter((p) => p.status === "confirmed");
     const pending = mine.filter((p) => p.status === "unclear").map((p) => p.quote);
-    return field(def.id, def.label, yes.length ? unique(yes.map(readable)).join(", ") : TBC, yes.map((p) => p.quote), pending);
+    const paidOnly = def.id === "features" && !yes.length && active.some((p) => p.slot === "features" && p.status === "confirmed" && payment.has(paySpan(p)));
+    const payLabel = checklist(r.projectType).find((d) => d.id === "platform")?.label ?? "payments";
+    const value = yes.length ? unique(yes.map(readable)).join(", ") : paidOnly ? `Online payment (see ${payLabel})` : TBC;
+    return field(def.id, def.label, value, yes.map((p) => p.quote), pending);
   });
 
   const out = active.filter((p) => p.status === "excluded");
@@ -95,8 +104,19 @@ export function buildBrief(r: Final, edits: Edits) {
     fields.push(field("later", "Maybe later (not in this price)", later.length ? unique(later.map(readable)).join(", ") : TBC, later.map((p) => p.quote), []));
   }
 
+  // Payment methods become one checklist line: "Payment: UPI, cash on delivery".
+  const pays = confirmed.filter((p) => p.slot === "features" && payment.has(paySpan(p)));
+  const methods = pays.filter((p) => !/^(?:online )?payments?$/i.test(p.quote.trim()));
+  const payRow: Row[] = pays.length && !edits.removed.includes(rowId(pays[0]))
+    ? (() => {
+        const id = rowId(pays[0]);
+        const auto = methods.length ? `Payment: ${unique(methods.map((p) => plain(p))).join(", ")}` : readable(pays[0]);
+        return [{ id, text: edits.renamed[id] ?? auto, quote: pays.map((p) => p.quote).join(", "), source: (edits.renamed[id] && edits.renamed[id] !== auto ? "you" : "client") as Source }];
+      })()
+    : [];
   const rows: Row[] = [
     ...confirmed
+      .filter((p) => !pays.includes(p))
       .filter((p) => p.category === "deliverable" || p.category === "feature")
       .filter((p) => !edits.removed.includes(rowId(p)))
       .filter((p, i, all) => all.findIndex((x) => plain(x).toLowerCase() === plain(p).toLowerCase()) === i)
@@ -104,6 +124,7 @@ export function buildBrief(r: Final, edits: Edits) {
         const id = rowId(p);
         return { id, text: edits.renamed[id] ?? readable(p), quote: p.quote, source: (edits.renamed[id] && edits.renamed[id] !== readable(p) ? "you" : "client") as Source };
       }),
+    ...payRow,
     ...edits.added.filter((x) => !edits.removed.includes(x.id)).map((x) => ({ ...x, text: edits.renamed[x.id] ?? x.text })),
   ];
 

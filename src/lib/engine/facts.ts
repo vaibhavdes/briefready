@@ -42,6 +42,13 @@ const RULES: Rule[] = [
     label: (q) => `Size: ${q}`,
   },
   {
+    // "200 products", and in Hinglish word order "products 150 hi honge".
+    re: /\b\d[\d,]*\+?\s*(?:products?|items|skus?|प्रोडक्ट)(?![\w])|\b(?:products?|items)\s+\d[\d,]*\+?(?=\s+(?:hi|honge|hain|hai|hoga|ke|ok)\b|\s*[.,\n]|$)/gi,
+    slot: "scope",
+    category: "deliverable",
+    label: (q) => `Products: ${q}`,
+  },
+  {
     // "Home, Courses, Faculty and Contact pages"
     re: /\b(?:[A-Z][a-z]+,\s*){1,}[A-Z][a-z]+\s+(?:and|&)\s+[A-Z][a-z]+\s+pages\b/g,
     slot: "scope",
@@ -92,7 +99,8 @@ const RULES: Rule[] = [
   },
   {
     // Domain or hosting, with what was said about it.
-    re: /[^.,;\n!?]*\b(?:domain|hosting|server)\b[^.;\n!?]*/gi,
+    // A dot inside a name ("sharma.in") doesn't end it.
+    re: /[^.,;\n!?]*\b(?:domain|hosting|server)\b(?:[^.;\n!?]|\.(?=\w))*\)?/gi,
     slot: "platform",
     category: "constraint",
     label: (q) => `Setup: ${q.trim()}`,
@@ -104,7 +112,7 @@ const RULES: Rule[] = [
     label: (q) => `Date: ${q}`,
   },
   {
-    re: /\b(?:online payments?|payment gateway|upi payments?|payments?|live order tracking|order tracking|delivery tracking|live tracking|enquir(?:y|ies) (?:by|on|via) (?:phone|whatsapp|email|call)|contact page|contact form|upload documents(?: securely)?|document upload|file upload|class schedule|admission form|notice board|cod|cash on delivery|upi|otp|phone otp|countdown timer|appointment booking|online appointment booking|online cake order|portfolio section|members area|forum|newsletter|chat button|whatsapp chat)\b/gi,
+    re: /\b(?:online payments?|payment gateway|upi payments?|payments?|live order tracking|order tracking|delivery tracking|live tracking|enquir(?:y|ies) (?:by|on|via) (?:phone|whatsapp|email|call)|contact page|contact form|upload documents(?: securely)?|document upload|file upload|class schedule|admission form|notice board|cod|cash on delivery|upi|razorpay|paytm|phonepe|stripe|paypal|cashfree|instamojo|otp|phone otp|countdown timer|appointment booking|online appointment booking|online cake order|portfolio section|members area|forum|newsletter|chat button|whatsapp chat)\b/gi,
     slot: "features",
     category: "feature",
     label: (q) => `Feature: ${q}`,
@@ -203,7 +211,20 @@ export function findFacts(text: string): Fact[] {
   }
 
   // chrono also catches "for now"; drop dates that are only "now".
-  return out.filter((f) => !(f.slot === "deadline" && /^(?:for\s+)?now$/i.test(f.quote.trim()))).sort((a, b) => a.start - b.start);
+  const sorted = out.filter((f) => !(f.slot === "deadline" && /^(?:for\s+)?now$/i.test(f.quote.trim()))).sort((a, b) => a.start - b.start);
+  // "online store website" is one thing to make, not two.
+  const merged: Fact[] = [];
+  for (const f of sorted) {
+    const prev = [...merged].reverse().find((x) => x.slot === "deliverable");
+    if (f.slot === "deliverable" && prev && prev.end <= f.start && /^ +$/.test(text.slice(prev.end, f.start))) {
+      prev.end = f.end;
+      prev.quote = text.slice(prev.start, prev.end);
+      prev.text = `Deliverable: ${prev.quote}`;
+      continue;
+    }
+    merged.push(f);
+  }
+  return merged;
 }
 
 /** Every amount in a money quote, in rupees. USD at ₹85. */
