@@ -127,7 +127,7 @@ Honest limits:
 ## Testing
 
 ```bash
-npm test               # 511 tests: every Round 2 bug, masking, quotes, chats, rules, replies, screenshots, voice cutting, sealed links, and checks run on all 50 eval messages
+npm test               # 512 tests: every Round 2 bug, masking, quotes, chats, rules, replies, screenshots, voice cutting, sealed links, and checks run on all 50 eval messages
 npm run build && npm run e2e   # 15 browser tests in Chrome: review, reply, answers sent from the link, named sign-off and receipt, another device, screenshot, status, phone size
 npm run e2e:live       # the same browser tests against the live site
 npm run eval:all       # every engine on both sets → eval/results/summary.json
@@ -172,7 +172,7 @@ The three improvements promised in Round 2:
 
 1. **Client reply loop.** Paste the client's reply; the review covers the whole conversation. Answered points move to Confirmed with the reply as proof. The brief gets a new version with a note of what changed, and only the open questions remain. The answer link makes replies easy to read back. A vague answer ("whatever you think", "aap dekh lo") never confirms anything.
 2. **Hinglish and Hindi.** Word lists in both, spelling variants, Hindi word order for "no" ("nahi chahiye"), Indian money and dates, Devanagari, and questions written back in the client's language. Quotes are still checked word for word. "Kal tak", "20 hazaar tak" and "nahi chahiye" are read the same in a WhatsApp export as in a typed message.
-3. **Measured accuracy.** 50 labelled messages, a scorer, a locked test set, the Round 2 engine and the AI alone as baselines, recorded AI answers, a CI gate, and the Accuracy page. Contradictions such as "simple" with a long feature list, or one month for an app with payments, are now caught without AI. 511 unit tests and 15 browser tests of the whole flow run on every push, including checks on all 50 messages: every quote is exact, and every number in the brief was written by the client. The status page measures the live site the same way: every part checked, and real use counted.
+3. **Measured accuracy.** 50 labelled messages, a scorer, a locked test set, the Round 2 engine and the AI alone as baselines, recorded AI answers, a CI gate, and the Accuracy page. Contradictions such as "simple" with a long feature list, or one month for an app with payments, are now caught without AI. 512 unit tests and 15 browser tests of the whole flow run on every push, including checks on all 50 messages: every quote is exact, and every number in the brief was written by the client. The status page measures the live site the same way: every part checked, and real use counted.
 
 Within these three:
 - the reply loop now takes replies as screenshots and voice notes, brings the client's answers and sign-off straight back, and records the sign-off with a receipt;

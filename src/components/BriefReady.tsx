@@ -20,6 +20,7 @@ import Review from "./Review";
 import MediaInput, { pastedImages, type Source } from "./MediaInput";
 import Settings from "./Settings";
 import { Icon, type IconName } from "./Icon";
+import HomePreview from "./HomePreview";
 
 type Step = "review" | "brief" | "questions";
 type Msg = { role: "request" | "reply"; text: string; from?: Source };
@@ -61,15 +62,15 @@ const MAX_TEXT = 6000;
 
 // What the home page says the product does. Each line is something the app really does today.
 const FEATURES: { name: string; text: string; icon: IconName; media?: boolean }[] = [
-  { name: "The client's words behind every point", icon: "quote", text: "Every agreed, vague or missing point links to where the client said it. If the words aren't in the message, it isn't counted." },
-  { name: "Twelve decisions checked", icon: "grid", text: "Goal, size, features, content, budget, deadline and the rest, adjusted for websites, apps, online stores, logos and content work." },
-  { name: "Vague words and risky terms", icon: "flag", text: "\"Modern\", \"jaldi\", \"like Amazon\", and terms like \"unlimited revisions\" or \"payment after launch\", each with a safer term to suggest." },
-  { name: "Things that can't all be true", icon: "clash", text: "A long list due \"by tomorrow\", or a budget too small for the job, flagged before you quote." },
-  { name: "Questions ready to send", icon: "ask", text: "Most important first, in the client's language (English, Hinglish or Hindi), ready to copy for WhatsApp or email." },
-  { name: "An answer link for the client", icon: "phone", text: "The client taps answers on their phone, with no account. You see exactly what each reply changed." },
-  { name: "A brief you can edit and get signed", icon: "sign", text: "Each line shows whether it's the client's words, your edit or still open. The client signs with their name and gets a receipt." },
-  { name: "Screenshots and voice notes", icon: "mic", text: "Turned into text you can check and edit before the review.", media: true },
-  { name: "Works with or without AI", icon: "sliders", text: "The rules alone give a full review. With AI on, it reads the message a second time, after phone numbers and emails are hidden." },
+  { name: "The client's words behind every point", icon: "quote", text: "Every point links to the exact words the client used." },
+  { name: "Twelve decisions checked", icon: "grid", text: "Goal, size, budget, deadline and eight more, for each kind of project." },
+  { name: "Vague words and risky terms", icon: "flag", text: "\"Modern\", \"jaldi\", \"unlimited revisions\", each with a safer term to suggest." },
+  { name: "Things that can't all be true", icon: "clash", text: "A long list due tomorrow, or a budget too small, flagged before you quote." },
+  { name: "Questions ready to send", icon: "ask", text: "Most important first, in English, Hinglish or Hindi, ready for WhatsApp." },
+  { name: "An answer link for the client", icon: "phone", text: "The client taps answers on their phone. No account needed." },
+  { name: "A brief you can edit and get signed", icon: "sign", text: "Shows what's the client's, yours or still open. Signed, with a receipt." },
+  { name: "Screenshots and voice notes", icon: "mic", text: "Turned into text you can check before the review.", media: true },
+  { name: "Works with or without AI", icon: "sliders", text: "The rules give a full review. AI adds a second read." },
 ];
 
 function load<T extends object>(key: string, fallback: T, check?: (x: T) => boolean): T {
@@ -602,6 +603,14 @@ export default function BriefReady() {
               ))}
             </ul>
           </aside>
+
+          <HomePreview
+            busy={Boolean(busy)}
+            onTry={(t) => {
+              setInput(t);
+              review(t);
+            }}
+          />
 
           <section aria-labelledby="h-what" className="border-t border-line pt-10 lg:col-span-2">
             <h2 id="h-what" className="font-semibold">

@@ -389,3 +389,18 @@ describe("what the client already has, and a second thing being made", () => {
     expect(live(r).filter((p) => p.status === "unclear").map((p) => p.quote)).toContain("modern");
   });
 });
+
+describe("the example on the home page", () => {
+  it("shows exactly what a review of that message gives", async () => {
+    const { PREVIEW_TEXT } = await import("../../components/HomePreview");
+    const r = review(PREVIEW_TEXT);
+    const by = (s: string) => live(r).filter((p) => p.status === s).map((p) => p.quote);
+    expect(by("confirmed")).toEqual(["website", "Class schedule", "online booking", "Holi se pehle", "Budget 20k tak"]);
+    expect(by("unclear")).toEqual(["modern"]);
+    expect(by("excluded")).toEqual(["Blog nahi chahiye"]);
+    const states = Object.values(r.slots);
+    expect(states.filter((s) => s === "confirmed")).toHaveLength(4);
+    expect(states.filter((s) => s === "missing")).toHaveLength(7);
+    expect(buildThreadQuestions(r, "en")[0].text).toBe("What's the main thing this should achieve for you?");
+  });
+});
