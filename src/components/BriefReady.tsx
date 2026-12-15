@@ -497,7 +497,7 @@ export default function BriefReady() {
               {canRead ? "Paste a WhatsApp message, email or call notes, or add a screenshot or voice note." : "Paste a WhatsApp message, email or call notes."} See what&apos;s agreed,
               vague or missing, with the questions to send back.
             </p>
-            <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+            <div className="mt-4 text-sm">
               <p className="flex flex-wrap items-center gap-1.5">
                 <span className="text-muted">Reads</span>
                 {["English", "Hinglish", "हिन्दी"].map((l) => (
@@ -506,18 +506,6 @@ export default function BriefReady() {
                   </span>
                 ))}
               </p>
-              <button
-                type="button"
-                disabled={Boolean(busy)}
-                onClick={() => {
-                  const ex = EXAMPLES.find((e) => /hinglish/i.test(e.label)) ?? EXAMPLES[0];
-                  setInput(ex.text);
-                  review(ex.text);
-                }}
-                className="font-medium text-teal-dark underline underline-offset-2 hover:text-ink disabled:opacity-60"
-              >
-                No message handy? Try an example
-              </button>
             </div>
 
             <form
@@ -643,33 +631,36 @@ export default function BriefReady() {
 
           <aside>
             <h2 className="font-semibold">Or try an example</h2>
-            <ul className="mt-4 space-y-2.5">
-              {EXAMPLES.map((ex) => (
-                <li key={ex.label}>
-                  <button
-                    type="button"
-                    disabled={Boolean(busy)}
-                    onClick={() => {
-                      setInput(ex.text);
-                      review(ex.text);
-                    }}
-                    className="w-full rounded-2xl rounded-tl-[4px] bg-white px-4 py-3 text-left hover:ring-2 hover:ring-teal disabled:opacity-60"
-                  >
-                    <span className="block text-sm font-semibold">{ex.label}</span>
-                    <span className="mt-0.5 line-clamp-2 font-serif text-[16px] leading-snug text-ink/85">{ex.text}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
+            <p className="mt-1 text-sm text-muted">Pick one to review it.</p>
+            {/* On wide screens with a mouse the list drifts upward; it stops under the pointer or keyboard focus. */}
+            <div className="drift-box mt-4">
+              <div className="drift">
+                {[0, 1].map((copy) => (
+                  // The second copy only makes the loop seamless: hidden from screen readers and the keyboard.
+                  <ul key={copy} aria-hidden={copy === 1 || undefined} inert={copy === 1} className={copy === 1 ? "drift-copy" : undefined}>
+                    {EXAMPLES.map((ex) => (
+                      <li key={ex.label} className="pb-2.5">
+                        <button
+                          type="button"
+                          disabled={Boolean(busy)}
+                          onClick={() => {
+                            setInput(ex.text);
+                            review(ex.text);
+                          }}
+                          className="w-full rounded-2xl rounded-tl-[4px] bg-white px-4 py-3 text-left hover:ring-2 hover:ring-teal disabled:opacity-60"
+                        >
+                          <span className="block text-sm font-semibold">{ex.label}</span>
+                          <span className="mt-0.5 line-clamp-2 font-serif text-[16px] leading-snug text-ink/85">{ex.text}</span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                ))}
+              </div>
+            </div>
           </aside>
 
-          <HomePreview
-            busy={Boolean(busy)}
-            onTry={(t) => {
-              setInput(t);
-              review(t);
-            }}
-          />
+          <HomePreview />
 
           <section aria-labelledby="h-what" className="border-t border-line pt-10 lg:col-span-2">
             <h2 id="h-what" className="font-semibold">

@@ -1,5 +1,3 @@
-"use client";
-
 import { StatusMark } from "./Icon";
 
 // What a review of this message really gives (checked by a test), shown before anyone pastes anything.
@@ -32,17 +30,14 @@ const ROWS = [
   { state: "excluded" as const, head: "Not wanted", line: "Blog. It goes under “Not included” in the brief." },
 ];
 
-export default function HomePreview({ onTry, busy }: { onTry: (text: string) => void; busy: boolean }) {
+export default function HomePreview() {
   return (
     <section aria-labelledby="h-preview" className="lg:col-span-2">
-      <div className="flex flex-wrap items-baseline justify-between gap-3">
+      <div>
         <h2 id="h-preview" className="font-semibold">
           <span className="mr-2 rounded bg-ink px-1.5 py-0.5 align-[2px] text-xs font-medium text-white">Example</span>
           What you get back
         </h2>
-        <button type="button" disabled={busy} onClick={() => onTry(PREVIEW_TEXT)} className="text-sm font-medium text-teal-dark underline underline-offset-2 hover:text-ink disabled:opacity-60">
-          Try this example
-        </button>
       </div>
       <div className="mt-4 grid overflow-hidden rounded-2xl bg-white lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <div className="flex flex-col border-b border-line p-5 lg:border-b-0 lg:border-r">

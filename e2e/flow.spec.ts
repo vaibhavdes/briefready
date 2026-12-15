@@ -12,6 +12,8 @@ const clipboard = (page: Page) => page.evaluate(() => navigator.clipboard.readTe
 async function reviewExample(page: Page) {
   await page.goto("/");
   // Clicking an example reviews it straight away.
+  // The example list drifts on wide screens and stops under the pointer, as for a person.
+  await page.locator(".drift-box").hover();
   await page.getByRole("button", { name: /Hinglish, on WhatsApp/ }).click();
   await expect(page.getByRole("heading", { name: /version 1/ })).toBeVisible();
 }

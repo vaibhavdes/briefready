@@ -14,6 +14,8 @@ const step = (page: Page, name: "Review" | "Brief" | "Questions") => page.getByR
 
 async function reviewExample(page: Page) {
   await page.goto("/");
+  // The example list drifts on wide screens and stops under the pointer, as for a person.
+  await page.locator(".drift-box").hover();
   await page.getByRole("button", { name: /Hinglish, on WhatsApp/ }).click();
   await expect(page.getByRole("heading", { name: /version 1/ })).toBeVisible();
 }

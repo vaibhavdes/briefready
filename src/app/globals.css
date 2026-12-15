@@ -124,3 +124,46 @@ dialog::backdrop {
     transition: none !important;
   }
 }
+
+/* The example list on the home page drifts upward on wide screens with a mouse, and stops under
+   the pointer or keyboard focus. On touch screens it stays still, so it's easy to tap.
+   Two copies of the list make the loop seamless. */
+.drift-copy {
+  display: none;
+}
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  .drift-box {
+    height: 30rem;
+    overflow: hidden;
+    mask-image: linear-gradient(transparent, #000 6%, #000 94%, transparent);
+  }
+  .drift-copy {
+    display: block;
+  }
+  .drift {
+    animation: drift-up 45s linear infinite;
+  }
+  .drift-box:hover .drift,
+  .drift-box:focus-within .drift {
+    animation-play-state: paused;
+  }
+}
+@keyframes drift-up {
+  to {
+    transform: translateY(-50%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .drift {
+    animation: none !important;
+  }
+  /* Still, the whole list shows at once. */
+  .drift-box {
+    height: auto !important;
+    overflow: visible !important;
+    mask-image: none !important;
+  }
+  .drift > ul + ul {
+    display: none !important;
+  }
+}
