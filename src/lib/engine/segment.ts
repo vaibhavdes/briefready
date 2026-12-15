@@ -3,7 +3,7 @@
 // and clauses. Also hides contact details and email signatures.
 
 import { maskContacts } from "../text";
-import { HINGLISH_MARKERS, INJECTION } from "./lexicon";
+import { AI_ASIDE, HINGLISH_MARKERS, INJECTION } from "./lexicon";
 import type { Lang, SetAside } from "./types";
 
 export type Range = { start: number; end: number };
@@ -127,9 +127,13 @@ export function sentences(text: string): Range[] {
 /** Instruction-like sentences (prompt injection). */
 export function injections(text: string): SetAside[] {
   const out: SetAside[] = [];
+  // A note to an AI in brackets or a hidden comment goes by itself, not with its whole sentence.
+  for (const m of text.matchAll(AI_ASIDE)) out.push({ m: 0, start: m.index!, end: m.index! + m[0].length, quote: m[0], why: "instruction" });
   for (const s of sentences(text)) {
+    if (out.some((o) => o.start <= s.start && o.end >= s.end)) continue;
     const t = text.slice(s.start, s.end);
-    if (INJECTION.test(t)) out.push({ m: 0, ...s, quote: t, why: "instruction" });
+    // Judge the sentence without a bracketed note already set aside.
+    if (INJECTION.test(t.replace(AI_ASIDE, " "))) out.push({ m: 0, ...s, quote: t, why: "instruction" });
   }
   // A line that is only a markup tag ("</client_request>") goes too.
   let pos = 0;

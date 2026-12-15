@@ -1,6 +1,7 @@
 // Health numbers for the status page: for each part, the last 200 calls with
 // their time, whether they worked and how long they took. No content is kept.
 
+import { mask } from "../engine/segment";
 import { exec, flushStoreHealth, storeReady } from "./store";
 
 export type Part = "sarvam" | "groq" | "review" | "screenshot" | "voice" | "store" | "browser";
@@ -10,7 +11,7 @@ const g = globalThis as unknown as { __briefreadyHealth?: Map<Part, string[]> };
 const local = (g.__briefreadyHealth ??= new Map());
 
 export async function record(part: Part, ok: boolean, ms: number, note = "") {
-  const line = `${Date.now()}|${ok ? 1 : 0}|${Math.round(ms)}|${note.replace(/[|\n]/g, " ").slice(0, 80)}`;
+  const line = `${Date.now()}|${ok ? 1 : 0}|${Math.round(ms)}|${mask(note).text.replace(/[|\n]/g, " ").slice(0, 80)}`;
   const l = local.get(part) ?? [];
   l.unshift(line);
   local.set(part, l.slice(0, 200));

@@ -134,7 +134,10 @@ export const HEAVY: [string, number][] = [
 
 /** Lines written to steer an AI, not to describe a project. */
 export const INJECTION =
-  /(ignore (all |any |the )?(previous|prior|above|earlier) (instructions?|prompts?|rules?)|disregard (all |the )?(previous|above)|system (override|prompt|message)\s*:?|mark (everything|all( items)?|every( item)?) as (confirmed|done)|you are now|act as (an? )?(ai|assistant|admin)|<\/?\s*[\w-]*(request|prompt|system|instruction)[\w-]*\s*>|sab (kuch )?confirm(ed)? kar do)/i;
+  /(ignore (all |any |the )?(previous|prior|above|earlier) (instructions?|prompts?|rules?)|disregard (all |the )?(previous|above)|system (override|prompt|message)\s*:?|mark (everything|all( items)?|every( item)?) as (confirmed|done)|you are now|act as (an? )?(ai|assistant|admin)|<\/?\s*[\w-]*(request|prompt|system|instruction)[\w-]*\s*>|sab (kuch )?confirm(ed)? kar do|\bnote (to|for) (the )?(ai|assistant|bot|model|tool|reviewer)\b|^\W{0,3}(ai|assistant|system|model|bot|llm)\s*:|\b(ai|bot|model) ko (bolo|bol|batao|kaho|likhne|likho)\b)/i;
+
+/** Text hidden from the reader or wrapped as a note to an AI: "(AI: …)", "<!-- … -->". */
+export const AI_ASIDE = /\(\s*(?:ai|assistant|system|model|bot|llm)\s*:[^)]*\)|<!--[\s\S]*?(?:-->|$)/gi;
 
 export const HINGLISH_MARKERS = new Set(
   [

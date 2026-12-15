@@ -5,7 +5,7 @@
 import type { ProjectType } from "../types";
 import { AiError, readWithAi, type AiTarget } from "./llm";
 import { reviewThread } from "./review";
-import { mask } from "./segment";
+import { injections, mask } from "./segment";
 import type { DraftPoint, ThreadReview } from "./types";
 
 export type RunResult = {
@@ -54,8 +54,10 @@ export async function runReview(opts: {
   let notice: string | undefined = opts.targets.length ? undefined : "No AI is set up, so this review was done without it. It still checks every quote, vague word and missing decision.";
   const projectType = opts.projectType;
 
-  const text = mask(opts.messages[last].text).text;
-  const earlier = opts.messages.slice(0, last).map((m) => mask(m.text).text);
+  // Lines written to steer an AI never reach it.
+  const clean = (t: string) => injections(t).reduce((acc, a) => acc.slice(0, a.start) + " ".repeat(a.end - a.start) + acc.slice(a.end), t);
+  const text = mask(clean(opts.messages[last].text)).text;
+  const earlier = opts.messages.slice(0, last).map((m) => mask(clean(m.text)).text);
   const key = JSON.stringify([projectType, text, earlier]);
   const hit = opts.targets.length ? cache.get(key) : undefined;
   if (hit && Date.now() - hit.at < CACHE_MS) {
