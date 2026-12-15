@@ -58,7 +58,7 @@ describe("'not wanted'", () => {
   });
 
   it("a 'no' goes into Not included, never into the features", () => {
-    const f = finalise(one("Need a 4 page website with a contact form. No blog, no online payments."));
+    const f = finalise(one("Looking for a 4 page site with an enquiry form. Blog nahi chahiye, and no online payments please."));
     const b = buildBrief(f, NO_EDITS);
     const features = b.fields.find((x) => x.key === "features")!.value.toLowerCase();
     const out = b.fields.find((x) => x.key === "outOfScope")!.value.toLowerCase();

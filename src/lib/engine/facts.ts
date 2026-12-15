@@ -10,7 +10,7 @@ export type Fact = { slot: SlotId | null; category: Category; text: string; star
 
 type Rule = { re: RegExp; slot: SlotId; category: Category; label: (q: string) => string; keep?: (m: RegExpExecArray, text: string) => boolean };
 
-const UNIT = "(?:(?:k|thousand|hazaar|hazar|hajar|lakhs?|lacs?|crores?|लाख|हज़ार|हजार)(?![a-z]))";
+const UNIT = "(?:(?:k|thousand|hazaar|hazar|hajar|aayiram|ayiram|lakhs?|lacs?|crores?|लाख|हज़ार|हजार)(?![a-z]))";
 const AMT = `(?:(?:₹|rs\\.?|inr|\\$|usd)\\s?)?\\d[\\d,]*(?:\\.\\d+)?\\s?${UNIT}?`;
 export const MONEY = new RegExp(
   `(?:(?:budget|बजट)\\s*(?:is|of|around|approx\\.?|~|hai|:|-)?\\s*)?(?:around\\s+|approx\\.?\\s+|max\\s+|upto\\s+|up to\\s+)?${AMT}(?:\\s?(?:-|to|se)\\s?${AMT})?(?:\\s?(?:rupees|rs\\b|inr|\\/-|रुपये|रुपए))?(?:\\s+(?:tak|max|maximum|per month|per article|a month|per post))?`,
@@ -30,10 +30,17 @@ const RULES: Rule[] = [
   },
   {
     // Deliverables, every mention (the old pass only kept the first).
-    re: /\b(?:website|web ?site|(?:\d+[- ]?pages?|one[- ]page|single[- ]page|simple|small|basic|new|business|company|clinic|personal|static|my|our|a)\s+site|landing page|landing site|portfolio website|online store|online shop|e-?commerce(?: website| site| store)?|shopify store|store|mobile app|android app|app|logo|content plan)\b|वेबसाइट|मोबाइल ऐप|ऐप|लोगो/gi,
+    re: /\b(?:website|web ?site|(?:\d+[- ]?pages?|one[- ]page|single[- ]page|simple|small|basic|new|business|company|clinic|personal|static|my|our|a|wordpress|wix|webflow|squarespace|e-?commerce|restaurant|school|hotel|salon|gym|cafe|travel|real estate|news|ngo|wedding|event|booking)\s+site|web ?app(?:lication)?|web portal|landing page|landing site|portfolio website|online store|online shop|e-?commerce(?: website| site| store)?|shopify store|store|mobile app|android app|app|logo|content plan)\b|वेबसाइट|मोबाइल ऐप|ऐप|लोगो/gi,
     slot: "deliverable",
     category: "deliverable",
     label: (q) => `Deliverable: ${q}`,
+  },
+  {
+    // Work that isn't a website or an app: design pieces, video, systems.
+    re: /\b(?:online\s+\w+\s+(?:shop|store)|(?:portfolio|marketing|existing|booking|blog|brand|product|college|school|shop|boutique|studio|agency|startup|saas)\s+site|(?:existing|our|my)\s+\w+\s+site|sell\s+(?:\w+\s+){0,3}online|social media (?:posts?|creatives|content|management)|(?:instagram|linkedin|facebook) (?:posts?|reels?|content|ads)|youtube shorts?|google ads|meta ads|ad campaigns?|seo|posters?|flyers?|brochures?|banners?|menu cards?|invitation cards?|wedding cards?|pitch decks?|slide decks?|presentations?|catalogues?|catalogs?|newsletters?|infographics?|thumbnails?|packaging design|(?:promo|promotional|explainer|product|training|wedding|highlights?|youtube|corporate|safety)?\s*videos?(?!\s+(?:consultations?|calls?|chats?|conferenc\w*))|reels?|blog posts?|(?:inventory|booking|billing|hr|crm|erp|attendance|ticketing|pos|school management|hospital management|leave)\s+(?:system|tool|software|app)|(?:power bi|internal|sales|analytics|cloud|reporting)\s+dashboard|(?:clinic|patient|student|customer|employee|vendor|client)\s+portal|rest api|chrome extension|browser extension|google sheets?)\b/gi,
+    slot: "deliverable",
+    category: "deliverable",
+    label: (q) => `Deliverable: ${q.trim()}`,
   },
   {
     re: new RegExp(`(?<![\\w-])${NUMW}(?:\\s*(?:-|to)\\s*${NUMW})?\\s*(?:-\\s*)?(?:pages?|पेज|screens?)(?![\\w])`, "gi"),
@@ -112,7 +119,7 @@ const RULES: Rule[] = [
     label: (q) => `Date: ${q}`,
   },
   {
-    re: /\b(?:online payments?|payment gateway|upi payments?|payments?|live order tracking|order tracking|delivery tracking|live tracking|enquir(?:y|ies) (?:by|on|via) (?:phone|whatsapp|email|call)|contact page|contact form|upload documents(?: securely)?|document upload|file upload|class schedule|admission form|notice board|cod|cash on delivery|upi|razorpay|paytm|phonepe|stripe|paypal|cashfree|instamojo|otp|phone otp|countdown timer|appointment booking|online appointment booking|online cake order|portfolio section|members area|forum|newsletter|chat button|whatsapp chat)\b/gi,
+    re: /\b(?:online payments?|payment gateway|upi payments?|payments?|live order tracking|order tracking|delivery tracking|live tracking|enquir(?:y|ies) (?:by|on|via) (?:phone|whatsapp|email|call)|contact page|contact form|upload documents(?: securely)?|document upload|file upload|class schedule|admission form|notice board|cod|cash on delivery|upi|razorpay|paytm|phonepe|stripe|paypal|cashfree|instamojo|otp|phone otp|countdown timer|appointment booking|online appointment booking|book(?:ing)?\s+(?:an?\s+|their\s+|online\s+)?(?:appointments?|tables?|slots?|sessions?|classes|demos?|tickets?|rooms?|consultations?)|online booking|table booking|slot booking|online cake order|portfolio section|members area|forum|newsletter|chat button|whatsapp chat)\b/gi,
     slot: "features",
     category: "feature",
     label: (q) => `Feature: ${q}`,
@@ -122,6 +129,26 @@ const RULES: Rule[] = [
     slot: "features",
     category: "feature",
     label: (q) => `Feature: ${q}`,
+  },
+  {
+    // How the client's own customers pay, or how their partners get paid: a feature of the product.
+    re: /\b(?:users?|customers?|clients?|patients?|students?|members?|buyers?|guests?|parents?|people|subscribers?|shoppers?)\s+(?:can\s+|should\s+|will\s+|must\s+|to\s+|would\s+)?(?:(?:also|easily|directly|then)\s+)?(?:pay|subscribe|recharge|tip|donate)\b[^.,;\n]{0,40}|\b(?:delivery\s+(?:boys?|partners?|staff|agents?)|drivers?|riders?|vendors?|sellers?|tutors?|teachers?|doctors?|workers?|service\s+providers?|partners?)\s+(?:get|are|will\s+be|should\s+be|must\s+be|to\s+be)\s+paid\b[^.,;\n]{0,25}|\b(?:customers?|users?|log|students?)\s+(?:online\s+)?(?:pay|payment)\s+kar(?:enge|ein|e|sakte|sake)\b[^.,;\n]{0,20}/gi,
+    slot: "features",
+    category: "feature",
+    label: (q) => `Feature: ${q}`,
+  },
+  {
+    // The tech the client asked for. Words that are also plain English only count when capitalised.
+    re: /\b(?:react\s*native|reactjs|react\.js|next\.?js|nextjs|node\.?js|nodejs|vue(?:\.?js)?|nuxt|svelte|angular(?:js)?|express\.?js|nestjs|django|flask|fastapi|laravel|php|codeigniter|ruby on rails|spring boot|asp\.net|golang|kotlin|typescript|javascript|html(?:\s*(?:,|\/|and|&)\s*css)?|tailwind|bootstrap|mongodb|mongo|mysql|postgres(?:ql)?|sqlite|supabase|firebase|appwrite|redis|aws|amazon web services|azure|gcp|google cloud|vercel|netlify|heroku|digitalocean|hostinger|godaddy|bluehost|cloudflare|squarespace|framer|figma|mern|mean stack|magento|woocommerce|odoo|zoho|strapi|graphql|docker)\b/gi,
+    slot: "platform",
+    category: "constraint",
+    label: (q) => `Tech: ${q}`,
+  },
+  {
+    re: /\b(?:React|Node|Swift|Python|Java|Express)\b/g,
+    slot: "platform",
+    category: "constraint",
+    label: (q) => `Tech: ${q}`,
   },
   {
     re: /\b(?:done means|done when|it'?s done when|complete when|accepted when|sign[- ]?off when|ready means)\b[^.\n]*/gi,
@@ -205,6 +232,10 @@ export function findFacts(text: string): Fact[] {
     // The old money and deliverable rules are covered above.
     if (i.slot === "budget" || i.slot === "deliverable") continue;
     if (i.slot === "deadline" && NOT_DATES.test(i.quote.trim())) continue;
+    // "Good evening", "every morning", "for ten years", "last year": not when the work is due.
+    if (i.slot === "deadline" && (/\b(?:good|every|each)\s*$/i.test(text.slice(Math.max(0, i.start - 6), i.start)) || /\b(?:for|since|over|in the (?:last|past))\s*$/i.test(text.slice(Math.max(0, i.start - 16), i.start)) && /\byears?\b/i.test(i.quote) || /\b(?:last|ago|past|previous)\b/i.test(i.quote) || /^(?:for|since|over)\b.*\byears?\b/i.test(i.quote.trim()))) continue;
+    // "One year of hosting", "one month of support": how long a service lasts, not a date.
+    if (i.slot === "deadline" && /^\s*of\s+(?!the\b)/i.test(text.slice(i.end, i.end + 6))) continue;
     // "Call me on Monday" is about the conversation, not the project.
     if (i.slot === "deadline" && TALK.test(text.slice(Math.max(0, i.start - 40), i.start))) continue;
     add({ slot: i.slot, category: i.category, text: i.text, start: i.start, end: i.end, quote: i.quote });
@@ -222,6 +253,13 @@ export function findFacts(text: string): Fact[] {
       prev.text = `Deliverable: ${prev.quote}`;
       continue;
     }
+    const prevTech = [...merged].reverse().find((x) => x.text.startsWith("Tech: "));
+    if (f.text.startsWith("Tech: ") && prevTech && prevTech.end <= f.start && /^\s*(?:\+|\/|&|,|and|with)?\s*$/i.test(text.slice(prevTech.end, f.start))) {
+      prevTech.end = f.end;
+      prevTech.quote = text.slice(prevTech.start, prevTech.end);
+      prevTech.text = `Tech: ${prevTech.quote}`;
+      continue;
+    }
     merged.push(f);
   }
   return merged;
@@ -230,12 +268,12 @@ export function findFacts(text: string): Fact[] {
 /** Every amount in a money quote, in rupees. USD at ₹85. */
 export function rupeeValues(q: string): number[] {
   const s = q.toLowerCase().replace(/,/g, "");
-  const nums = [...s.matchAll(/(\d+(?:\.\d+)?)\s?(k|thousand|hazaar|hazar|hajar|lakhs?|lacs?|crores?|लाख|हज़ार|हजार)?/g)];
+  const nums = [...s.matchAll(/(\d+(?:\.\d+)?)\s?(k|thousand|hazaar|hazar|hajar|aayiram|ayiram|lakhs?|lacs?|crores?|लाख|हज़ार|हजार)?/g)];
   if (!nums.length) return [];
   const lastUnit = nums.map((n) => n[2]).filter(Boolean).at(-1);
   const vals = nums.map((n) => {
     const unit = n[2] ?? lastUnit ?? "";
-    const mult = /^k|thousand|haz|haj|हज/.test(unit) ? 1e3 : /^la|लाख/.test(unit) ? 1e5 : /^cr/.test(unit) ? 1e7 : 1;
+    const mult = /^k|thousand|haz|haj|a?ayiram|हज/.test(unit) ? 1e3 : /^la|लाख/.test(unit) ? 1e5 : /^cr/.test(unit) ? 1e7 : 1;
     return parseFloat(n[1]) * mult;
   });
   return /\$|usd/.test(s) ? vals.map((v) => v * 85) : vals;

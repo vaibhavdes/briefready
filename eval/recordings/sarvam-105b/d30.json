@@ -4,8 +4,8 @@
    "status": "confirmed",
    "slot": "goal",
    "category": "other",
-   "text": "Build an app for gym class booking",
-   "quote": "Need an app for my gym members to book classes.",
+   "text": "App for dance academy batch reservation",
+   "quote": "Our dance academy needs an app so students can reserve batches.",
    "reason": ""
   }
  ],
@@ -14,7 +14,7 @@
    "status": "confirmed",
    "slot": "platform",
    "category": "constraint",
-   "text": "Works on both phones",
+   "text": "Work on both phones",
    "quote": "Both",
    "reason": ""
   },
@@ -24,6 +24,14 @@
    "category": "date",
    "text": "Ready by end of February",
    "quote": "By end of February",
+   "reason": ""
+  },
+  {
+   "status": "confirmed",
+   "slot": "budget",
+   "category": "budget",
+   "text": "Budget 1 to 1.5 lakh",
+   "quote": "1 to 1.5 lakh",
    "reason": ""
   }
  ]

@@ -145,7 +145,7 @@ describe("one thing, said once", () => {
 
 describe("small readings a freelancer would notice", () => {
   it("'blog etc' keeps the blog and asks about the rest once", () => {
-    const r = review("We need a website with a contact form. We also want a blog etc.");
+    const r = review("Website for my driving school with a contact form, also a blog etc.");
     expect(find(r, /^blog$/)[0].status).toBe("confirmed");
     expect(find(r, /^etc$/)[0].status).toBe("unclear");
   });
@@ -288,5 +288,71 @@ describe("terms that leave the freelancer carrying the risk", () => {
     const talk = review("Website, budget 20k. Payment after launch only.", answers([q.text, "Let's discuss"]));
     expect(live(talk).find((p) => p.note === "to discuss")?.status).toBe("unclear");
     expect(buildThreadQuestions(talk, "en").filter((x) => /advance/.test(x.options.join()))).toEqual([]);
+  });
+});
+
+describe("what the client's business needs, and the tech they name", () => {
+  it("reads how the client's own customers pay as a feature", () => {
+    for (const [t, q] of [
+      ["Need an app for our plumbing service where customers pay after the visit is over.", "customers pay after the visit is over"],
+      ["Coaching app: students subscribe every quarter and pay through the app.", "students subscribe every quarter and pay through the app"],
+      ["Cloud kitchen app, our riders get paid every Friday.", "riders get paid every Friday"],
+    ] as [string, string][]) {
+      expect(find(review(t), new RegExp(`^${q}$`))[0], t).toMatchObject({ status: "confirmed", slot: "features" });
+    }
+  });
+
+  it("reads the tech stack as setup, joined when it's one stack", () => {
+    const r = review("Build our CRM in Vue + Laravel, data in PostgreSQL, hosted on DigitalOcean.");
+    expect(live(r).filter((p) => p.text.startsWith("Tech:")).map((p) => p.quote)).toEqual(["Vue + Laravel", "PostgreSQL", "DigitalOcean"]);
+    expect(find(review("Customers react well to our posts, so we need a website."), /react/i)).toEqual([]);
+  });
+
+  it("an either-or choice is asked once, with both as options", () => {
+    const r = review("Site for my salon on Webflow or Framer, your call.");
+    expect(find(r, /^(?:Webflow|Framer)$/).map((p) => p.status)).toEqual(["unclear", "unclear"]);
+    const qs = buildThreadQuestions(r, "en").filter((q) => /Webflow/.test(q.text));
+    expect(qs).toHaveLength(1);
+    expect(qs[0].options.slice(0, 2)).toEqual(["Webflow", "Framer"]);
+  });
+
+  it("finds the thing being made beyond websites and apps", () => {
+    for (const [t, q] of [
+      ["Need an explainer video for our fintech product, 90 seconds.", /explainer video/i],
+      ["Pitch deck for our seed round, about 15 slides.", /pitch deck/i],
+      ["We want an attendance system for our 3 schools.", /attendance system/i],
+      ["Want to sell my handmade candles online, budget 25k.", /sell my handmade candles online/i],
+    ] as [string, RegExp][]) expect(find(review(t), q).filter((p) => p.slot === "deliverable")[0]?.status, t).toBe("confirmed");
+    expect(find(review("Clinic portal where patients see reports. No video consultation."), /^video$/i)).toEqual([]);
+  });
+
+  it("greetings, the past and how long a service runs aren't deadlines", () => {
+    for (const t of [
+      "Good evening! Need a website for my studio.",
+      "We've run this shop for twelve years and now want a website.",
+      "Budget 40k with one year of hosting included, website for my firm.",
+    ]) expect(live(review(t)).filter((p) => p.slot === "deadline"), t).toEqual([]);
+  });
+
+  it("money owed later, 'no budget yet' and work for exposure are flagged, not taken as a 'no'", () => {
+    const r = review("We're a small trust, no budget yet but we can pay later. Need a website.");
+    expect(live(r).filter((p) => p.status === "excluded")).toEqual([]);
+    expect(live(r).some((p) => p.note === "risk" && /pay later/.test(p.quote))).toBe(true);
+    expect(live(review("Design our Instagram posts, it will be great exposure for you.")).some((p) => p.note === "risk")).toBe(true);
+  });
+
+  it("how it should feel, or a limit, isn't something left out", () => {
+    for (const t of ["Website for my bakery, the tone should be warm and not salesy.", "Logo for my cafe, should not look cheap.", "Website, budget no more than 30k."]) {
+      expect(live(review(t)).filter((p) => p.status === "excluded"), t).toEqual([]);
+    }
+    expect(find(review("App for our library, members should not be able to delete records."), /not be able to delete/)[0]?.status).toBe("excluded");
+  });
+
+  it("'our logo and colours are ready' isn't logo work", () => {
+    expect(review("We need a 4-page website for our clinic. Our logo and colours are ready.").projectType).toBe("website");
+  });
+
+  it("reads thousand in Tamil", () => {
+    expect(find(review("Website venum, budget 30 aayiram."), /aayiram/)[0]).toMatchObject({ status: "confirmed", slot: "budget" });
   });
 });

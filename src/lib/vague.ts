@@ -65,12 +65,13 @@ const ENTRIES: Entry[] = [
     terms: [
       "cheap", "affordable", "low budget", "reasonable", "budget-friendly", "budget friendly",
       "not too expensive", "flexible budget", "budget is flexible", "best price", "minimum cost", "low cost",
+      "no budget", "no fixed budget", "budget not fixed", "budget is tight", "tight budget", "can't pay much", "cannot pay much",
     ],
   },
 ];
 
-const BRANDS =
-  "amazon|flipkart|zomato|swiggy|uber|ola|airbnb|apple|google|instagram|facebook|netflix|myntra|nykaa|zepto|blinkit|paytm|phonepe|spotify|youtube|linkedin|airtel|jio|byju'?s|unacademy|cred|meesho|stripe|notion|canva";
+export const BRANDS =
+  "amazon|flipkart|zomato|swiggy|uber|ola|rapido|airbnb|oyo|makemytrip|bookmyshow|apple|google|instagram|facebook|netflix|hotstar|myntra|ajio|nykaa|lenskart|zepto|blinkit|bigbasket|dunzo|licious|paytm|phonepe|zerodha|groww|spotify|youtube|linkedin|naukri|justdial|indiamart|olx|quikr|practo|urban ?company|urbanclap|byju'?s|unacademy|udemy|coursera|duolingo|cred|meesho|stripe|notion|canva|calendly|shopify|magicbricks|99acres|housing\\.com|cult\\.?fit|dominos|starbucks";
 
 // "like Amazon" / "similar to Zomato" says a lot without saying what exactly.
 const REFERENCE = new RegExp(`\\b(?:like|similar to|same as|something like)\\s+(?:${BRANDS})\\b`, "gi");
@@ -105,6 +106,8 @@ export const RISKY: { risk: Risk; slot: SlotId | null; why: string; re: RegExp }
       [
         `\\b(?:(?:full|entire|whole|complete)\\s+)?(?:payment|pay|money|amount|fees?)\\s+(?:will\\s+be\\s+|would\\s+be\\s+|is\\s+|only\\s+)?(?:made\\s+|done\\s+|given\\s+|paid\\s+|released\\s+)?(?:only\\s+)?(?:after|once|post|on)\\s+${PAID_WHEN}`,
         "\\bpay(?:ment)?\\s+(?:only\\s+)?at\\s+the\\s+end\\b",
+        "\\b(?:can|will|could|shall)\\s+pay\\s+(?:you\\s+)?later\\b|\\bpay(?:ment)?\\s+later\\b|\\bpayment\\s+baad\\s+(?:mein|me)\\b|\\bbaad\\s+(?:mein|me)\\s+(?:payment|paise)\\b",
+        "\\b(?:it'?ll|it\\s+will)\\s+be\\s+(?:great|good)\\s+exposure\\b|\\bfor\\s+exposure\\b",
         "\\b(?:no|without|zero)\\s+(?:advance|upfront|deposit|token\\s+(?:amount|money))(?:\\s+payment)?\\b",
         "\\b(?:i|we)\\s+(?:don'?t|do\\s+not|won'?t|will\\s+not|can'?t|cannot)\\s+pay\\s+(?:any(?:thing)?\\s+)?(?:advance|upfront|in\\s+advance|before)\\b",
         "\\b(?:advance|upfront)\\s+(?:payment\\s+)?(?:nahi|nhi|nahin)(?:\\s+(?:denge|dunga|dungi|doonga|milega|de\\s+(?:sakte|sakta|sakti)|hoga|possible))?\\b",
@@ -161,6 +164,8 @@ export function scanVague(text: string): VagueHit[] {
   REFERENCE.lastIndex = 0;
   let m: RegExpExecArray | null;
   while ((m = REFERENCE.exec(text))) {
+    // "like Google Maps", "like Instagram login": a named feature, not the whole product.
+    if (/^\s*(?:maps?|login|sign[- ]?in|pay|payments?|reviews?|ads|analytics|business|button|chat|integration|feed|link|page|shop|calendar|sheets?|forms?|drive|meet)\b/i.test(text.slice(m.index + m[0].length, m.index + m[0].length + 14))) continue;
     hits.push({
       term: m[0],
       kind: "reference",

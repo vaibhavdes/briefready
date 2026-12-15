@@ -2,21 +2,21 @@
  "0": [
   {
    "status": "confirmed",
-   "slot": "goal",
-   "category": "other",
-   "text": "Need a website for bakery",
-   "quote": "We need a website for our bakery"
+   "slot": "scope",
+   "category": "deliverable",
+   "text": "Website for sweet shop",
+   "quote": "Our sweet shop needs a website"
   },
   {
    "status": "confirmed",
-   "slot": "deliverable",
-   "category": "deliverable",
+   "slot": "scope",
+   "category": "feature",
    "text": "Menu page",
    "quote": "a menu page"
   },
   {
    "status": "confirmed",
-   "slot": "features",
+   "slot": "scope",
    "category": "feature",
    "text": "Contact form",
    "quote": "a contact form"

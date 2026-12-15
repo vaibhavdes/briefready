@@ -2,10 +2,10 @@
  "0": [
   {
    "status": "confirmed",
-   "slot": "features",
-   "category": "feature",
-   "text": "Gym members can book classes",
-   "quote": "book classes",
+   "slot": "goal",
+   "category": "deliverable",
+   "text": "app for students to reserve batches",
+   "quote": "reserve batches",
    "reason": ""
   }
  ],
@@ -14,7 +14,7 @@
    "status": "confirmed",
    "slot": "platform",
    "category": "constraint",
-   "text": "both phones",
+   "text": "Both phones",
    "quote": "Both",
    "reason": ""
   },
@@ -22,7 +22,7 @@
    "status": "confirmed",
    "slot": "deadline",
    "category": "date",
-   "text": "end of February",
+   "text": "By end of February",
    "quote": "By end of February",
    "reason": ""
   },

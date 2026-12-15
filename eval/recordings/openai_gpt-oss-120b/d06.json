@@ -2,16 +2,8 @@
  "0": [
   {
    "status": "confirmed",
-   "slot": "goal",
+   "slot": "deliverable",
    "category": "deliverable",
-   "text": "website for bakery",
-   "quote": "website for our bakery",
-   "reason": ""
-  },
-  {
-   "status": "confirmed",
-   "slot": "features",
-   "category": "feature",
    "text": "menu page",
    "quote": "menu page",
    "reason": ""

@@ -1,28 +1,25 @@
 {
  "0": [
   {
-   "status": "unclear",
+   "status": "confirmed",
    "slot": "scope",
-   "category": "constraint",
-   "text": "Page count changed",
-   "quote": "let's keep it to one page for now",
-   "reason": "Client first said 6 pages then changed to one page, making the final page count unclear."
+   "category": "deliverable",
+   "text": "7 pages initially, then one page",
+   "quote": "7 pages: home, classes, teachers, pricing, events, blog and contact. Actually, just one page for now."
   },
   {
    "status": "confirmed",
    "slot": "budget",
    "category": "budget",
-   "text": "Budget is 10k",
-   "quote": "Max 10k",
-   "reason": ""
+   "text": "Budget 18k then 12k",
+   "quote": "Budget 18k. Actually, just one page for now. Max 12k."
   },
   {
    "status": "confirmed",
-   "slot": "features",
-   "category": "feature",
-   "text": "6 pages listed",
-   "quote": "home, trainers, plans, gallery, blog, contact",
-   "reason": ""
+   "slot": "scope",
+   "category": "deliverable",
+   "text": "One page for now",
+   "quote": "Actually, just one page for now."
   }
  ]
 }

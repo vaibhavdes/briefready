@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-14T15:39:28.899Z",
+  "at": "2026-12-15T15:53:07.221Z",
   "rows": [
     {
       "label": "Round 2 engine, rules only",
@@ -8,10 +8,10 @@
       "model": "",
       "split": "dev",
       "checks": 438,
-      "overall": 73.1,
+      "overall": 73.3,
       "byKind": {
         "confirmed": {
-          "pct": 60,
+          "pct": 61,
           "n": 100
         },
         "excluded": {
@@ -77,7 +77,7 @@
       },
       "bySlice": {
         "english": {
-          "pct": 77.9,
+          "pct": 78.2,
           "n": 330
         },
         "negation": {
@@ -129,7 +129,7 @@
           "n": 15
         },
         "vague": {
-          "pct": 80.8,
+          "pct": 82.7,
           "n": 52
         },
         "well-specified": {
@@ -172,7 +172,7 @@
       "unclearPrecision": 80,
       "invented": 8,
       "msAverage": 2,
-      "msSlowest": 24
+      "msSlowest": 26
     },
     {
       "label": "Round 2 engine, rules only",
@@ -320,8 +320,8 @@
       },
       "unclearPrecision": 100,
       "invented": 5,
-      "msAverage": 3,
-      "msSlowest": 25
+      "msAverage": 6,
+      "msSlowest": 61
     },
     {
       "label": "BriefReady now, rules only",
@@ -491,10 +491,10 @@
           "n": 5
         }
       },
-      "unclearPrecision": 95.5,
+      "unclearPrecision": 95.7,
       "invented": 0,
-      "msAverage": 3,
-      "msSlowest": 25
+      "msAverage": 4,
+      "msSlowest": 35
     },
     {
       "label": "BriefReady now, rules only",
@@ -642,8 +642,8 @@
       },
       "unclearPrecision": 90,
       "invented": 0,
-      "msAverage": 5,
-      "msSlowest": 28
+      "msAverage": 6,
+      "msSlowest": 43
     },
     {
       "label": "BriefReady now, with Sarvam",
@@ -813,10 +813,10 @@
           "n": 5
         }
       },
-      "unclearPrecision": 95.5,
+      "unclearPrecision": 95.7,
       "invented": 0,
-      "msAverage": 3,
-      "msSlowest": 26
+      "msAverage": 4,
+      "msSlowest": 35
     },
     {
       "label": "BriefReady now, with Sarvam",
@@ -964,8 +964,8 @@
       },
       "unclearPrecision": 80,
       "invented": 0,
-      "msAverage": 5,
-      "msSlowest": 30
+      "msAverage": 6,
+      "msSlowest": 44
     },
     {
       "label": "BriefReady now, with Groq",
@@ -1135,10 +1135,10 @@
           "n": 5
         }
       },
-      "unclearPrecision": 95.2,
+      "unclearPrecision": 95.5,
       "invented": 0,
       "msAverage": 4,
-      "msSlowest": 26
+      "msSlowest": 35
     },
     {
       "label": "BriefReady now, with Groq",
@@ -1286,8 +1286,8 @@
       },
       "unclearPrecision": 90.9,
       "invented": 0,
-      "msAverage": 5,
-      "msSlowest": 30
+      "msAverage": 6,
+      "msSlowest": 44
     },
     {
       "label": "Sarvam on its own",
@@ -1296,10 +1296,10 @@
       "model": "sarvam-105b",
       "split": "dev",
       "checks": 438,
-      "overall": 79.5,
+      "overall": 79.7,
       "byKind": {
         "confirmed": {
-          "pct": 81,
+          "pct": 82,
           "n": 100
         },
         "excluded": {
@@ -1307,11 +1307,11 @@
           "n": 6
         },
         "missing": {
-          "pct": 90.5,
+          "pct": 89.7,
           "n": 262
         },
         "unclear": {
-          "pct": 20,
+          "pct": 25,
           "n": 20
         },
         "superseded": {
@@ -1355,7 +1355,7 @@
           "n": 8
         },
         "closed": {
-          "pct": 54.5,
+          "pct": 63.6,
           "n": 11
         },
         "changed": {
@@ -1365,7 +1365,7 @@
       },
       "bySlice": {
         "english": {
-          "pct": 81.5,
+          "pct": 81.8,
           "n": 330
         },
         "negation": {
@@ -1385,7 +1385,7 @@
           "n": 15
         },
         "self-correction": {
-          "pct": 80,
+          "pct": 86.7,
           "n": 15
         },
         "conflict": {
@@ -1417,7 +1417,7 @@
           "n": 15
         },
         "vague": {
-          "pct": 78.8,
+          "pct": 75,
           "n": 52
         },
         "well-specified": {
@@ -1441,7 +1441,7 @@
           "n": 34
         },
         "reply": {
-          "pct": 63.2,
+          "pct": 68.4,
           "n": 38
         },
         "vague-answer": {
@@ -1453,12 +1453,12 @@
           "n": 8
         },
         "answer-link": {
-          "pct": 60,
+          "pct": 100,
           "n": 5
         }
       },
-      "unclearPrecision": 54.5,
-      "invented": 5,
+      "unclearPrecision": 58.3,
+      "invented": 6,
       "msAverage": 0,
       "msSlowest": 1
     },
@@ -1618,10 +1618,10 @@
       "model": "openai/gpt-oss-120b",
       "split": "dev",
       "checks": 438,
-      "overall": 84.5,
+      "overall": 84.2,
       "byKind": {
         "confirmed": {
-          "pct": 91,
+          "pct": 89,
           "n": 100
         },
         "excluded": {
@@ -1629,11 +1629,11 @@
           "n": 6
         },
         "missing": {
-          "pct": 91.6,
+          "pct": 92.4,
           "n": 262
         },
         "unclear": {
-          "pct": 50,
+          "pct": 45,
           "n": 20
         },
         "superseded": {
@@ -1687,7 +1687,7 @@
       },
       "bySlice": {
         "english": {
-          "pct": 83.3,
+          "pct": 83,
           "n": 330
         },
         "negation": {
@@ -1707,7 +1707,7 @@
           "n": 15
         },
         "self-correction": {
-          "pct": 80,
+          "pct": 86.7,
           "n": 15
         },
         "conflict": {
@@ -1739,7 +1739,7 @@
           "n": 15
         },
         "vague": {
-          "pct": 84.6,
+          "pct": 80.8,
           "n": 52
         },
         "well-specified": {
@@ -1779,7 +1779,7 @@
           "n": 5
         }
       },
-      "unclearPrecision": 75,
+      "unclearPrecision": 72.7,
       "invented": 6,
       "msAverage": 0,
       "msSlowest": 1

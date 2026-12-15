@@ -4,7 +4,7 @@
   "ai": "off",
   "split": "test",
   "model": null,
-  "at": "2026-12-14T15:39:26.430Z",
+  "at": "2026-12-15T15:53:04.656Z",
   "summary": {
     "cases": 20,
     "checks": 255,
@@ -147,8 +147,8 @@
     },
     "unclearPrecision": 100,
     "invented": 5,
-    "msAverage": 3,
-    "msSlowest": 25,
+    "msAverage": 6,
+    "msSlowest": 61,
     "labelErrors": []
   },
   "cases": [
@@ -251,7 +251,7 @@
       "unclearTp": 0,
       "unclearAll": 0,
       "labelErrors": [],
-      "ms": 18
+      "ms": 23
     },
     {
       "id": "t02",
@@ -340,7 +340,7 @@
       "unclearTp": 0,
       "unclearAll": 0,
       "labelErrors": [],
-      "ms": 25
+      "ms": 61
     },
     {
       "id": "t03",
@@ -429,7 +429,7 @@
       "unclearTp": 0,
       "unclearAll": 0,
       "labelErrors": [],
-      "ms": 16
+      "ms": 25
     },
     {
       "id": "t04",

@@ -4,29 +4,25 @@
    "status": "confirmed",
    "slot": "scope",
    "category": "deliverable",
-   "text": "5 page website",
-   "quote": "5 page website"
+   "text": "4 page website for tailoring shop",
+   "quote": "4 page website for my tailoring shop",
+   "reason": ""
   },
   {
    "status": "confirmed",
    "slot": "scope",
    "category": "deliverable",
-   "text": "logo",
-   "quote": "a logo"
+   "text": "logo design",
+   "quote": "plus a logo",
+   "reason": ""
   },
   {
    "status": "confirmed",
    "slot": "deadline",
    "category": "date",
-   "text": "by 20 Dec",
-   "quote": "by 20 Dec"
-  },
-  {
-   "status": "confirmed",
-   "slot": "scope",
-   "category": "deliverable",
-   "text": "for my bakery",
-   "quote": "for my bakery"
+   "text": "deadline by 18 Jan",
+   "quote": "by 18 Jan",
+   "reason": ""
   }
  ]
 }

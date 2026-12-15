@@ -49,8 +49,8 @@ const SAME = /^(?:same|wahi|vahi|as before|as discussed|unchanged|no change)\b|\
 
 const HAVE = /(?:\b(?:already (?:have|got)|we have|i have|have (?:our|my) own|existing|hamare paas|humare paas|hamara|humara|mere paas|apna|hai already)\b|हमारे पास|हमारा|मेरे पास|मेरा अपना)[^,;.!?।\n]*$/i;
 // "logo pehle se hai", "logo हमारे पास पहले से है": said after the thing.
-const HAVE_AFTER = /^\s*(?:(?:already|pehle se|pahle se|पहले से)\s*(?:hi\s*)?(?:hai|he|hain|bana hua|ready|है|हैं|बना हुआ)|(?:hai|है)\s+(?:hamare|humare|mere|हमारे|मेरे)\s*(?:paas|पास)|(?:हमारे|मेरे)\s+पास\s+(?:पहले से\s+)?(?:है|हैं))/i;
-const OWNED = /\balready (?:have|got)\b|\balready hai\b|\bpehle se\b|\bpahle se\b|पहले से|\bhamare paas\b|\bhumare paas\b|हमारे पास|\bwe have\b|\bexisting\b/i;
+const HAVE_AFTER = /^\s*(?:(?:and\s+\w+\s+)?(?:is|are)\s+(?:ready|done|finalised|finalized|already made)\b|(?:already|pehle se|pahle se|पहले से)\s*(?:hi\s*)?(?:hai|he|hain|bana hua|ready|है|हैं|बना हुआ)|(?:hai|है)\s+(?:hamare|humare|mere|हमारे|मेरे)\s*(?:paas|पास)|(?:हमारे|मेरे)\s+पास\s+(?:पहले से\s+)?(?:है|हैं))/i;
+const OWNED = /\balready (?:have|got)\b|\balready hai\b|\b(?:our|my)\s+(?:\w+\s+){0,3}(?:is|are)\s+(?:ready|done|finalised|finalized|already made)\b|\bpehle se\b|\bpahle se\b|पहले से|\bhamare paas\b|\bhumare paas\b|हमारे पास|\bwe have\b|\bexisting\b/i;
 // A laugh or an eye-roll next to a number or a date: it may not be meant.
 const JOKE = /😂|🤣|😜|🙄|😝|\b(?:lol|lmao|rofl|haha+|hehe+|jk|just kidding|kidding|mazak|mazaak|as if|yeah right)\b|मज़ाक|मजाक|^\s*haan haan\b/i;
 // A short yes or no from the client, right after a question of yours in a chat.
@@ -198,6 +198,17 @@ export function reviewThread(input: ReviewInput): ThreadReview {
       }
     }
 
+    // "Wix or Squarespace", "React ya Flutter": a choice still to make, not two decisions.
+    const setup = active().filter((p) => p.slot === "platform" && p.status === "confirmed" && p.source === "rules").sort((a, b) => a.start - b.start);
+    for (const [i, a] of setup.entries()) {
+      const b = setup[i + 1];
+      if (!b || !/^\s*(?:or|ya|या)\s*$/i.test(text.slice(a.end, b.start))) continue;
+      for (const p of [a, b]) {
+        p.status = "unclear";
+        p.reason = `Two options, "${a.quote}" or "${b.quote}". Ask which one, or suggest one.`;
+      }
+    }
+
     // 1b. In a chat, "ok" or "nahi" right after your own question answers it:
     //   Me: Should I add online booking?   Client: ok
     for (const a of aside.filter((x) => x.why === "not-client" && /\?\s*$/.test(x.quote))) {
@@ -313,6 +324,8 @@ export function reviewThread(input: ReviewInput): ThreadReview {
         const e = after ? c.end : cl.end;
         const thing = after ? text.slice(cl.start, c.start).trim() : text.slice(c.end, cl.end).trim();
         if (thing.length < 3 || /^(?:problem|issue|worries|rush|later)$/i.test(thing)) continue;
+        // "Not salesy", "not look homemade", "not like a big chain": how it should feel, not a thing left out.
+        if (/^(?:look|looking|be(?!\s+able)|feel|sound|seem)\b|^(?:like|too|very|so)\s|^(?:salesy|boring|cluttered|childish|corporate|flashy|loud|dull|cheap|tacky|fancy|drag|over the top|homemade)\b/i.test(thing)) continue;
         add({ status: "excluded", slot: "features", category: "feature", text: `Not wanted: ${thing}`, quote: text.slice(s, e), start: s, end: e, reason: "The client said they don't want this.", source: "rules", term: thing });
       }
     }

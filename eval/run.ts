@@ -5,6 +5,7 @@
 //   npm run eval -- --engine=r2      the Round 2 engine (rules only), for comparison
 //   npm run eval -- --split=test     the locked test set
 //   npm run eval:live                new engine, live AI; records answers for later replays
+//   npm run eval:live -- --only=d04  record just some cases
 //
 // Results are written to eval/results/<engine>-<ai>-<split>.json; the app's
 // Accuracy page reads those files, so no number is typed by hand.
@@ -37,7 +38,9 @@ if (split === "test") {
     process.exit(1);
   }
 }
-const cases: Case[] = JSON.parse(raw);
+// --only=d04,d06 runs (or records) just those cases and writes no results file.
+const only = args.only ? new Set(String(args.only).split(",")) : null;
+const cases: Case[] = (JSON.parse(raw) as Case[]).filter((c) => !only || only.has(c.id));
 const run = ENGINES[engine];
 if (!run) throw new Error(`Unknown engine "${engine}". Try: ${Object.keys(ENGINES).join(", ")}`);
 
@@ -60,6 +63,10 @@ const summary = summarise(scores);
 if (ai === "replay" && missingRecordings.length) {
   console.error(`\nNo recorded AI answers for ${missingRecordings.length} of ${cases.length} cases (${missingRecordings.join(", ")}). Those ran rules only. Record them with --ai=live.`);
   if (missingRecordings.length === cases.length) process.exit(1);
+}
+if (only) {
+  console.log(`Ran ${cases.length} case(s) only; no results file written.`);
+  process.exit(0);
 }
 const name = `${engine}-${ai === "off" && engine !== "plain" ? "rules" : (args.model ?? "openai/gpt-oss-120b").replace(/[^\w.-]+/g, "_")}-${split}`;
 mkdirSync(join(here, "results"), { recursive: true });

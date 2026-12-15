@@ -1,3 +1,4 @@
+import { BRANDS } from "../vague";
 // Word lists, grouped by what they tell us about a point. English, Hinglish
 // (Hindi in Latin letters) and Hindi (Devanagari). Spelling variants of
 // Hinglish are handled by the matcher, so each word is listed once.
@@ -20,7 +21,7 @@ export const NEGATION = compile([
 
 /** Look like negation but aren't about leaving something out. */
 export const NEGATION_TRAPS = compile([
-  "not sure", "no rush", "not more than", "no later than", "not exceed", "not too", "nothing too", "not later than",
+  "not sure", "no rush", "no other", "nothing else", "no budget", "no more than", "go above", "dont go above", "don't go above", "do not go above", "not go over", "not final", "not more than", "no later than", "not exceed", "not too", "nothing too", "not later than",
   "zyada nahi", "jyada nahi", "pata nahi", "nahi pata", "nahi hai", "do not have", "don't have", "dont have", "does not have",
   "doesn't have", "not have", "not yet", "if not", "or not", "not only", "no problem", "no issue", "no worries",
   "not decided", "haven't decided", "no idea", "tbd", "to be decided", "yet to decide", "will decide later", "not finalised", "not finalized",
@@ -156,4 +157,4 @@ export const VAGUE_EN_EXTRA: typeof VAGUE_HI = [
   { kind: "budget", slot: "budget", why: "No amount. Ask for a range so you can plan the job.", terms: ["budget flexible", "budget is flexible", "flexible budget", "budget not fixed", "lets discuss budget", "budget negotiable"] },
 ];
 
-export const REFERENCE_HI = /\b(amazon|flipkart|zomato|swiggy|uber|ola|airbnb|apple|google|instagram|facebook|netflix|myntra|nykaa|zepto|blinkit|paytm|phonepe|spotify|youtube|linkedin|cred|meesho|urban company|bookmyshow)\s+(?:jaisa|jaisi|jaise|jaise hi|type|wala|wali|जैसा|जैसी)\b/gi;
+export const REFERENCE_HI = new RegExp(`\\b(?:${BRANDS})\\s+(?:jaisa|jaisi|jaise|jaise hi|type|wala|wali|जैसा|जैसी)\\b`, "gi");

@@ -34,9 +34,9 @@ describe("screenshots", () => {
   });
 
   it("an email screenshot (no bubbles on the right) is one message", () => {
-    const r = shotText([b("Hi, we need a website for our school.", 0.05, 0.1, 0.95, 0.15), b("Budget is 50k. Thanks, Anita", 0.05, 0.2, 0.9, 0.25)]);
+    const r = shotText([b("Hello, our coaching centre wants a website.", 0.05, 0.1, 0.95, 0.15), b("Budget is 50k. Thanks, Anita", 0.05, 0.2, 0.9, 0.25)]);
     expect(r.chat).toBe(false);
-    expect(r.text).toBe("Hi, we need a website for our school.\nBudget is 50k. Thanks, Anita");
+    expect(r.text).toBe("Hello, our coaching centre wants a website.\nBudget is 50k. Thanks, Anita");
   });
 
   it("keeps words like 'am' that are not times", () => {

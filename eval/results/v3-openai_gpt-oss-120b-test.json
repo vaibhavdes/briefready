@@ -4,7 +4,7 @@
   "ai": "replay",
   "split": "test",
   "model": "openai/gpt-oss-120b",
-  "at": "2026-12-14T15:39:30.878Z",
+  "at": "2026-12-15T15:53:06.467Z",
   "summary": {
     "cases": 20,
     "checks": 255,
@@ -147,8 +147,8 @@
     },
     "unclearPrecision": 90.9,
     "invented": 0,
-    "msAverage": 5,
-    "msSlowest": 30,
+    "msAverage": 6,
+    "msSlowest": 44,
     "labelErrors": []
   },
   "cases": [
@@ -249,7 +249,7 @@
       "unclearTp": 0,
       "unclearAll": 0,
       "labelErrors": [],
-      "ms": 30
+      "ms": 44
     },
     {
       "id": "t02",
@@ -338,7 +338,7 @@
       "unclearTp": 3,
       "unclearAll": 3,
       "labelErrors": [],
-      "ms": 29
+      "ms": 33
     },
     {
       "id": "t03",
@@ -427,7 +427,7 @@
       "unclearTp": 0,
       "unclearAll": 0,
       "labelErrors": [],
-      "ms": 18
+      "ms": 21
     },
     {
       "id": "t04",
@@ -864,7 +864,7 @@
       "unclearTp": 0,
       "unclearAll": 0,
       "labelErrors": [],
-      "ms": 4
+      "ms": 5
     },
     {
       "id": "t09",
@@ -1476,7 +1476,7 @@
       "unclearTp": 0,
       "unclearAll": 0,
       "labelErrors": [],
-      "ms": 1
+      "ms": 0
     },
     {
       "id": "t18",

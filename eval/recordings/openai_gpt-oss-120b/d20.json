@@ -2,14 +2,6 @@
  "0": [
   {
    "status": "confirmed",
-   "slot": "goal",
-   "category": "deliverable",
-   "text": "modern website",
-   "quote": "modern website",
-   "reason": ""
-  },
-  {
-   "status": "confirmed",
    "slot": "features",
    "category": "feature",
    "text": "menu",
@@ -20,16 +12,16 @@
    "status": "confirmed",
    "slot": "features",
    "category": "feature",
-   "text": "photos",
-   "quote": "photos",
+   "text": "gallery",
+   "quote": "gallery",
    "reason": ""
   },
   {
    "status": "confirmed",
    "slot": "features",
    "category": "feature",
-   "text": "online cake order",
-   "quote": "online cake order",
+   "text": "online orders",
+   "quote": "online orders",
    "reason": ""
   },
   {
@@ -39,14 +31,6 @@
    "text": "budget flexible",
    "quote": "budget flexible",
    "reason": "budget not specified"
-  },
-  {
-   "status": "unclear",
-   "slot": "deadline",
-   "category": "date",
-   "text": "need quickly",
-   "quote": "quickly",
-   "reason": "no specific deadline"
   }
  ]
 }

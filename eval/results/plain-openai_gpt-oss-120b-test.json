@@ -4,7 +4,7 @@
   "ai": "replay",
   "split": "test",
   "model": "openai/gpt-oss-120b",
-  "at": "2026-12-14T15:39:28.893Z",
+  "at": "2026-12-15T15:53:07.215Z",
   "summary": {
     "cases": 20,
     "checks": 255,
@@ -429,7 +429,7 @@
       "unclearTp": 0,
       "unclearAll": 0,
       "labelErrors": [],
-      "ms": 1
+      "ms": 0
     },
     {
       "id": "t04",

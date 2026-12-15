@@ -252,6 +252,20 @@ export function buildThreadQuestions(
     const key = kind === "risk" ? `risk:${riskOf(p.slot)}` : `${p.slot}:${p.quote}`;
     if (asked.has(key)) continue;
     asked.add(key);
+    if (p.reason?.startsWith("Two options")) {
+      const both = active.filter((x) => x.status === "unclear" && x.reason === p.reason).map((x) => x.quote);
+      if (asked.has(`choice:${p.reason}`)) continue;
+      asked.add(`choice:${p.reason}`);
+      const [a, b] = both;
+      const t: T =
+        lang === "hinglish"
+          ? { text: `Aapne "${a}" ya "${b}" likha. Kaunsa chahiye, ya main suggest karun?`, options: [a, b, "Aap suggest karo"] }
+          : lang === "hi"
+            ? { text: `आपने "${a}" या "${b}" लिखा। कौन सा चाहिए, या मैं सुझाऊँ?`, options: [a, b, "आप सुझाइए"] }
+            : { text: `You mentioned "${a}" or "${b}". Which would you prefer, or shall I suggest one?`, options: [a, b, "You suggest"] };
+      push(p.slot, t, groupOf(p.slot), 0);
+      continue;
+    }
     if (kind === "risk") {
       const same = active.filter((x) => x.note === "risk" && x.status === "unclear" && riskOf(x.slot) === riskOf(p.slot)).map((x) => x.quote);
       push(p.slot, CLARIFY[lang].risk([...new Set(same)].slice(0, 2).join(lang === "en" ? '" and "' : '", "'), p.slot), "start", 0);
