@@ -6,7 +6,7 @@ import { checklist } from "@/lib/checklists";
 import { conflictKey, type Final } from "@/lib/engine/finalise";
 import type { Point, Status } from "@/lib/engine/types";
 import type { SlotId } from "@/lib/types";
-import { Swatch } from "./Readiness";
+import { StatusMark } from "./Icon";
 
 const KIND: Record<Point["category"], string> = {
   deliverable: "Deliverable",
@@ -183,7 +183,8 @@ export default function Review({
 
       {excluded.length > 0 && (
         <section aria-labelledby="h-out">
-          <h3 id="h-out" className="text-lg font-semibold">
+          <h3 id="h-out" className="flex items-center gap-2 text-lg font-semibold">
+            <StatusMark state="excluded" />
             Not wanted <span className="font-normal text-muted">{outRows.length}</span>
           </h3>
           <p className="mb-3 text-sm text-muted">The client said no to these. They go into &ldquo;Not included&rdquo; in the brief, which protects you from scope creep later.</p>
@@ -248,7 +249,7 @@ function Group({ state, title, count, hint, children }: { state: "confirmed" | "
   return (
     <section>
       <h3 className="flex items-center gap-2 text-lg font-semibold">
-        <Swatch state={state} />
+        <StatusMark state={state} />
         {title}
         <span className="font-normal text-muted">{count}</span>
       </h3>

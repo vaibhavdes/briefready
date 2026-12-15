@@ -7,6 +7,7 @@ import { questionsMessage } from "@/lib/brief";
 import type { Lang, ThreadQuestion } from "@/lib/engine/types";
 import type { Group } from "@/lib/types";
 import { useCopy } from "./useCopy";
+import { Icon } from "./Icon";
 
 export type QuestionEdits = { text: Record<string, string>; on: Record<string, boolean> };
 export const NO_QE: QuestionEdits = { text: {}, on: {} };
@@ -80,12 +81,14 @@ export default function Questions({
         type="button"
         disabled={chosen.length === 0}
         onClick={() => copy(format, message)}
-        className="flex-1 rounded-md bg-teal px-4 py-2.5 font-medium text-white hover:bg-teal-dark disabled:opacity-50"
+        className="inline-flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-md bg-teal px-4 py-2.5 font-medium text-white hover:bg-teal-dark disabled:opacity-50"
       >
+        <Icon name={copied === format ? "check" : "copy"} />
         {copied === format ? "Copied. Paste it into your chat." : format === "chat" ? "Copy chat message" : "Copy email"}
       </button>
       {format === "chat" && chosen.length > 0 && (
-        <a href={whatsapp} target="_blank" rel="noreferrer" className="rounded-md border border-line bg-white px-3 py-2.5 text-sm hover:border-ink">
+        <a href={whatsapp} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 whitespace-nowrap rounded-md border border-line bg-white px-3 py-2.5 text-sm hover:border-ink">
+          <Icon name="chat" />
           Send on WhatsApp
         </a>
       )}
@@ -180,8 +183,9 @@ export default function Questions({
                 role="radio"
                 aria-checked={format === f}
                 onClick={() => setFormat(f)}
-                className={`rounded px-3 py-1 ${format === f ? "bg-ink text-white" : "text-muted hover:text-ink"}`}
+                className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded px-3 py-1 ${format === f ? "bg-ink text-white" : "text-muted hover:text-ink"}`}
               >
+                <Icon name={f === "chat" ? "chat" : "mail"} size={14} />
                 {f === "chat" ? "Chat message" : "Email"}
               </button>
             ))}
@@ -200,7 +204,8 @@ export default function Questions({
         <div className="mt-4 flex flex-wrap gap-2">
           {actions}
           {link && (
-            <a href={link} target="_blank" rel="noreferrer" className="rounded-md border border-line bg-white px-3 py-2.5 text-sm hover:border-ink">
+            <a href={link} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 whitespace-nowrap rounded-md border border-line bg-white px-3 py-2.5 text-sm hover:border-ink">
+              <Icon name="eye" />
               Preview link
             </a>
           )}

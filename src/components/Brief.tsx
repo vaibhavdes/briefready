@@ -6,6 +6,7 @@ import { briefCode, briefPayload, makeBriefLink } from "@/lib/briefLink";
 import type { Final } from "@/lib/engine/finalise";
 import { receiptLink, when, withInbox, type Inbox } from "@/lib/inbox";
 import { useCopy } from "./useCopy";
+import { Icon } from "./Icon";
 
 const TAG: Record<Source, { text: string; cls: string }> = {
   client: { text: "Client said", cls: "bg-teal-soft text-teal-dark" },
@@ -154,18 +155,21 @@ export default function Brief({
         <button
           type="button"
           onClick={() => copy("md", briefToMarkdown(brief, review, version))}
-          className="rounded bg-teal px-4 py-2 text-white hover:bg-teal-dark"
+          className="inline-flex items-center gap-2 rounded bg-teal px-4 py-2 text-white hover:bg-teal-dark"
         >
+          <Icon name={copied === "md" ? "check" : "copy"} />
           {copied === "md" ? "Copied" : "Copy as Markdown"}
         </button>
-        <button type="button" onClick={() => copy("txt", briefToText(brief, version))} className="rounded border border-line bg-white px-4 py-2 hover:border-ink">
+        <button type="button" onClick={() => copy("txt", briefToText(brief, version))} className="inline-flex items-center gap-2 rounded border border-line bg-white px-4 py-2 hover:border-ink">
+          <Icon name={copied === "txt" ? "check" : "copy"} />
           {copied === "txt" ? "Copied" : "Copy as plain text"}
         </button>
         <button
           type="button"
           onClick={async () => copy("link", withInbox(await makeBriefLink(window.location.origin, brief, version), inbox ?? (await getInbox?.())))}
-          className="rounded border border-line bg-white px-4 py-2 hover:border-ink"
+          className="inline-flex items-center gap-2 rounded border border-line bg-white px-4 py-2 hover:border-ink"
         >
+          <Icon name={copied === "link" ? "check" : "link"} />
           {copied === "link" ? "Link copied" : "Copy a read-only link"}
         </button>
         <button
@@ -177,8 +181,9 @@ export default function Brief({
             if (w) w.location.href = link;
             else window.location.href = link;
           }}
-          className="rounded border border-line bg-white px-4 py-2 hover:border-ink"
+          className="inline-flex items-center gap-2 rounded border border-line bg-white px-4 py-2 hover:border-ink"
         >
+          <Icon name="print" />
           Print or save as PDF
         </button>
         {(Object.keys(edits.fields).length > 0 || edits.removed.length > 0 || edits.added.length > 0 || Object.keys(edits.renamed).length > 0) && (

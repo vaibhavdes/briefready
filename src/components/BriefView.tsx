@@ -6,6 +6,7 @@ import { TBC, type Source } from "@/lib/brief";
 import { agreementText, briefCode, readBriefLink, type BriefPayload } from "@/lib/briefLink";
 import { receiptLink, sendToInbox, splitInbox, when, type Inbox } from "@/lib/inbox";
 import { useCopy } from "./useCopy";
+import { Icon } from "./Icon";
 
 const TAG: Record<Source, { text: string; cls: string }> = {
   client: { text: "You said", cls: "bg-teal-soft text-teal-dark" },
@@ -166,7 +167,8 @@ export default function BriefView() {
             {copied === "agree" ? "Copied. Paste it into your chat." : "I agree, send it back"}
           </button>
           {code && (
-            <a href={`https://wa.me/?text=${encodeURIComponent(agree)}`} target="_blank" rel="noreferrer" className="rounded border border-line px-4 py-2 hover:border-ink">
+            <a href={`https://wa.me/?text=${encodeURIComponent(agree)}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded border border-line px-4 py-2 hover:border-ink">
+              <Icon name="chat" />
               Send on WhatsApp
             </a>
           )}
@@ -176,7 +178,8 @@ export default function BriefView() {
       </section>
 
       <div className="mt-6 flex flex-wrap items-center gap-3 print:hidden">
-        <button type="button" onClick={() => window.print()} className="rounded border border-line bg-white px-4 py-2 hover:border-ink">
+        <button type="button" onClick={() => window.print()} className="inline-flex items-center gap-2 rounded border border-line bg-white px-4 py-2 hover:border-ink">
+          <Icon name="print" />
           Print or save as PDF
         </button>
         <p className="text-sm text-muted">
