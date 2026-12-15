@@ -51,7 +51,7 @@ test("answer link: the client taps answers, and pasting them back updates the br
   await reviewExample(page);
   await step(page, "Questions").click();
   const link = await page.getByRole("link", { name: "Preview link" }).getAttribute("href");
-  expect(link).toMatch(/\/answer#z/);
+  expect(link).toMatch(/\/answer#(?:z|s\.)/);
 
   const client = await context.newPage();
   await client.addInitScript(() => Object.defineProperty(Navigator.prototype, "share", { value: undefined, configurable: true }));
@@ -76,6 +76,8 @@ test("answer link: the client taps answers, and pasting them back updates the br
 test("brief link without a mailbox: the client copies their agreement, and an edit afterwards is flagged", async ({ page, context }) => {
   await reviewExample(page);
   await step(page, "Brief").click();
+  // When a short link can't be saved, the long link carries everything itself.
+  await page.route("**/api/link", (r) => r.fulfill({ status: 503, body: "{}" }));
   await page.getByRole("button", { name: "Copy a read-only link" }).click();
   await expect(page.getByRole("button", { name: "Link copied" })).toBeVisible();
   // Without the mailbox part, the brief falls back to copy and paste.

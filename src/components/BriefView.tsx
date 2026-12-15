@@ -7,6 +7,7 @@ import { agreementText, briefCode, readBriefLink, type BriefPayload } from "@/li
 import { receiptLink, sendToInbox, splitInbox, when, type Inbox } from "@/lib/inbox";
 import { useCopy } from "./useCopy";
 import { Icon } from "./Icon";
+import { expandHash } from "@/lib/shortLink";
 
 const TAG: Record<Source, { text: string; cls: string }> = {
   client: { text: "You said", cls: "bg-teal-soft text-teal-dark" },
@@ -24,13 +25,14 @@ export default function BriefView() {
   const { copied, copy } = useCopy();
 
   useEffect(() => {
-    const read = () =>
-      readBriefLink(window.location.hash).then(async (x) => {
-        setP(x);
-        setInbox(splitInbox(window.location.hash).inbox);
-        setSigned(null);
-        setCode(x ? await briefCode(x) : "");
-      });
+    const read = async () => {
+      const hash = (await expandHash(window.location.hash)) ?? "";
+      const x = await readBriefLink(hash);
+      setP(x);
+      setInbox(splitInbox(hash).inbox);
+      setSigned(null);
+      setCode(x ? await briefCode(x) : "");
+    };
     read();
     window.addEventListener("hashchange", read);
     return () => window.removeEventListener("hashchange", read);
@@ -41,7 +43,7 @@ export default function BriefView() {
     return (
       <main className="mx-auto max-w-xl px-5 py-16">
         <h1 className="text-2xl font-semibold">This link doesn&apos;t work</h1>
-        <p className="mt-2 text-muted">It may have been cut off when it was copied. Ask for the brief link again.</p>
+        <p className="mt-2 text-muted">It may have expired, or been cut off when it was copied. Ask for the brief link again.</p>
       </main>
     );
   }

@@ -37,10 +37,11 @@ export default function HomePreview({ onTry, busy }: { onTry: (text: string) => 
     <section aria-labelledby="h-preview" className="lg:col-span-2">
       <div className="flex flex-wrap items-baseline justify-between gap-3">
         <h2 id="h-preview" className="font-semibold">
+          <span className="mr-2 rounded bg-ink px-1.5 py-0.5 align-[2px] text-xs font-medium text-white">Example</span>
           What you get back
         </h2>
         <button type="button" disabled={busy} onClick={() => onTry(PREVIEW_TEXT)} className="text-sm font-medium text-teal-dark underline underline-offset-2 hover:text-ink disabled:opacity-60">
-          Review this message yourself
+          Try this example
         </button>
       </div>
       <div className="mt-4 grid overflow-hidden rounded-2xl bg-white lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">

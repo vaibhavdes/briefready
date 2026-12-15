@@ -1,5 +1,5 @@
 // The answer link carries the questions inside the URL fragment (after "#"),
-// which browsers never send to a server. No database, nothing stored.
+// which browsers never send to a server. shortLink.ts turns it into a short one.
 
 import { z } from "zod";
 import type { Lang } from "./engine/types";

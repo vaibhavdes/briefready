@@ -1,5 +1,5 @@
 // A read-only copy of the brief inside the link itself (after "#"), like the
-// answer link: browsers never send that part to a server, so nothing is stored.
+// answer link: browsers never send that part to a server. shortLink.ts makes it short.
 
 import { z } from "zod";
 import { pack, packPlain, unpack, unpackPlain } from "./linkCodec";

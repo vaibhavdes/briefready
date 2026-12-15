@@ -108,5 +108,8 @@ export async function POST(request: Request) {
 
 // Lets the settings dialog say whether a shared key is available.
 export async function GET() {
-  return Response.json({ sharedKey: Boolean(process.env.GROQ_API_KEY || process.env.SARVAM_API_KEY), media: Boolean(process.env.SARVAM_API_KEY), store: storeReady() });
+  // Which built-in AI answers first, and the backup, so the page can say so.
+  const seen = new Set<string>();
+  const models = sharedTargets("").filter((t) => !seen.has(t.label) && seen.add(t.label)).map((t) => ({ label: t.label === "Sarvam" ? "Sarvam AI" : t.label, model: t.model }));
+  return Response.json({ sharedKey: Boolean(process.env.GROQ_API_KEY || process.env.SARVAM_API_KEY), models, media: Boolean(process.env.SARVAM_API_KEY), store: storeReady() });
 }

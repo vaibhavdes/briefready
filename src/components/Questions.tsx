@@ -8,6 +8,7 @@ import type { Lang, ThreadQuestion } from "@/lib/engine/types";
 import type { Group } from "@/lib/types";
 import { useCopy } from "./useCopy";
 import { Icon } from "./Icon";
+import { shorten } from "@/lib/shortLink";
 
 export type QuestionEdits = { text: Record<string, string>; on: Record<string, boolean> };
 export const NO_QE: QuestionEdits = { text: {}, on: {} };
@@ -64,15 +65,21 @@ export default function Questions({
   useEffect(() => {
     let live = true;
     const qs = JSON.parse(linkKey)[2].map(([text, options]: [string, string[]]) => ({ text, options }));
-    if (qs.length) makeAnswerLink(window.location.origin, title, lang, qs).then((link) => live && setMade({ key: linkKey, link: withInbox(link, inbox) }));
+    if (!qs.length) return;
+    // Short, once the ticks settle: each change would otherwise save a new link.
+    const t = setTimeout(async () => {
+      const link = await shorten(withInbox(await makeAnswerLink(window.location.origin, title, lang, qs), inbox));
+      if (live) setMade({ key: linkKey, link });
+    }, 500);
     return () => {
       live = false;
+      clearTimeout(t);
     };
   }, [linkKey, title, lang, inbox]);
   const link = withLink && chosen.length && made?.key === linkKey && !waiting ? made.link : undefined;
   const message = questionsMessage(chosen, lang, format, link);
-  // The preview shows the link short; the copied message has all of it.
-  const shown = link ? message.replace(link, `${link.slice(0, link.indexOf("#") + 9)}…`) : message;
+  // A long link (when short links aren't available) is cut in the preview; the copied message has all of it.
+  const shown = link && link.length > 120 ? message.replace(link, `${link.slice(0, link.indexOf("#") + 9)}…`) : message;
   const whatsapp = `https://wa.me/?text=${encodeURIComponent(message)}`;
 
   const actions = (

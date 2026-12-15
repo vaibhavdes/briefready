@@ -5,6 +5,7 @@ import { answersText, readAnswerLink, type AnswerPayload } from "@/lib/answerLin
 import type { Lang } from "@/lib/engine/types";
 import { sendToInbox, splitInbox, type Inbox } from "@/lib/inbox";
 import { useCopy } from "./useCopy";
+import { expandHash } from "@/lib/shortLink";
 
 type Words = { intro: string; other: string; copy: string; copied: string; share: string; after: string; none: string; bad: string; badHelp: string; progress: (a: number, n: number) => string; direct: string; sending: string; sent: string; failed: string; again: string };
 const T: Record<Lang, Words> = {
@@ -17,7 +18,7 @@ const T: Record<Lang, Words> = {
     after: "Then paste them into your chat with the freelancer.",
     none: "Answer at least one question first.",
     bad: "This link doesn't work",
-    badHelp: "It may have been cut off when it was copied. Ask the freelancer to send it again.",
+    badHelp: "It may have expired, or been cut off when it was copied. Ask the freelancer to send it again.",
     progress: (a, n) => `${a} of ${n} answered`,
     direct: "Your answers go straight to your freelancer.",
     sending: "Sending…",
@@ -70,12 +71,13 @@ export default function AnswerForm() {
   const { copied, copy } = useCopy();
 
   useEffect(() => {
-    const read = () =>
-      readAnswerLink(window.location.hash).then((x) => {
-        setP(x);
-        setInbox(splitInbox(window.location.hash).inbox);
-        setAnswers(x ? x.q.map(() => "") : []);
-      });
+    const read = async () => {
+      const hash = (await expandHash(window.location.hash)) ?? "";
+      const x = await readAnswerLink(hash);
+      setP(x);
+      setInbox(splitInbox(hash).inbox);
+      setAnswers(x ? x.q.map(() => "") : []);
+    };
     read();
     window.addEventListener("hashchange", read);
     return () => window.removeEventListener("hashchange", read);

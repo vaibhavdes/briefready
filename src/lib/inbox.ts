@@ -72,10 +72,11 @@ export async function sendToInbox(inbox: Inbox, ev: InboxEvent): Promise<{ at: n
   return data;
 }
 
-export async function readInbox(inbox: Inbox, after: number): Promise<Arrived[] | null> {
+/** New replies; "gone" when the mailbox has expired or no longer exists; null if it couldn't be checked. */
+export async function readInbox(inbox: Inbox, after: number): Promise<Arrived[] | "gone" | null> {
   try {
     const res = await fetch(`/api/inbox/${inbox.id}?after=${after}`, { cache: "no-store" });
-    if (!res.ok) return res.status === 404 ? [] : null;
+    if (!res.ok) return res.status === 404 ? "gone" : null;
     const { events } = (await res.json()) as { events: { n: number; at: number; d: string; receipt?: string }[] };
     const out: Arrived[] = [];
     for (const e of events) {

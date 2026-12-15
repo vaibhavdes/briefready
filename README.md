@@ -36,10 +36,10 @@ No login. The message goes to the AI with phone numbers and emails hidden first;
 - **Questions the client asked** ("Should we include a blog?", "Rate batao") are noticed and not treated as decisions.
 - **Reply loop.** Paste the client's reply; the review covers the whole conversation. Versioned brief, a note of what changed, undo.
 - **Screenshots and voice notes.** Add one or more chat screenshots (or paste one), a voice note of any length, or record one. Sarvam AI reads them: screenshots with its document reader, voice with its speech-to-text, which writes Hindi words in Devanagari and English words in English. In a chat screenshot, bubbles on the left are marked *Client* and on the right *Me*. The text goes into the box for you to check before the review, and the conversation shows where it came from.
-- **Answer link.** The questions travel inside the link itself, after the `#`. The client taps answers on their phone and taps *Send*: the answers come straight back to BriefReady, ready to add with one click. Copying them into the chat still works.
+- **Answer link.** A short link (about 90 characters). The questions are encrypted in your browser and the key stays after the `#`, which browsers never send to a server, so BriefReady's server stores text it can't read. If saving fails, the long link carries everything itself. The client taps answers on their phone and taps *Send*: the answers come straight back to BriefReady, ready to add with one click. Copying them into the chat still works.
 - **Your questions, answered in the chat.** In a pasted chat, a short "ok", "haan" or "nahi" right after your own question ("Blog bhi chahiye?") counts as the client's answer to it, quoting their word.
 - **Trade-offs.** When the client answers "Some features later" or "Budget can go up" to a *doesn't add up* question, the brief says what to agree next instead of treating the answer as a date or a figure.
-- **Editable brief.** Values are written out cleanly ("20k tak" becomes "Up to ₹20,000") with the client's words kept as proof. Every field is tagged *Client said*, *You added* or *To be confirmed*. *Not included* is filled from what the client said no to. Copy it as Markdown or plain text, share it as a read-only link (the brief lives inside the link, nothing is stored), or print it and save it as a PDF.
+- **Editable brief.** Values are written out cleanly ("20k tak" becomes "Up to ₹20,000") with the client's words kept as proof. Every field is tagged *Client said*, *You added* or *To be confirmed*. *Not included* is filled from what the client said no to. Copy it as Markdown or plain text, share it as a short read-only link (encrypted the same way), or print it and save it as a PDF.
 - **Ranked questions** in English, Hinglish or Hindi, as a chat message, an email or straight to WhatsApp.
 - **Client sign-off with a receipt.** The client opens the shared brief, types their name and agrees to that version. You see it within seconds. The receipt page shows the name, the version, a check code worked out from every word of the brief, and the time from the server's clock. If the brief changes afterwards, BriefReady says so. Without the server store, the client copies an agreement message instead, which works the same when pasted back. This records agreement; it isn't a legal e-signature.
 - **Open on another device.** A link opens the review on your phone or another computer, and both stay in step for 30 days after the last change. You can delete the server copy at any time.
@@ -127,7 +127,7 @@ Honest limits:
 ## Testing
 
 ```bash
-npm test               # 512 tests: every Round 2 bug, masking, quotes, chats, rules, replies, screenshots, voice cutting, sealed links, and checks run on all 50 eval messages
+npm test               # 514 tests: every Round 2 bug, masking, quotes, chats, rules, replies, screenshots, voice cutting, sealed links, and checks run on all 50 eval messages
 npm run build && npm run e2e   # 15 browser tests in Chrome: review, reply, answers sent from the link, named sign-off and receipt, another device, screenshot, status, phone size
 npm run e2e:live       # the same browser tests against the live site
 npm run eval:all       # every engine on both sets → eval/results/summary.json
@@ -172,7 +172,7 @@ The three improvements promised in Round 2:
 
 1. **Client reply loop.** Paste the client's reply; the review covers the whole conversation. Answered points move to Confirmed with the reply as proof. The brief gets a new version with a note of what changed, and only the open questions remain. The answer link makes replies easy to read back. A vague answer ("whatever you think", "aap dekh lo") never confirms anything.
 2. **Hinglish and Hindi.** Word lists in both, spelling variants, Hindi word order for "no" ("nahi chahiye"), Indian money and dates, Devanagari, and questions written back in the client's language. Quotes are still checked word for word. "Kal tak", "20 hazaar tak" and "nahi chahiye" are read the same in a WhatsApp export as in a typed message.
-3. **Measured accuracy.** 50 labelled messages, a scorer, a locked test set, the Round 2 engine and the AI alone as baselines, recorded AI answers, a CI gate, and the Accuracy page. Contradictions such as "simple" with a long feature list, or one month for an app with payments, are now caught without AI. 512 unit tests and 15 browser tests of the whole flow run on every push, including checks on all 50 messages: every quote is exact, and every number in the brief was written by the client. The status page measures the live site the same way: every part checked, and real use counted.
+3. **Measured accuracy.** 50 labelled messages, a scorer, a locked test set, the Round 2 engine and the AI alone as baselines, recorded AI answers, a CI gate, and the Accuracy page. Contradictions such as "simple" with a long feature list, or one month for an app with payments, are now caught without AI. 514 unit tests and 15 browser tests of the whole flow run on every push, including checks on all 50 messages: every quote is exact, and every number in the brief was written by the client. The status page measures the live site the same way: every part checked, and real use counted.
 
 Within these three:
 - the reply loop now takes replies as screenshots and voice notes, brings the client's answers and sign-off straight back, and records the sign-off with a receipt;
@@ -213,6 +213,6 @@ Also new:
 
 ## Tech
 
-Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, Zod, chrono-node, Vitest, Playwright, GitHub Actions. Deployed on Vercel, with Upstash Redis for the encrypted mailboxes, copies and health numbers (optional: without it, links fall back to copy and paste). Sarvam AI for reviews, screenshots and voice notes; Groq as the fallback for reviews.
+Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, Zod, chrono-node, Vitest, Playwright, GitHub Actions. Deployed on Vercel, with Upstash Redis for the encrypted mailboxes, short links, copies and health numbers (optional: without it, links are long and answers go back by copy and paste). Sarvam AI for reviews, screenshots and voice notes; Groq as the fallback for reviews.
 
 AI tools used while building: Claude (Anthropic) helped write code, tests and docs. The app itself uses Sarvam AI first and Groq as the fallback.

@@ -7,6 +7,7 @@ import type { Final } from "@/lib/engine/finalise";
 import { receiptLink, when, withInbox, type Inbox } from "@/lib/inbox";
 import { useCopy } from "./useCopy";
 import { Icon } from "./Icon";
+import { shorten } from "@/lib/shortLink";
 
 const TAG: Record<Source, { text: string; cls: string }> = {
   client: { text: "Client said", cls: "bg-teal-soft text-teal-dark" },
@@ -166,7 +167,7 @@ export default function Brief({
         </button>
         <button
           type="button"
-          onClick={async () => copy("link", withInbox(await makeBriefLink(window.location.origin, brief, version), inbox ?? (await getInbox?.())))}
+          onClick={async () => copy("link", await shorten(withInbox(await makeBriefLink(window.location.origin, brief, version), inbox ?? (await getInbox?.()))))}
           className="inline-flex items-center gap-2 rounded border border-line bg-white px-4 py-2 hover:border-ink"
         >
           <Icon name={copied === "link" ? "check" : "link"} />
@@ -177,7 +178,7 @@ export default function Brief({
           onClick={async () => {
             // Opened before the link is ready, so pop-up blockers treat it as a click.
             const w = window.open("about:blank", "_blank");
-            const link = withInbox(await makeBriefLink(window.location.origin, brief, version), inbox ?? (await getInbox?.()));
+            const link = await shorten(withInbox(await makeBriefLink(window.location.origin, brief, version), inbox ?? (await getInbox?.())));
             if (w) w.location.href = link;
             else window.location.href = link;
           }}

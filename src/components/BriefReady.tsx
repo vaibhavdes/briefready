@@ -130,6 +130,7 @@ export default function BriefReady() {
   const [settings, setSettings] = useState<AiSettings>(() => load(SETTINGS_KEY, DEFAULT_SETTINGS, (x) => x.provider in PROVIDERS));
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [sharedKey, setSharedKey] = useState(false);
+  const [sharedModels, setSharedModels] = useState<{ label: string; model: string }[]>([]);
   const [media, setMedia] = useState(false);
   const [store, setStore] = useState(false);
   const [arrived, setArrived] = useState<(Arrived & { problem?: string })[]>([]);
@@ -149,6 +150,7 @@ export default function BriefReady() {
       .then((r) => r.json())
       .then((d) => {
         setSharedKey(Boolean(d.sharedKey));
+        if (Array.isArray(d.models)) setSharedModels(d.models);
         setMedia(Boolean(d.media));
         setStore(Boolean(d.store));
       })
@@ -211,6 +213,12 @@ export default function BriefReady() {
       const { s: cur, final: fin } = latest.current;
       if (stop || !cur.inbox || document.visibilityState === "hidden") return;
       const evs = await readInbox(cur.inbox, cur.seen ?? 0);
+      // The mailbox expired: drop it so a new one is made, and new links reach you again.
+      if (evs === "gone") {
+        const gone = cur.inbox.id;
+        if (!stop) patch((x) => (x.inbox?.id === gone ? { ...x, inbox: null, seen: 0 } : x));
+        return;
+      }
       if (stop || !evs?.length) return;
       const code = fin ? await briefCode(briefPayload(buildBrief(fin, cur.edits), cur.version)) : "";
       const agreed = evs.filter((e) => e.t === "agreed");
@@ -482,13 +490,35 @@ export default function BriefReady() {
       {!open || !final || !s.result ? (
         <main className="mx-auto grid max-w-[1240px] gap-12 px-5 pb-20 pt-12 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:pt-20">
           <section>
-            <h1 className="max-w-[16ch] text-[2.4rem] font-semibold leading-[1.06] tracking-[-0.025em] sm:text-[3.2rem]">Find out what the client actually asked for.</h1>
-            <p className="mt-4 max-w-[54ch] text-[17px] text-muted">
-              {canRead
-                ? "Paste the client's WhatsApp message, email or your call notes, or add a screenshot or voice note."
-                : "Paste the client's WhatsApp message, email or your call notes."}{" "}
-              English, Hinglish or Hindi. You&apos;ll see what&apos;s agreed, what&apos;s vague and what&apos;s missing, and get the questions to send back.
+            <h1 className="max-w-[19ch] text-[2.4rem] font-semibold leading-[1.06] tracking-[-0.025em] sm:text-[3.2rem]">
+              Find out what the client actually asked for, before it costs you time.
+            </h1>
+            <p className="mt-4 max-w-[52ch] text-[17px] text-muted">
+              {canRead ? "Paste a WhatsApp message, email or call notes, or add a screenshot or voice note." : "Paste a WhatsApp message, email or call notes."} See what&apos;s agreed,
+              vague or missing, with the questions to send back.
             </p>
+            <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+              <p className="flex flex-wrap items-center gap-1.5">
+                <span className="text-muted">Reads</span>
+                {["English", "Hinglish", "हिन्दी"].map((l) => (
+                  <span key={l} className="rounded-full bg-teal-soft px-2.5 py-0.5 font-medium text-teal-dark">
+                    {l}
+                  </span>
+                ))}
+              </p>
+              <button
+                type="button"
+                disabled={Boolean(busy)}
+                onClick={() => {
+                  const ex = EXAMPLES.find((e) => /hinglish/i.test(e.label)) ?? EXAMPLES[0];
+                  setInput(ex.text);
+                  review(ex.text);
+                }}
+                className="font-medium text-teal-dark underline underline-offset-2 hover:text-ink disabled:opacity-60"
+              >
+                No message handy? Try an example
+              </button>
+            </div>
 
             <form
               className="mt-8"
@@ -572,10 +602,39 @@ export default function BriefReady() {
             )}
 
             <p className="mt-6 max-w-[62ch] text-sm text-muted">
-              {usingAi ? "The message is sent to an AI to review, with phone numbers and emails hidden first. " : "The message is checked by rules only; no AI sees it. "}
-              {canRead && "Screenshots and voice notes go to Sarvam AI as they are, to be turned into text. "}
-              Your reviews are saved only in this browser.
-              {store && " What the client sends back through your links is encrypted, and BriefReady's server can't read it."}{" "}
+              <span aria-hidden>* </span>
+              {usingAi ? (
+                <>
+                  Read by rules and{" "}
+                  {settings.apiKey ? (
+                    <strong className="font-semibold text-ink">
+                      {PROVIDERS[settings.provider].label}
+                      {settings.model && ` (${settings.model})`}
+                    </strong>
+                  ) : sharedModels.length ? (
+                    <>
+                      <strong className="font-semibold text-ink">
+                        {sharedModels[0].label} ({sharedModels[0].model})
+                      </strong>
+                      {sharedModels[1] && `, with ${sharedModels[1].label} as backup`}
+                    </>
+                  ) : (
+                    "an AI"
+                  )}
+                  . Phone numbers and emails are hidden first.{" "}
+                </>
+              ) : (
+                "Read by rules only; no AI sees it. "
+              )}
+              {canRead &&
+                (usingAi && !settings.apiKey && sharedModels[0]?.label === "Sarvam AI" ? (
+                  "Sarvam also turns screenshots and voice notes into text. "
+                ) : (
+                  <>
+                    <strong className="font-semibold text-ink">Sarvam AI</strong> turns screenshots and voice notes into text.{" "}
+                  </>
+                ))}
+              Reviews stay in this browser{store && "; client replies are encrypted so our server can't read them"}.{" "}
               <a href="/accuracy" className="underline underline-offset-2 hover:text-ink">
                 How accurate is it?
               </a>

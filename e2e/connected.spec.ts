@@ -22,7 +22,9 @@ test("the client sends answers from the link, and they arrive ready to add", asy
   await reviewExample(page);
   await step(page, "Questions").click();
   const link = page.getByRole("link", { name: "Preview link" });
-  await expect(link).toHaveAttribute("href", /~[\w-]{22}\.[\w-]{43}$/);
+  // A short link: the questions and the mailbox are stored encrypted; the key stays after "#".
+  await expect(link).toHaveAttribute("href", /\/answer#s\.[\w-]{22}\.[\w-]{22}$/);
+  expect((await link.getAttribute("href"))!.length).toBeLessThan(100);
 
   const client = await context.newPage();
   await client.goto((await link.getAttribute("href"))!);
@@ -51,7 +53,7 @@ test("the client signs off with their name; you see it, with a receipt", async (
   await page.getByRole("button", { name: "Copy a read-only link" }).click();
   await expect(page.getByRole("button", { name: "Link copied" })).toBeVisible();
   const link = await page.evaluate(() => navigator.clipboard.readText());
-  expect(link).toMatch(/\/brief#z.+~/);
+  expect(link).toMatch(/\/brief#s\.[\w-]{22}\.[\w-]{22}$/);
 
   const client = await context.newPage();
   await client.goto(link);
