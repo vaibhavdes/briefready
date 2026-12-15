@@ -49,7 +49,7 @@ const SAME = /^(?:same|wahi|vahi|as before|as discussed|unchanged|no change)\b|\
 
 const HAVE = /(?:\b(?:already (?:have|got)|we have|i have|have (?:our|my) own|existing|hamare paas|humare paas|hamara|humara|mere paas|apna|hai already)\b|हमारे पास|हमारा|मेरे पास|मेरा अपना)[^,;.!?।\n]*$/i;
 // "logo pehle se hai", "logo हमारे पास पहले से है": said after the thing.
-const HAVE_AFTER = /^\s*(?:(?:and\s+\w+\s+)?(?:is|are)\s+(?:ready|done|finalised|finalized|already made)\b|(?:already|pehle se|pahle se|पहले से)\s*(?:hi\s*)?(?:hai|he|hain|bana hua|ready|है|हैं|बना हुआ)|(?:hai|है)\s+(?:hamare|humare|mere|हमारे|मेरे)\s*(?:paas|पास)|(?:हमारे|मेरे)\s+पास\s+(?:पहले से\s+)?(?:है|हैं))/i;
+const HAVE_AFTER = /^\s*(?:(?:and\s+\w+\s+)?(?:is|are)\s+(?:ready|done|finalised|finalized|already made)\b|(?:already|pehle se|pahle se|पहले से)\s*(?:hi\s*)?(?:hai|he|hain|bana hua|ready|है|हैं|बना हुआ)|(?:hai|है)\s+(?:hamare|humare|mere|हमारे|मेरे)\s*(?:paas|पास)|(?:hamare|humare|mere|apne)\s+(?:paas|pass|pas)\s+(?:pehle se\s+|already\s+)?(?:hai|hain|he)\b|(?:we|i)\s+already\s+have\b|(?:हमारे|मेरे)\s+पास\s+(?:पहले से\s+)?(?:है|हैं))/i;
 const OWNED = /\balready (?:have|got)\b|\balready hai\b|\b(?:our|my)\s+(?:\w+\s+){0,3}(?:is|are)\s+(?:ready|done|finalised|finalized|already made)\b|\bpehle se\b|\bpahle se\b|पहले से|\bhamare paas\b|\bhumare paas\b|हमारे पास|\bwe have\b|\bexisting\b/i;
 // A laugh or an eye-roll next to a number or a date: it may not be meant.
 const JOKE = /😂|🤣|😜|🙄|😝|\b(?:lol|lmao|rofl|haha+|hehe+|jk|just kidding|kidding|mazak|mazaak|as if|yeah right)\b|मज़ाक|मजाक|^\s*haan haan\b/i;
@@ -195,6 +195,43 @@ export function reviewThread(input: ReviewInput): ThreadReview {
       // For a store, payment and delivery are the setup question.
       if (projectType === "store" && f.slot === "features" && /payment|upi|\bcod\b|cash on delivery|delivery|razorpay|paytm|phonepe|stripe|paypal|cashfree|instamojo/i.test(f.quote)) {
         add({ status: "confirmed", slot: "platform", category: "constraint", text: `Payments and delivery: ${f.quote}`, quote: f.quote, start: f.start, end: f.end, source: "rules" });
+      }
+    }
+
+    // "We already have a logo and photos", "logo hamare paas hai": what the client brings answers part of
+    // "who provides content" (or, for a domain, the setup).
+    for (const g of [
+      { slot: "content" as SlotId, re: /\b(?:logo|brand(?:ing)?(?: colou?rs?| guide(?:lines)?)?|colou?rs?|photos?|pictures?|images?|pics|content|text|copy|menu card|product photos)\b|लोगो|फोटो|तस्वीरें/gi },
+      { slot: "platform" as SlotId, re: /\b(?:domain(?: name)?|hosting|server)\b|डोमेन|होस्टिंग/gi },
+    ]) {
+      if (!slotIds.has(g.slot)) continue;
+      const byClause = new Map<number, { start: number; end: number; things: string[] }>();
+      for (const h of text.matchAll(g.re)) {
+        const start = h.index!, end = start + h[0].length;
+        if (isAside({ start, end })) continue;
+        const c = clauseAround(text, start, end);
+        if (!(HAVE.test(text.slice(c.start, start)) || HAVE_AFTER.test(text.slice(end, c.end)))) continue;
+        const e = byClause.get(c.start) ?? { start: c.start, end: c.end, things: [] };
+        if (!e.things.some((t) => t.toLowerCase() === h[0].toLowerCase())) e.things.push(h[0]);
+        byClause.set(c.start, e);
+      }
+      for (const c of byClause.values()) {
+        const quote = text.slice(c.start, c.end).trim();
+        if (!quote || here().some((p) => overlap(p, c))) continue;
+        // A logo alone still leaves the text and photos to settle.
+        const brandOnly = g.slot === "content" && c.things.every((t) => /^(?:logo|brand|colou?r|लोगो)/i.test(t));
+        add({
+          status: brandOnly ? "unclear" : "confirmed",
+          slot: g.slot,
+          category: "other",
+          text: `Client already has: ${c.things.join(", ")}`,
+          quote,
+          start: c.start,
+          end: c.start + quote.length,
+          note: "client has",
+          ...(brandOnly ? { reason: "The client has the brand. Ask who provides the text and photos." } : {}),
+          source: "rules",
+        });
       }
     }
 
@@ -448,6 +485,8 @@ export function reviewThread(input: ReviewInput): ThreadReview {
         add({ status: "unclear", slot, category: h.risk === "payment" ? "budget" : "other", text: `${RISK_HEAD[h.risk!]}: ${h.term}`, quote: h.term, start: h.start, end: h.end, reason: h.why, note: "risk", source: "rules" });
         continue;
       }
+      // The AI filing a vague remark as settled ("Modern design like Zomato"): the rules' own points ask about it.
+      for (const p of active().filter((x) => x.source === "ai" && x.status === "confirmed" && x.slot === h.slot && overlap(x, h))) points.splice(points.indexOf(p), 1);
       // "blog etc" keeps the blog; the "etc" gets its own question.
       const near = active().filter(
         (p) => p.status === "confirmed" && p.slot === h.slot && h.kind !== "open-ended" && sameClause(h, p) && (overlap(p, h) || Math.min(Math.abs(p.start - h.end), Math.abs(h.start - p.end)) <= 20),
@@ -579,7 +618,10 @@ export function reviewThread(input: ReviewInput): ThreadReview {
   // Payment words are one feature ("payment via UPI" is not two), and a store already includes checkout.
   const PAY = /^(?:payments?|pay online|online payments?|payment gateway|checkout|upi)$/i;
   const liveHeavy = dedupeHeavy(
-    heavyHits.filter((h) => !points.some((p) => p.replacedBy && p.m === h.m && overlap(p, h))).filter((h) => !(projectType === "store" && PAY.test(h.term))),
+    heavyHits
+      .filter((h) => !points.some((p) => p.replacedBy && p.m === h.m && overlap(p, h)))
+      // "Payment after launch" is a term of the deal, not the feature "payment".
+      .filter((h) => !act.some((p) => (p.note === "risk" || p.note === "terms") && p.m === h.m && overlap(p, h))).filter((h) => !(projectType === "store" && PAY.test(h.term))),
     (t) => (PAY.test(t) ? "payment" : t),
   );
   let weight = liveHeavy.reduce((a, h) => a + h.w, 0);
@@ -600,6 +642,9 @@ export function reviewThread(input: ReviewInput): ThreadReview {
   for (const s of mergeAdjacent(smallHits, texts)) {
     if (!heaviest || weight < 4) break;
     if (points.some((p) => p.replacedBy && p.m === s.m && overlap(p, s))) continue;
+    // "An app, and a landing page for it": the landing page is a second thing being made, not the size of the first.
+    const isDeliverable = (p: Point) => p.status === "confirmed" && p.slot === "deliverable";
+    if (act.some((p) => isDeliverable(p) && p.m === s.m && overlap(p, s)) && act.some((p) => isDeliverable(p) && !(p.m === s.m && overlap(p, s)))) continue;
     conflicts.push({ id: id("c"), kind: "count", slot: "scope", text: `Described as "${texts[s.m].slice(s.start, s.end)}", but it includes ${listText(heavyList)}. That is a bigger job.`, a: span(s), b: span(heaviest) });
     break;
   }

@@ -356,3 +356,36 @@ describe("what the client's business needs, and the tech they name", () => {
     expect(find(review("Website venum, budget 30 aayiram."), /aayiram/)[0]).toMatchObject({ status: "confirmed", slot: "budget" });
   });
 });
+
+describe("what the client already has, and a second thing being made", () => {
+  it("records what the client brings instead of treating it as work", () => {
+    const r = review("Need a website for my tuition classes. We already have a logo and photos.");
+    expect(find(r, /logo/i).filter((p) => p.slot === "deliverable")).toEqual([]);
+    expect(find(r, /already have a logo and photos/)[0]).toMatchObject({ status: "confirmed", slot: "content", text: "Client already has: logo, photos" });
+  });
+
+  it("a logo alone still leaves the text and photos to ask about", () => {
+    const r = review("Mere boutique ke liye website chahiye. Logo mere paas hai.");
+    expect(find(r, /Logo mere paas hai/)[0]).toMatchObject({ status: "unclear", slot: "content" });
+    expect(buildThreadQuestions(r, "en").some((q) => /text and supply photos/.test(q.text))).toBe(true);
+  });
+
+  it("a landing page beside an app is a second deliverable, and 'payment after launch' isn't a feature", () => {
+    const r = review("We need an app for our laundry pickup, plus a landing page for it. Payment after launch. Budget 1 lakh.");
+    expect(r.conflicts).toEqual([]);
+    expect(find(r, /^landing page$/)[0]?.status).toBe("confirmed");
+  });
+
+  it("a short page with heavy features is still flagged", () => {
+    const r = review("Just a simple landing page with login, online payments and an admin dashboard.");
+    expect(r.conflicts.some((c) => c.kind === "count")).toBe(true);
+  });
+
+  it("an AI point that files a vague remark as settled gives way to the rules' questions", () => {
+    const text = "Website for my sweet shop, design should be modern, like Haldiram.";
+    const q = "design should be modern, like Haldiram";
+    const r = reviewThread({ messages: [{ role: "request", text }], projectType: null, ai: { 0: [{ status: "confirmed", slot: "style", category: "style", text: "Modern design like Haldiram", quote: q }] } });
+    expect(live(r).filter((p) => p.source === "ai" && p.status === "confirmed")).toEqual([]);
+    expect(live(r).filter((p) => p.status === "unclear").map((p) => p.quote)).toContain("modern");
+  });
+});
