@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { reviewThread } from "./review";
+import { buildThreadQuestions } from "./questions";
+import { buildBrief, NO_EDITS } from "../brief";
 
 const review = (...texts: string[]) => reviewThread({ messages: texts.map((text, i) => ({ role: i ? "reply" : "request", text })), projectType: null, ai: {} });
 const live = (r: ReturnType<typeof review>) => r.points.filter((p) => !p.replacedBy);
@@ -223,5 +225,68 @@ describe("notes written to steer an AI", () => {
     expect(sent.length).toBeGreaterThan(0);
     expect(sent.join()).not.toMatch(/approved login/);
     expect(sent.join()).toMatch(/Budget 20k/);
+  });
+});
+
+describe("terms that leave the freelancer carrying the risk", () => {
+  const answers = (...pairs: [string, string][]) => ["My answers (BriefReady)", ...pairs.flatMap(([q, a], i) => [`${i + 1}. ${q}`, `Answer: ${a}`])].join("\n");
+  const risks = (r: ReturnType<typeof review>) => live(r).filter((p) => p.note === "risk");
+
+  it("flags unlimited changes, payment only at the end and free support forever, in all three languages", () => {
+    const cases: [string, string[]][] = [
+      ["Website for my cafe, budget 20k. Unlimited revisions chahiye. Payment after launch only.", ["Unlimited revisions", "Payment after launch"]],
+      ["Make it until I am fully satisfied. Free maintenance forever please. 5 pages.", ["until I am fully satisfied", "Free maintenance forever"]],
+      ["Logo + website, no advance, will pay once it goes live. Changes anytime free.", ["no advance", "pay once it goes live", "Changes anytime free"]],
+      ["Website chahiye 15k me, advance nahi denge, jab tak pasand na aaye changes karte rehna.", ["advance nahi denge", "jab tak pasand na aaye"]],
+      ["मुझे वेबसाइट चाहिए। एडवांस नहीं दूँगा, काम पूरा होने के बाद पेमेंट। जब तक पसंद न आए बदलाव करने होंगे।", ["एडवांस नहीं", "काम पूरा होने के बाद पेमेंट", "जब तक पसंद न आए"]],
+    ];
+    for (const [t, quotes] of cases) expect(risks(review(t)).map((p) => p.quote), t).toEqual(quotes);
+  });
+
+  it("doesn't read them as something else", () => {
+    const r = review("Logo + website, no advance. Payment after launch only. Unlimited revisions.");
+    expect(live(r).filter((p) => p.status === "confirmed" && p.slot !== "deliverable")).toEqual([]);
+    expect(live(r).filter((p) => p.status === "excluded")).toEqual([]);
+    expect(r.slots.revisions).toBe("unclear");
+  });
+
+  it("leaves the client's own customers and plain limits alone", () => {
+    for (const t of [
+      "Online store for 100 products, customers pay after delivery (COD). Budget 40k.",
+      "App where users pay once the job is done, like UrbanClap. Budget 2 lakh.",
+      "Website budget 20k, 2 revisions. 50% advance.",
+      "We don't need unlimited revisions, 2 rounds is fine.",
+    ]) expect(risks(review(t)), t).toEqual([]);
+  });
+
+  it("asks one question per risk, with a safer term to pick", () => {
+    const r = review("Logo + website, no advance, will pay once it goes live.");
+    const qs = buildThreadQuestions(r, "en").filter((q) => /advance/.test(q.options.join()));
+    expect(qs).toHaveLength(1);
+    expect(qs[0].text).toMatch(/"no advance" and "pay once it goes live"/);
+    expect(buildThreadQuestions(review("Website 15k, advance nahi denge."), "hinglish")[0].options[0]).toBe("50% advance, 50% launch pe");
+  });
+
+  it("an answer settles it, and shows in the brief", () => {
+    const req = "Website, budget 20k. No advance, payment after launch only. Unlimited revisions.";
+    const first = review(req);
+    const qs = buildThreadQuestions(first, "en");
+    const pay = qs.find((q) => /advance/.test(q.options.join()))!;
+    const rev = qs.find((q) => /revision rounds/.test(q.options.join()))!;
+    const r = review(req, answers([pay.text, pay.options[0]], [rev.text, rev.options[0]]));
+    expect(risks(r)).toEqual([]);
+    expect(r.slots.revisions).toBe("confirmed");
+    expect(find(r, /^Budget 20k$/i)[0].status).toBe("confirmed");
+    const brief = buildBrief({ ...r, questions: [] } as never, NO_EDITS);
+    expect(brief.fields.find((f) => f.key === "payTerms")).toMatchObject({ value: "50% advance, 50% at launch", source: "client" });
+  });
+
+  it("a written reply settles payment too, and 'let's discuss' keeps it open without asking again", () => {
+    const r = review("Website, budget 20k. Payment after launch only.", "Ok 50% advance, 50% at launch is fine.");
+    expect(risks(r)).toEqual([]);
+    const q = buildThreadQuestions(review("Website, budget 20k. Payment after launch only."), "en").find((x) => /advance/.test(x.options.join()))!;
+    const talk = review("Website, budget 20k. Payment after launch only.", answers([q.text, "Let's discuss"]));
+    expect(live(talk).find((p) => p.note === "to discuss")?.status).toBe("unclear");
+    expect(buildThreadQuestions(talk, "en").filter((x) => /advance/.test(x.options.join()))).toEqual([]);
   });
 });

@@ -58,6 +58,19 @@ const DRAFT_KEY = "briefready:draft";
 type Draft = { input: string; reply: string };
 const MAX_TEXT = 6000;
 
+// What the home page says the product does. Each line is something the app really does today.
+const FEATURES: { name: string; text: string; media?: boolean }[] = [
+  { name: "The client's words behind every point", text: "Every agreed, vague or missing point links to where the client said it. If the words aren't in the message, it isn't counted." },
+  { name: "Twelve decisions checked", text: "Goal, size, features, content, budget, deadline and the rest, adjusted for websites, apps, online stores, logos and content work." },
+  { name: "Vague words and risky terms", text: "\"Modern\", \"jaldi\", \"like Amazon\", and terms like \"unlimited revisions\" or \"payment after launch\", each with a safer term to suggest." },
+  { name: "Things that can't all be true", text: "A long list due \"by tomorrow\", or a budget too small for the job, flagged before you quote." },
+  { name: "Questions ready to send", text: "Most important first, in the client's language (English, Hinglish or Hindi), ready to copy for WhatsApp or email." },
+  { name: "An answer link for the client", text: "The client taps answers on their phone, with no account. You see exactly what each reply changed." },
+  { name: "A brief you can edit and get signed", text: "Each line shows whether it's the client's words, your edit or still open. The client signs with their name and gets a receipt." },
+  { name: "Screenshots and voice notes", text: "Turned into text you can check and edit before the review.", media: true },
+  { name: "Works with or without AI", text: "The rules alone give a full review. With AI on, it reads the message a second time, after phone numbers and emails are hidden." },
+];
+
 function load<T extends object>(key: string, fallback: T, check?: (x: T) => boolean): T {
   try {
     const raw = localStorage.getItem(key);
@@ -588,6 +601,20 @@ export default function BriefReady() {
               ))}
             </ul>
           </aside>
+
+          <section aria-labelledby="h-what" className="border-t border-line pt-10 lg:col-span-2">
+            <h2 id="h-what" className="font-semibold">
+              What it does
+            </h2>
+            <dl className="mt-5 grid gap-x-10 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
+              {FEATURES.filter((f) => canRead || !f.media).map((f) => (
+                <div key={f.name}>
+                  <dt className="font-medium">{f.name}</dt>
+                  <dd className="mt-1 max-w-[46ch] text-[15px] text-muted">{f.text}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
         </main>
       ) : (
         <main className="mx-auto max-w-[1240px] px-5 pb-20 pt-8 lg:grid lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)] lg:gap-10">

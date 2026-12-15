@@ -25,7 +25,7 @@ export type Category =
   | "conflict"
   | "other";
 
-export type VagueKind = "subjective" | "unmeasurable" | "time" | "optional" | "open-ended" | "budget" | "reference";
+export type VagueKind = "subjective" | "unmeasurable" | "time" | "optional" | "open-ended" | "budget" | "reference" | "risky";
 
 export type VagueHit = {
   term: string;
@@ -34,7 +34,11 @@ export type VagueHit = {
   end: number;
   slot: SlotId | null;
   why: string;
+  /** For a risky term: what it puts at risk. */
+  risk?: Risk;
 };
+
+export type Risk = "changes" | "payment" | "support";
 
 export type Item = {
   id: string;

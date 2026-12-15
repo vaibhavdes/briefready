@@ -71,8 +71,29 @@ const HINDI: Templates = {
   },
 };
 
-const CLARIFY: Record<Lang, Record<"vague" | "optional" | "asked" | "unsure" | "defer" | "softDate", (q: string, slot: SlotId | null) => T>> = {
+type RiskAsk = Record<"changes" | "payment" | "support", T>;
+const riskOf = (slot: SlotId | null) => (slot === "revisions" ? "changes" : slot === "acceptance" ? "support" : "payment");
+const RISK_ASK: Record<Lang, (q: string) => RiskAsk> = {
+  en: (q) => ({
+    changes: { text: `You wrote "${q}". Can we agree on a set number of revision rounds, with extra rounds charged separately?`, options: ["2 revision rounds", "3 revision rounds", "Let's discuss"] },
+    payment: { text: `You wrote "${q}". I usually take part of the payment before starting. Would this split work for you?`, options: ["50% advance, 50% at launch", "30% advance, 40% midway, 30% at launch", "Let's discuss"] },
+    support: { text: `You wrote "${q}". How long should free support last after launch? After that, a monthly plan can cover it.`, options: ["1 month free support", "3 months free support", "Let's discuss"] },
+  }),
+  hinglish: (q) => ({
+    changes: { text: `Aapne "${q}" likha. Kya revisions ke rounds fix kar sakte hain, jaise 2 ya 3, aur extra rounds ka alag charge?`, options: ["2 revision rounds", "3 revision rounds", "Baat karke decide karenge"] },
+    payment: { text: `Aapne "${q}" likha. Kaam shuru karne se pehle kuch advance chahiye hota hai. Kya yeh split theek rahega?`, options: ["50% advance, 50% launch pe", "30% advance, 40% beech mein, 30% launch pe", "Baat karke decide karenge"] },
+    support: { text: `Aapne "${q}" likha. Launch ke baad free support kitne time tak chahiye? Uske baad monthly plan rakh sakte hain.`, options: ["1 mahina free support", "3 mahine free support", "Baat karke decide karenge"] },
+  }),
+  hi: (q) => ({
+    changes: { text: `आपने "${q}" लिखा। क्या बदलाव के राउंड तय कर सकते हैं, जैसे 2 या 3, और उससे ज़्यादा का अलग चार्ज?`, options: ["2 रिविज़न राउंड", "3 रिविज़न राउंड", "बात करके तय करेंगे"] },
+    payment: { text: `आपने "${q}" लिखा। काम शुरू करने से पहले कुछ एडवांस चाहिए होता है। क्या यह बँटवारा ठीक रहेगा?`, options: ["50% एडवांस, 50% लॉन्च पर", "30% एडवांस, 40% बीच में, 30% लॉन्च पर", "बात करके तय करेंगे"] },
+    support: { text: `आपने "${q}" लिखा। लॉन्च के बाद फ़्री सपोर्ट कितने समय तक चाहिए? उसके बाद मासिक प्लान रख सकते हैं।`, options: ["1 महीना फ़्री सपोर्ट", "3 महीने फ़्री सपोर्ट", "बात करके तय करेंगे"] },
+  }),
+};
+
+const CLARIFY: Record<Lang, Record<"vague" | "optional" | "asked" | "unsure" | "defer" | "softDate" | "risk", (q: string, slot: SlotId | null) => T>> = {
   en: {
+    risk: (q, s) => RISK_ASK.en(q)[riskOf(s)],
     vague: () => ({ text: "", options: [] }), // English uses the checklist's own wording
     optional: (q) => ({ text: `You mentioned "${q}". Should that be part of this job, or later?`, options: ["Part of this job", "Later"] }),
     asked: (q) => ({ text: `You asked "${q}" Shall I include it, or leave it out?`, options: ["Include it", "Leave it out"] }),
@@ -81,6 +102,7 @@ const CLARIFY: Record<Lang, Record<"vague" | "optional" | "asked" | "unsure" | "
     softDate: (q) => ({ text: `You said "${q}". Is that a firm deadline?`, options: ["Yes, firm", "No, flexible"] }),
   },
   hinglish: {
+    risk: (q, s) => RISK_ASK.hinglish(q)[riskOf(s)],
     vague: (q, s) =>
       s === "style"
         ? { text: `"${q}" se aapka kya matlab hai? Koi example design bhej sakte hain?`, options: [] }
@@ -98,6 +120,7 @@ const CLARIFY: Record<Lang, Record<"vague" | "optional" | "asked" | "unsure" | "
     softDate: (q) => ({ text: `Aapne "${q}" likha. Kya yeh pakki deadline hai?`, options: ["Haan, pakki", "Nahi, thoda aage-peeche chalega"] }),
   },
   hi: {
+    risk: (q, s) => RISK_ASK.hi(q)[riskOf(s)],
     vague: (q) => ({ text: `आपने "${q}" लिखा। थोड़ा साफ़ बताइए, ठीक-ठीक क्या चाहिए?`, options: [] }),
     optional: (q) => ({ text: `"${q}" — यह अभी के काम में चाहिए, या बाद में?`, options: ["अभी चाहिए", "बाद में"] }),
     asked: (q) => ({ text: `आपने पूछा "${q}" इसे शामिल करूँ या छोड़ दूँ?`, options: ["शामिल करें", "छोड़ दें"] }),
@@ -222,10 +245,18 @@ export function buildThreadQuestions(
   const asked = new Set<string>();
   for (const p of active) {
     if (p.status !== "unclear" && p.status !== "optional") continue;
-    const key = `${p.slot}:${p.quote}`;
+    // The client asked to talk it through: a call, not another written question.
+    if (p.note === "to discuss") continue;
+    const kind = kindOf(p);
+    // "No advance" and "pay once it's live" are one question about payment.
+    const key = kind === "risk" ? `risk:${riskOf(p.slot)}` : `${p.slot}:${p.quote}`;
     if (asked.has(key)) continue;
     asked.add(key);
-    const kind = kindOf(p);
+    if (kind === "risk") {
+      const same = active.filter((x) => x.note === "risk" && x.status === "unclear" && riskOf(x.slot) === riskOf(p.slot)).map((x) => x.quote);
+      push(p.slot, CLARIFY[lang].risk([...new Set(same)].slice(0, 2).join(lang === "en" ? '" and "' : '", "'), p.slot), "start", 0);
+      continue;
+    }
     let t: T;
     if (kind === "vague" && lang === "en") {
       const def = p.slot ? defs.find((d) => d.id === p.slot) : null;
@@ -267,6 +298,7 @@ export function buildThreadQuestions(
 function kindOf(p: Point): keyof (typeof CLARIFY)["en"] {
   if (p.status === "optional") return "optional";
   if (p.note === "client asked") return "asked";
+  if (p.note === "risk") return "risk";
   if (p.text.startsWith("Left to you")) return "defer";
   if (p.text.startsWith("Not decided")) return "unsure";
   if (p.slot === "deadline" && p.reason?.startsWith("A soft date")) return "softDate";

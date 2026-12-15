@@ -23,6 +23,7 @@ const KIND: Record<Point["category"], string> = {
 function tag(p: Point) {
   if (p.status === "optional") return "Wish";
   if (p.note === "client asked") return "Client asked";
+  if (p.note === "risk" || p.note === "terms" || p.note === "to discuss") return p.text.split(":")[0];
   if (p.text.startsWith("Left to you")) return "Left to you";
   if (p.text.startsWith("Not decided")) return "Client unsure";
   return KIND[p.category];

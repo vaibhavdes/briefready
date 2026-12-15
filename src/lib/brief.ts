@@ -97,6 +97,13 @@ export function buildBrief(r: Final, edits: Edits) {
     return field(def.id, def.label, value, yes.map((p) => p.quote), pending);
   });
 
+  // Payment terms aren't one of the decisions, but when the client brings them up they belong in the brief.
+  const terms = active.filter((p) => p.text.startsWith("Payment terms:"));
+  if (terms.length || edits.fields.payTerms !== undefined) {
+    const agreed = terms.filter((p) => p.status === "confirmed");
+    fields.push(field("payTerms", "Payment terms", agreed.length ? unique(agreed.map(readable)).join(", ") : TBC, agreed.map((p) => p.quote), terms.filter((p) => p.status === "unclear").map((p) => p.quote)));
+  }
+
   const out = active.filter((p) => p.status === "excluded");
   fields.push(field("outOfScope", "Not included", out.length ? unique(out.map(readable)).join(", ") : TBC, out.map((p) => p.quote), []));
   const later = active.filter((p) => p.status === "optional");

@@ -1,4 +1,4 @@
-import type { SlotId, VagueHit, VagueKind } from "./types";
+import type { Risk, SlotId, VagueHit, VagueKind } from "./types";
 
 // Words that sound clear but aren't: subjective ("modern"), unmeasurable
 // ("simple"), optional ("if possible"), open-ended ("etc"). Each kind gets its
@@ -75,6 +75,68 @@ const BRANDS =
 // "like Amazon" / "similar to Zomato" says a lot without saying what exactly.
 const REFERENCE = new RegExp(`\\b(?:like|similar to|same as|something like)\\s+(?:${BRANDS})\\b`, "gi");
 
+// Terms that leave the freelancer carrying the risk: work with no limit, or money only at the end.
+const PAID_WHEN =
+  "(?:the\\s+)?(?:launch|go-?live|completion|final\\s+delivery|it\\s+(?:goes|is)\\s+live|going\\s+live|you\\s+deliver|everything\\s+is\\s+(?:done|ready)|i(?:'m|\\s+am)\\s+(?:happy|satisfied)|(?:the\\s+)?(?:work|project|site|website|app|job|logo|design)\\s+is\\s+(?:done|complete|completed|finished|live|delivered|ready))";
+export const RISKY: { risk: Risk; slot: SlotId | null; why: string; re: RegExp }[] = [
+  {
+    risk: "changes",
+    slot: "revisions",
+    why: "No limit on changes. Agree a number of revision rounds, and a rate for extra ones, before you start.",
+    re: new RegExp(
+      [
+        "\\b(?:unlimited|endless|infinite|any\\s+number\\s+of)\\s+(?:free\\s+)?(?:rounds?\\s+of\\s+)?(?:revisions?|changes|edits|corrections|iterations)\\b",
+        "\\b(?:free\\s+)?(?:changes|revisions|edits|corrections)\\s+(?:anytime|any\\s+time|whenever\\s+(?:i|we)\\s+(?:want|need|ask))(?:\\s+(?:for\\s+)?free)?",
+        "\\b(?:till|until|untill|unless)\\s+(?:i|we)\\s*(?:am|'m|are|'re|feel)?\\s+(?:fully\\s+|completely\\s+|totally\\s+|100%\\s+)?(?:satisfied|happy)\\b",
+        "\\bjab\\s+tak\\s+(?:(?:mujhe|hume|humein|hamein|hum)\\s+)?(?:pasand|satisfied|satisfy|perfect|happy)\\s+(?:na|nahi|nhi|naa)\\s+(?:aa\\s+jaye|aaye|aye|ho\\s+jaye|ho|hoon|hu|lage)\\b",
+        "\\bjitne\\s+(?:bhi\\s+)?(?:changes|revisions?|badlav)\\s+(?:chahe|chahu|chahun|chahiye|bolu|bolun|bolenge)\\b",
+        "\\b(?:changes|revisions)\\s+(?:ki\\s+)?koi\\s+limit\\s+(?:nahi|nhi|nahin)\\b",
+        "जब तक (?:मुझे |हमें )?(?:पसंद|संतुष्ट) न(?:हीं)? (?:आए|आये|हो|लगे)",
+        "(?:अनलिमिटेड|असीमित|जितने चाहें) (?:बदलाव|चेंज|रिविज़न)",
+      ].join("|"),
+      "gi",
+    ),
+  },
+  {
+    risk: "payment",
+    slot: null,
+    why: "All the money comes at the end, so you carry the risk. Agree an advance before you start.",
+    re: new RegExp(
+      [
+        `\\b(?:(?:full|entire|whole|complete)\\s+)?(?:payment|pay|money|amount|fees?)\\s+(?:will\\s+be\\s+|would\\s+be\\s+|is\\s+|only\\s+)?(?:made\\s+|done\\s+|given\\s+|paid\\s+|released\\s+)?(?:only\\s+)?(?:after|once|post|on)\\s+${PAID_WHEN}`,
+        "\\bpay(?:ment)?\\s+(?:only\\s+)?at\\s+the\\s+end\\b",
+        "\\b(?:no|without|zero)\\s+(?:advance|upfront|deposit|token\\s+(?:amount|money))(?:\\s+payment)?\\b",
+        "\\b(?:i|we)\\s+(?:don'?t|do\\s+not|won'?t|will\\s+not|can'?t|cannot)\\s+pay\\s+(?:any(?:thing)?\\s+)?(?:advance|upfront|in\\s+advance|before)\\b",
+        "\\b(?:advance|upfront)\\s+(?:payment\\s+)?(?:nahi|nhi|nahin)(?:\\s+(?:denge|dunga|dungi|doonga|milega|de\\s+(?:sakte|sakta|sakti)|hoga|possible))?\\b",
+        "\\b(?:launch|kaam|work|project|site|website|app|delivery)\\s+(?:(?:poora|pura|complete|live|khatam|done)\\s+)?(?:hone\\s+)?ke\\s+baad\\s+(?:hi\\s+)?(?:payment|paise|paisa|pay)\\b",
+        "\\b(?:payment|paise|paisa)\\s+(?:sab\\s+|poora\\s+|pura\\s+|full\\s+)?(?:launch|kaam|work|project|delivery)\\s+(?:(?:poora|pura|complete|live|khatam)\\s+)?(?:hone\\s+)?ke\\s+baad\\b",
+        "(?:लॉन्च|काम|प्रोजेक्ट|वेबसाइट|ऐप)(?: पूरा| पूरे| लाइव)?(?: होने)? के बाद (?:ही )?(?:पेमेंट|पैसे|भुगतान)",
+        "(?:एडवांस|अग्रिम)(?: पेमेंट| भुगतान)? नहीं",
+      ].join("|"),
+      "gi",
+    ),
+  },
+  {
+    risk: "support",
+    slot: "acceptance",
+    why: "Free work with no end date. Agree how long free support lasts after launch.",
+    re: new RegExp(
+      [
+        "\\b(?:free\\s+)?(?:lifetime|life-?long|life\\s+time|forever|permanent|unlimited)\\s+(?:free\\s+)?(?:support|maintenance|updates|bug\\s*fix(?:es|ing)?)\\b",
+        "\\bfree\\s+(?:support|maintenance|updates|bug\\s*fix(?:es|ing)?)\\s+(?:forever|for\\s+ever|for\\s+life(?:time)?|lifetime|always|permanently)\\b",
+        "\\b(?:always|hamesha)\\s+(?:ke\\s+liye\\s+)?free\\s+(?:support|maintenance|updates)\\b",
+        "\\b(?:support|maintenance|updates)\\s+(?:bhi\\s+)?(?:hamesha|lifetime|life\\s*time)\\s+(?:ke\\s+liye\\s+)?free\\b",
+        "(?:हमेशा|लाइफ़टाइम|लाइफटाइम|जीवनभर)(?: के लिए)? (?:फ़्री|फ्री|मुफ़्त|मुफ्त)",
+      ].join("|"),
+      "gi",
+    ),
+  },
+];
+
+// "Our customers pay after delivery" is a feature of their business, not how they pay you.
+const THIRD_PARTY = /\b(?:users?|customers?|buyers?|people|patients?|students?|members?|guests?|clients?\s+of\s+\w+|riders?|shoppers?)\s+(?:can\s+|will\s+|should\s+|must\s+)?(?:\w+\s+){0,2}$/i;
+const NOT_BEFORE = /\b(?:no|not|don'?t\s+need|without)\s+$/i;
+
 function escape(s: string) {
   return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
@@ -108,10 +170,22 @@ export function scanVague(text: string): VagueHit[] {
       why: "Big products do hundreds of things. Which parts of it does the client actually mean?",
     });
   }
+  for (const r of RISKY) {
+    r.re.lastIndex = 0;
+    while ((m = r.re.exec(text))) {
+      const before = text.slice(Math.max(0, m.index - 40), m.index);
+      if (r.risk === "payment" && THIRD_PARTY.test(before)) continue;
+      if (r.risk !== "payment" && NOT_BEFORE.test(before)) continue;
+      hits.push({ term: m[0].trim(), kind: "risky", start: m.index, end: m.index + m[0].trim().length, slot: r.slot, why: r.why, risk: r.risk });
+    }
+  }
   // Keep the longest match when two overlap ("as soon as possible" over "soon").
+  // A risky term wins over a vague word inside it ("until I am fully satisfied").
   hits.sort((a, b) => a.start - b.start || b.end - b.start - (a.end - a.start));
+  const risky = hits.filter((h) => h.kind === "risky");
   const kept: VagueHit[] = [];
   for (const h of hits) {
+    if (h.kind !== "risky" && risky.some((r) => h.start < r.end && r.start < h.end)) continue;
     const last = kept[kept.length - 1];
     if (last && h.start < last.end) continue;
     kept.push(h);

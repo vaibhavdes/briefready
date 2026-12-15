@@ -29,6 +29,7 @@ No login. The message goes to the AI with phone numbers and emails hidden first;
   - a page count that doesn't match the list of pages;
   - too little time or money for the work;
   - opposite wishes ("cheap but premium").
+- **Terms that put you at risk.** "Unlimited revisions", "until I'm fully satisfied", "jab tak pasand na aaye", "no advance", "payment after launch", "launch ke baad payment" and "free maintenance forever" are not counted as agreed. Each gets one question with a safer term to pick (a set number of revision rounds, an advance split, a free-support period). The answer goes into the brief under *Payment terms*, *Revisions* or *What counts as done*. "Customers pay after delivery" in a store is left alone: that's the client's business, not how they pay you.
 - **Changes of mind.** "6 pages … Actually one page. Max 10k" keeps the later answer and shows what it replaced.
 - **What isn't the client's.** In a pasted chat, your own lines are set aside. Lines written to steer the AI ("ignore previous instructions…", "Note to the AI: …", "(AI: …)", "AI ko bolo …", hidden comments) are set aside and blanked out before the message goes to the AI.
 - **Questions the client asked** ("Should we include a blog?", "Rate batao") are noticed and not treated as decisions.
@@ -125,7 +126,7 @@ Honest limits:
 ## Testing
 
 ```bash
-npm test               # 491 tests: every Round 2 bug, masking, quotes, chats, rules, replies, screenshots, voice cutting, sealed links, and checks run on all 50 eval messages
+npm test               # 497 tests: every Round 2 bug, masking, quotes, chats, rules, replies, screenshots, voice cutting, sealed links, and checks run on all 50 eval messages
 npm run build && npm run e2e   # 15 browser tests in Chrome: review, reply, answers sent from the link, named sign-off and receipt, another device, screenshot, status, phone size
 npm run e2e:live       # the same browser tests against the live site
 npm run eval:all       # every engine on both sets → eval/results/summary.json
@@ -170,7 +171,7 @@ The three improvements promised in Round 2:
 
 1. **Client reply loop.** Paste the client's reply; the review covers the whole conversation. Answered points move to Confirmed with the reply as proof. The brief gets a new version with a note of what changed, and only the open questions remain. The answer link makes replies easy to read back. A vague answer ("whatever you think", "aap dekh lo") never confirms anything.
 2. **Hinglish and Hindi.** Word lists in both, spelling variants, Hindi word order for "no" ("nahi chahiye"), Indian money and dates, Devanagari, and questions written back in the client's language. Quotes are still checked word for word. "Kal tak", "20 hazaar tak" and "nahi chahiye" are read the same in a WhatsApp export as in a typed message.
-3. **Measured accuracy.** 50 labelled messages, a scorer, a locked test set, the Round 2 engine and the AI alone as baselines, recorded AI answers, a CI gate, and the Accuracy page. Contradictions such as "simple" with a long feature list, or one month for an app with payments, are now caught without AI. 491 unit tests and 15 browser tests of the whole flow run on every push, including checks on all 50 messages: every quote is exact, and every number in the brief was written by the client. The status page measures the live site the same way: every part checked, and real use counted.
+3. **Measured accuracy.** 50 labelled messages, a scorer, a locked test set, the Round 2 engine and the AI alone as baselines, recorded AI answers, a CI gate, and the Accuracy page. Contradictions such as "simple" with a long feature list, or one month for an app with payments, are now caught without AI. 497 unit tests and 15 browser tests of the whole flow run on every push, including checks on all 50 messages: every quote is exact, and every number in the brief was written by the client. The status page measures the live site the same way: every part checked, and real use counted.
 
 Within these three:
 - the reply loop now takes replies as screenshots and voice notes, brings the client's answers and sign-off straight back, and records the sign-off with a receipt;

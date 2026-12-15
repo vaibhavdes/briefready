@@ -7,7 +7,7 @@
 import { checklist, detectProjectType, slotDef } from "../checklists";
 import { locateQuote } from "../text";
 import { scanVague } from "../vague";
-import type { ProjectType, SlotId, VagueHit, VagueKind } from "../types";
+import type { ProjectType, Risk, SlotId, VagueHit, VagueKind } from "../types";
 import { daysUntil, findFacts, pageCount, rupees } from "./facts";
 import * as L from "./lexicon";
 import { compile, findPhrases, words, type Hit } from "./match";
@@ -28,6 +28,11 @@ type Span = { start: number; end: number };
 const overlap = (a: Span, b: Span) => a.start < b.end && b.start < a.end;
 
 /** Slots that hold one answer: a later answer replaces an earlier one. */
+const RISK_HEAD: Record<Risk, string> = { changes: "Revisions", payment: "Payment terms", support: "Free support" };
+// "50% advance", "advance de denge": the client agreeing to pay part before work starts.
+const PAY_TERMS =
+  /\b\d{1,3}\s*%\s*(?:advance|upfront|in advance|pehle)\b(?:[^.!?\n]{0,40}?\b\d{1,3}\s*%\s*(?:at|on|after|midway|launch|delivery|baad)[^.!?\n,]{0,20})?|\b(?:advance|upfront)\s+(?:is\s+|of\s+)?(?:fine|ok|okay|chalega|theek\s+hai|de\s+(?:denge|dunga|dungi|doonga))\b|\bhalf\s+(?:now|upfront|in\s+advance|advance)\b|\d{1,3}\s*%\s*एडवांस|एडवांस (?:दे देंगे|ठीक है|चलेगा)/gi;
+const DISCUSS = /\bdiscuss|\bbaat\s+kar|बात कर/i;
 const SINGLE = new Set<SlotId>(["scope", "budget", "deadline", "platform", "content", "goal", "audience", "revisions", "acceptance", "style"]);
 
 const NEG_AFTER = new Set(L.NEGATION_AFTER.map((p) => p.keys.join(" ")));
@@ -143,6 +148,24 @@ export function reviewThread(input: ReviewInput): ThreadReview {
         continue;
       }
       const label = a.slot ? slotDef(projectType, a.slot).label : "Answer";
+      if (a.ref?.note === "risk") {
+        const talk = DISCUSS.test(ans);
+        const head = a.ref.text.split(":")[0];
+        const p = add({
+          status: talk ? "unclear" : "confirmed",
+          slot: a.ref.slot,
+          category: a.ref.category,
+          text: `${head}: ${ans}`,
+          quote: ans,
+          ...a.a,
+          note: talk ? "to discuss" : "terms",
+          reason: talk ? "The client wants to talk this through. Agree it before you start." : undefined,
+          source: "rules",
+        });
+        // One answer settles every remark of the same kind ("no advance", "pay once it's live").
+        for (const e of points.filter((x) => x.m < m && !x.replacedBy && x.note === "risk" && x.text.startsWith(`${head}:`))) e.replacedBy = p.id;
+        continue;
+      }
       if (a.verdict && a.ref) {
         const p = add({
           status: a.verdict === "yes" ? "confirmed" : "excluded",
@@ -383,7 +406,10 @@ export function reviewThread(input: ReviewInput): ThreadReview {
     // 7. Vague words.
     const vagueHere: (VagueHit & { m: number })[] = [];
     const pushVague = (h: VagueHit) => {
-      if (isAside(h) || vagueHere.some((v) => overlap(v, h))) return;
+      if (isAside(h)) return;
+      // A risky term wins over a vague word inside it.
+      if (h.kind === "risky") for (const v of vagueHere.filter((x) => overlap(x, h))) vagueHere.splice(vagueHere.indexOf(v), 1);
+      if (vagueHere.some((v) => overlap(v, h))) return;
       vagueHere.push({ ...h, m });
     };
     const phraseVague = (groups: typeof L.VAGUE_HI) => {
@@ -402,6 +428,13 @@ export function reviewThread(input: ReviewInput): ThreadReview {
     }
     vagueHere.sort((a, b) => a.start - b.start);
     for (const h of vagueHere) {
+      if (h.kind === "risky") {
+        // "Payment after launch" is not the feature "payment", and "no advance" is not a thing they don't want.
+        for (const p of active().filter((x) => overlap(x, h) && x.slot !== "deliverable")) points.splice(points.indexOf(p), 1);
+        const slot = h.slot && slotIds.has(h.slot) ? h.slot : null;
+        add({ status: "unclear", slot, category: h.risk === "payment" ? "budget" : "other", text: `${RISK_HEAD[h.risk!]}: ${h.term}`, quote: h.term, start: h.start, end: h.end, reason: h.why, note: "risk", source: "rules" });
+        continue;
+      }
       // "blog etc" keeps the blog; the "etc" gets its own question.
       const near = active().filter(
         (p) => p.status === "confirmed" && p.slot === h.slot && h.kind !== "open-ended" && sameClause(h, p) && (overlap(p, h) || Math.min(Math.abs(p.start - h.end), Math.abs(h.start - p.end)) <= 20),
@@ -418,6 +451,13 @@ export function reviewThread(input: ReviewInput): ThreadReview {
       add({ status: "unclear", slot: h.slot && slotIds.has(h.slot) ? h.slot : null, category: h.slot === "deadline" ? "date" : h.slot === "budget" ? "budget" : h.slot === "style" ? "style" : "other", text: vagueLabel(h), quote: h.term, start: h.start, end: h.end, reason: h.why, source: "rules" });
     }
     vague.push(...vagueHere);
+
+    for (const t of text.matchAll(PAY_TERMS)) {
+      const span = { start: t.index!, end: t.index! + t[0].length };
+      if (isAside(span) || here().some((p) => overlap(p, span))) continue;
+      const p = add({ status: "confirmed", slot: null, category: "budget", text: `${RISK_HEAD.payment}: ${t[0]}`, quote: t[0], ...span, note: "terms", source: "rules" });
+      for (const e of points.filter((x) => x.m < m && !x.replacedBy && x.note === "risk" && x.text.startsWith(RISK_HEAD.payment))) replace(e, p);
+    }
 
     // 7b. Said as a joke: "haan haan, sab 5k mein ho jayega 😂", "by tomorrow lol".
     for (const sn of sentences(text)) {
